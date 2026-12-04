@@ -4,7 +4,7 @@ import org.goplanit.converter.PairConverterReader;
 import org.goplanit.converter.intermodal.IntermodalReader;
 import org.goplanit.gtfs.converter.GtfsCleanUpDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsCoverageReport;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
@@ -43,9 +43,6 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
   /** the logger */
   private static final Logger LOGGER = Logger.getLogger(GtfsServicesReader.class.getCanonicalName());
 
-  /** intermodal reader settings to use */
-  protected final GtfsIntermodalReaderSettings settings;
-
   /** id token to use */
   private IdGroupingToken idToken;
 
@@ -59,7 +56,7 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
   private PairConverterReader<MacroscopicNetwork, Zoning> networkAndZoningReader;
 
   /** what became of the GTFS entities read across all stages, available once reading completed */
-  private GtfsParseDiagnostics rawGtfsEntityDiagnostics;
+  private GtfsEntityDiagnostics rawGtfsEntityDiagnostics;
 
   /** what became of the PLANit entities derived from the feed, available once reading completed */
   private GtfsPlanitEntityDiagnostics planitEntityDiagnostics;
@@ -84,6 +81,9 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
       listeners.forEach( l -> layer.getLayerModifier().removeListener(l));
     }
   }
+
+  /** intermodal reader settings to use */
+  protected final GtfsIntermodalReaderSettings settings;
 
   /** Constructor where settings are directly provided such that input information can be extracted from it
    *
@@ -156,7 +156,7 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
    *
    * @return diagnostics, null when reading has yet to take place
    */
-  public GtfsParseDiagnostics getRawGtfsEntityDiagnostics() {
+  public GtfsEntityDiagnostics getRawGtfsEntityDiagnostics() {
     return rawGtfsEntityDiagnostics;
   }
 
@@ -373,8 +373,8 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
 
     /* every stage has run and the result is final, so what became of the feed can be reported */
     GtfsCoverageReport.report(
-        this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistParseDiagnostics(),
-        getSettings().isPersistByDesignIssues(), getSettings().getParseDiagnosticsOutputDirectory());
+        this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistDiagnostics(),
+        getSettings().isPersistByDesignIssues(), getSettings().getDiagnosticsOutputDirectoryOrDefault());
 
     /* combined result */
     return Quadruple.of(parentNetwork, zoning, servicesResult.first(), servicesResult.second());

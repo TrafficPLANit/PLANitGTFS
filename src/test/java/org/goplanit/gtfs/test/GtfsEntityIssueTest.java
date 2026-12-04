@@ -1,6 +1,6 @@
 package org.goplanit.gtfs.test;
 
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.logging.Logging;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.junit.jupiter.api.AfterAll;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verify that every GTFS parse issue is reportable, i.e. that its wording is well formed and that the arguments it
+ * Verify that every GTFS entity issue is reportable, i.e. that its wording is well formed and that the arguments it
  * declares can actually be applied to it.
  * <p>
  * Format strings whose placeholders do not match the arguments supplied still compile and are only noticed once a run
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author markr
  */
-public class GtfsParseIssueTest {
+public class GtfsEntityIssueTest {
 
   /** the logger, giving the log output PLANit's format */
   private static Logger LOGGER = null;
@@ -45,7 +45,7 @@ public class GtfsParseIssueTest {
    * @param issue to create for
    * @return created arguments
    */
-  private static Object[] createDummyArgs(final GtfsParseIssue issue) {
+  private static Object[] createDummyArgs(final GtfsEntityIssue issue) {
     var args = new Object[issue.getDetailArgCount()];
     Arrays.setAll(args, index -> "arg" + index);
     return args;
@@ -59,7 +59,7 @@ public class GtfsParseIssueTest {
   @BeforeAll
   public static void setUp() throws Exception {
     if (LOGGER == null) {
-      LOGGER = Logging.createLogger(GtfsParseIssueTest.class);
+      LOGGER = Logging.createLogger(GtfsEntityIssueTest.class);
     }
   }
 
@@ -74,7 +74,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void everyIssueComposesItsDetailTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       assertDoesNotThrow(() -> issue.createDetail(createDummyArgs(issue)), issue.name());
     }
   }
@@ -85,7 +85,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void composedDetailReflectsTemplatePresenceTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       var detail = issue.createDetail(createDummyArgs(issue));
       if (!issue.hasDetailTemplate()) {
         assertNull(detail, issue.name());
@@ -106,7 +106,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void everyIssueComposesItsPersistedDetailTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       assertDoesNotThrow(() -> issue.createPersistedDetail(createDummyArgs(issue)), issue.name());
 
       var persistedDetail = issue.createPersistedDetail(createDummyArgs(issue));
@@ -126,7 +126,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void persistedDetailCarriesEveryArgumentTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       if (!issue.hasPersistedDetailTemplate()) {
         continue;
       }
@@ -144,7 +144,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void noTemplateMixesArgumentReferenceStylesTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       for (var template : new String[] {issue.getDetailTemplate(), issue.getPersistedDetailTemplate()}) {
         if (template == null) {
           continue;
@@ -167,7 +167,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void composedDetailLeavesNoPlaceholderTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       if (!issue.hasDetailTemplate()) {
         continue;
       }
@@ -180,7 +180,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void tooFewDetailArgumentsThrowsTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       if (issue.getDetailArgCount() == 0) {
         continue;
       }
@@ -195,7 +195,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void tooManyDetailArgumentsThrowsTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       var tooMany = new Object[issue.getDetailArgCount() + 1];
       Arrays.setAll(tooMany, index -> "arg" + index);
       assertThrows(PlanItRunTimeException.class, () -> issue.createDetail(tooMany), issue.name());
@@ -208,7 +208,7 @@ public class GtfsParseIssueTest {
    */
   @Test
   public void everyIssueIsFullyDescribedTest() {
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       assertNotNull(issue.getStage(), issue.name());
       assertNotNull(issue.getEntityType(), issue.name());
       assertNotNull(issue.getDisposition(), issue.name());

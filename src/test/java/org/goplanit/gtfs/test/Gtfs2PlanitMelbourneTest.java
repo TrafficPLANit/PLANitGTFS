@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  */
 public class Gtfs2PlanitMelbourneTest {
 
+  /** the logger */
+  private static Logger LOGGER = null;
+
   public static final Path RESOURCE_PATH = Path.of("src", "test", "resources");
 
   public static final Path GTFS_VIC_NO_SHAPES =
@@ -49,9 +52,6 @@ public class Gtfs2PlanitMelbourneTest {
   /** bounding area to apply */
   public static final Envelope MELBOURNE_SIMPLE_BOUNDING_BOX =
       new Envelope(144.995842, 144.921341, -37.855068,-37.786996);
-
-  /** the logger */
-  private static Logger LOGGER = null;
 
   /**
    * Create the logger and reset the ids once, before all tests
@@ -65,19 +65,19 @@ public class Gtfs2PlanitMelbourneTest {
   }
 
   /**
-   * Reset the ids after each test
-   */
-  @AfterEach
-  public void afterEach() {
-    IdGenerator.reset();
-  }
-
-  /**
    * Close the logger once all tests ran
    */
   @AfterAll
   public static void tearDown() {
     Logging.closeLogger(LOGGER);
+  }
+
+  /**
+   * Reset the ids after each test
+   */
+  @AfterEach
+  public void afterEach() {
+    IdGenerator.reset();
   }
 
   /**
@@ -122,20 +122,20 @@ public class Gtfs2PlanitMelbourneTest {
       /* debugging option examples*/
       {
 //        // EXAMPLE:
-//        inputSettings.getServiceSettings().excludeAllGtfsRoutesExceptByShortName("902");
+//        inputSettings.getServiceSettings().includeOnlyGtfsRoute("902", null);
 //        inputSettings.getZoningSettings().activateExtendedLoggingForGtfsZones("925","926");
 //
 //        gtfsIntermodalReader.getSettings().getZoningSettings().setLogMappedGtfsZones(true);
 //        gtfsIntermodalReader.getSettings().getZoningSettings().setLogCreatedGtfsZones(true);
 //
-//        gtfsIntermodalReader.getSettings().getServiceSettings().activateLoggingForGtfsRouteByShortName("607X");
+//        gtfsIntermodalReader.getSettings().getServiceSettings().activateLoggingForGtfsRoute("902", null);
       }
 
       /* the GTFS reader */
       var gtfsIntermodalReader = GtfsIntermodalReaderFactory.create(planitNetwork, planitZoning, inputSettings);
 
       /* alongside the PLANit outputs, so each test keeps its own diagnostics rather than overwriting a shared set */
-      gtfsIntermodalReader.getSettings().setParseDiagnosticsOutputDirectory(OUTPUT_DIR);
+      gtfsIntermodalReader.getSettings().setDiagnosticsOutputDirectory(OUTPUT_DIR);
 
       /* execute */
       Quadruple<MacroscopicNetwork, Zoning, ServiceNetwork, RoutedServices> result =

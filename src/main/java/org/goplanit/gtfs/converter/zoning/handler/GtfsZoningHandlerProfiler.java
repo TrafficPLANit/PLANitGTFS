@@ -1,6 +1,6 @@
 package org.goplanit.gtfs.converter.zoning.handler;
 
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
@@ -25,7 +25,7 @@ public class GtfsZoningHandlerProfiler {
    * Tracks what became of each GTFS entity encountered, holding both the totals reported here and the outcome of
    * every entity that did not survive
    */
-  private GtfsParseDiagnostics diagnostics;
+  private GtfsEntityDiagnostics diagnostics;
 
   /** Tracks the PLANit entities the stop stage derives from the feed, being the zones stops are boarded from and the
    * access points granting those zones entry to the physical network */
@@ -35,7 +35,7 @@ public class GtfsZoningHandlerProfiler {
    * Constructor using its own diagnostics, for when the zoning reader runs standalone
    */
   public GtfsZoningHandlerProfiler() {
-    this(GtfsParseDiagnostics.create());
+    this(GtfsEntityDiagnostics.create());
   }
 
   /**
@@ -43,7 +43,7 @@ public class GtfsZoningHandlerProfiler {
    *
    * @param diagnostics to record into
    */
-  public GtfsZoningHandlerProfiler(final GtfsParseDiagnostics diagnostics) {
+  public GtfsZoningHandlerProfiler(final GtfsEntityDiagnostics diagnostics) {
     this(diagnostics, GtfsPlanitEntityDiagnostics.create());
   }
 
@@ -54,7 +54,7 @@ public class GtfsZoningHandlerProfiler {
    * @param planitEntityDiagnostics to record the PLANit entities derived from the feed into
    */
   public GtfsZoningHandlerProfiler(
-      final GtfsParseDiagnostics diagnostics, final GtfsPlanitEntityDiagnostics planitEntityDiagnostics) {
+      final GtfsEntityDiagnostics diagnostics, final GtfsPlanitEntityDiagnostics planitEntityDiagnostics) {
     this.diagnostics = diagnostics;
     this.planitEntityDiagnostics = planitEntityDiagnostics;
   }
@@ -73,7 +73,7 @@ public class GtfsZoningHandlerProfiler {
    *
    * @return diagnostics
    */
-  public GtfsParseDiagnostics getDiagnostics() {
+  public GtfsEntityDiagnostics getDiagnostics() {
     return diagnostics;
   }
 

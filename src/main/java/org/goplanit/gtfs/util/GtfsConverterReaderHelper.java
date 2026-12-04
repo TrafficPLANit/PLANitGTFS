@@ -2,8 +2,7 @@ package org.goplanit.gtfs.util;
 
 import org.geotools.geometry.jts.JTS;
 import org.goplanit.converter.utils.ProjectedBoundingAreaHelper;
-import org.goplanit.gtfs.converter.GtfsConverterReaderSettingsImpl;
-import org.goplanit.gtfs.converter.GtfsConverterReaderSettingsWithModeMapping;
+import org.goplanit.gtfs.converter.GtfsReaderSettings;
 import org.goplanit.gtfs.converter.service.GtfsServicesReaderSettings;
 import org.goplanit.utils.geo.PlanitJtsCrsUtils;
 import org.goplanit.utils.geo.PlanitJtsUtils;
@@ -43,7 +42,7 @@ public class GtfsConverterReaderHelper {
    * @return created bounding area helper
    */
   public static ProjectedBoundingAreaHelper createBoundingAreaHelper(
-      final GtfsConverterReaderSettingsImpl settings, final MacroscopicNetwork referenceNetwork) {
+      final GtfsReaderSettings settings, final MacroscopicNetwork referenceNetwork) {
 
     var networkCrs = referenceNetwork.getCoordinateReferenceSystem();
     Polygon boundingPolygonInGtfsCrs = null;
@@ -74,7 +73,7 @@ public class GtfsConverterReaderHelper {
         boundingPolygonInGtfsCrs,
         PlanitJtsCrsUtils.DEFAULT_GEOGRAPHIC_CRS,
         networkCrs,
-        settings.getMaximumDistanceFerryOutsideBoundingPolygonInMeters());
+        settings.getMaxFerryDistanceOutsideBoundingAreaMeters());
   }
 
 
@@ -90,19 +89,24 @@ public class GtfsConverterReaderHelper {
    * @return consolidated set of both custom and predefined modes sourced from the allAvailablePlanitModes
    */
   public static HashMap<RouteType, List<Mode>> createCombinedActivatedPlanitModes(
-      GtfsConverterReaderSettingsWithModeMapping settings, Modes allAvailablePlanitModes){
-    var predefinedModeTypes = settings.getAcivatedPlanitPredefinedModes();
+      GtfsReaderSettings settings, Modes allAvailablePlanitModes){
+    var predefinedModeTypes = settings.getActivatedPlanitPredefinedModes();
 
     /* first add predefined modes when present */
-    Set<Mode> planitModeInstances = predefinedModeTypes.stream().map( pmt -> allAvailablePlanitModes.get(pmt)).filter(e -> e !=null).collect(Collectors.toSet());
+    Set<Mode> planitModeInstances = predefinedModeTypes.stream()
+        .map( pmt -> allAvailablePlanitModes.get(pmt))
+        .filter(e -> e !=null)
+        .collect(Collectors.toSet());
 
-    /* construct mapping, note that a gtfs mode can be mapped to multiple planit modes as well as multiple gtfs modes being mapped to the same planit mode */
+    /* construct mapping, note that a gtfs mode can be mapped to multiple planit modes as well as multiple gtfs modes
+     * being mapped to the same planit mode */
     HashMap<RouteType, List<Mode>> gtfsModeToPlanitModeMapping = new HashMap<>();
-    var activatedGtfsModes = settings.getAcivatedGtfsModes();
+    var activatedGtfsModes = settings.getActivatedGtfsModes();
     for(var gtfsMode : activatedGtfsModes) {
-      var mappedPredefinedPlanitModes = settings.getAcivatedPlanitPredefinedModes(gtfsMode);
-      var availablePlanitModeInstances = planitModeInstances.stream().filter(
-          m -> m.isPredefinedModeType() && mappedPredefinedPlanitModes.contains(m.getPredefinedModeType())).collect(Collectors.toList());
+      var mappedPredefinedPlanitModes = settings.getActivatedPlanitPredefinedModes(gtfsMode);
+      var availablePlanitModeInstances = planitModeInstances.stream()
+          .filter(m -> m.isPredefinedModeType() && mappedPredefinedPlanitModes.contains(m.getPredefinedModeType()))
+          .collect(Collectors.toList());
       gtfsModeToPlanitModeMapping.put(gtfsMode, availablePlanitModeInstances);
     }
 
@@ -137,23 +141,30 @@ public class GtfsConverterReaderHelper {
    * @param settings to base modes configuration on
    * @param network to adjust modes for
    */
-  public static void syncActivatedPlanitPredefinedModesBeforeParsing(GtfsServicesReaderSettings settings, MacroscopicNetwork network) {
+  public static void syncActivatedPlanitPredefinedModesBeforeParsing(
+      GtfsServicesReaderSettings settings, MacroscopicNetwork network) {
     /* create temporary mode instances of each mode type */
     var token = IdGroupingToken.create("temp");
     var gtfsActivatedModes = new ModesImpl(token);
-    settings.getAcivatedPlanitPredefinedModes().stream().forEach(mt -> gtfsActivatedModes.getFactory().registerNew(mt));
+    settings.getActivatedPlanitPredefinedModes().stream()
+        .forEach(mt -> gtfsActivatedModes.getFactory().registerNew(mt));
 
     /* find track types that are supported */
-    var supportedTrackTypes = network.getModes().stream().filter( m -> m.hasPhysicalFeatures()).map(m -> m.getPhysicalFeatures().getTrackType()).collect(Collectors.toSet());
+    var supportedTrackTypes = network.getModes().stream()
+        .filter( m -> m.hasPhysicalFeatures())
+        .map(m -> m.getPhysicalFeatures().getTrackType())
+        .collect(Collectors.toSet());
 
     for(var gtfsActivatedMode : gtfsActivatedModes){
       if(supportedTrackTypes.contains(gtfsActivatedMode.getPhysicalFeatures().getTrackType())) {
         network.getModes().getFactory().registerNew(gtfsActivatedMode.getPredefinedModeType());
       }else{
         LOGGER.warning(String.format(
-            "Deactivating GTFS mode %s because its track type %s is not present on any mode [%s] in the physical network",
-            gtfsActivatedMode.getPredefinedModeType(), gtfsActivatedMode.getPhysicalFeatures().getTrackType(), network.getModes().stream().map(m -> m.getName()).collect(Collectors.joining(","))));
-        var gtfsRouteTypesToDeactivate = settings.getAcivatedGtfsModes(gtfsActivatedMode.getPredefinedModeType());
+            "Deactivating GTFS mode %s because its track type %s is not present on any mode [%s] in the physical " +
+                "network",
+            gtfsActivatedMode.getPredefinedModeType(), gtfsActivatedMode.getPhysicalFeatures().getTrackType(),
+            network.getModes().stream().map(m -> m.getName()).collect(Collectors.joining(","))));
+        var gtfsRouteTypesToDeactivate = settings.getActivatedGtfsModes(gtfsActivatedMode.getPredefinedModeType());
         settings.deactivateGtfsModes(gtfsRouteTypesToDeactivate);
       }
     }

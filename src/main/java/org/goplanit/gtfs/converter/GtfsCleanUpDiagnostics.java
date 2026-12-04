@@ -1,9 +1,9 @@
 package org.goplanit.gtfs.converter;
 
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
 import org.goplanit.gtfs.converter.diagnostics.GtfsIssueDisposition;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
@@ -46,6 +46,61 @@ import java.util.stream.Collectors;
 public class GtfsCleanUpDiagnostics {
 
   /**
+   * What the truncation made of a trip schedule and what brought it about.
+   * <p>
+   * The two are held together because they are settled in one pass over the schedule's legs, and because what a
+   * removal says about the parser follows from the cause rather than from the outcome
+   * </p>
+   */
+  public static final class TruncationOutcome {
+
+    /** issue the schedule is reported under */
+    private final GtfsPlanitEntityIssue issue;
+
+    /** what befell the stops whose legs went unmapped, null where nothing is recorded of them */
+    private final GtfsEntityIssue cause;
+
+    /**
+     * Constructor
+     *
+     * @param issue to report under
+     * @param cause that brought it about, may be null
+     */
+    private TruncationOutcome(final GtfsPlanitEntityIssue issue, final GtfsEntityIssue cause) {
+      this.issue = issue;
+      this.cause = cause;
+    }
+
+    /**
+     * Collect the issue to report under
+     *
+     * @return issue
+     */
+    private GtfsPlanitEntityIssue getIssue() {
+      return issue;
+    }
+
+    /**
+     * Collect the subdivision to report within, being what befell the stops behind the schedule
+     *
+     * @return subtype
+     */
+    private String getSubType() {
+      return cause != null ? cause.name() : CAUSE_NOT_RECORDED_SUBTYPE;
+    }
+
+    /**
+     * Collect what the removal says about the parser, which is whatever its cause says. A schedule cut back around a
+     * stop that should have been usable is a loss that need not have happened, whatever the schedule itself was
+     *
+     * @return disposition
+     */
+    private GtfsIssueDisposition getDisposition() {
+      return cause != null ? cause.getDisposition() : issue.getDisposition();
+    }
+  }
+
+  /**
    * the scopes an entity can stand in relative to the area, furthest outside it first. Declared here rather than
    * taken from the order the scopes themselves are declared in, which reads as a scale but is not one
    */
@@ -57,15 +112,6 @@ public class GtfsCleanUpDiagnostics {
 
   /** subdivision entities are counted under where their type is not subdivided */
   private static final String NO_SUBTYPE = "";
-
-  /** to record what is removed into */
-  private final GtfsPlanitEntityDiagnostics diagnostics;
-
-  /** entities of each type, per subdivision, as the first step to touch that type found them */
-  private final Map<GtfsPlanitEntityType, Map<String, Long>> presentBeforeCleanUp = new LinkedHashMap<>();
-
-  /** entities of each type, per subdivision, as the last step to touch that type left them */
-  private final Map<GtfsPlanitEntityType, Map<String, Long>> presentAfterCleanUp = new LinkedHashMap<>();
 
   /**
    * Create a set that holds entities by identity rather than by id, which changes when survivors are renumbered
@@ -164,12 +210,12 @@ public class GtfsCleanUpDiagnostics {
    */
   private static TruncationOutcome classifyTruncationOutcome(
       final RoutedTripSchedule schedule, final ServiceLegSegments legSegments, final ServiceNodes serviceNodes,
-      final GtfsParseDiagnostics gtfsDiagnostics, final List<Pair<String, String>> gtfsStopIdsByLeg) {
+      final GtfsEntityDiagnostics gtfsDiagnostics, final List<Pair<String, String>> gtfsStopIdsByLeg) {
 
     int legTimings = schedule.getRelativeLegTimingsSize();
     boolean anyLegMapped = false;
     boolean anyConsecutiveStopsWithinArea = false;
-    GtfsParseIssue cause = null;
+    GtfsEntityIssue cause = null;
 
     for (int index = 0; index < legTimings; ++index) {
       boolean legMapped = RelativeLegTimingUtils.isLegTimingMappedToServiceNetwork(
@@ -210,7 +256,7 @@ public class GtfsCleanUpDiagnostics {
    */
   private static GtfsPlanitEntityIssue determineTruncationIssue(
       final RoutedTripSchedule schedule, final boolean anyLegMapped,
-      final boolean anyConsecutiveStopsWithinArea, final GtfsParseDiagnostics gtfsDiagnostics) {
+      final boolean anyConsecutiveStopsWithinArea, final GtfsEntityDiagnostics gtfsDiagnostics) {
     if (anyLegMapped) {
       return GtfsPlanitEntityIssue.TRIP_SCHEDULE_TRUNCATED_TO_NETWORK;
     }
@@ -239,7 +285,7 @@ public class GtfsCleanUpDiagnostics {
    * @param candidate to weigh against it, may be null
    * @return the more telling of the two, null only when both are absent
    */
-  private static GtfsParseIssue mostProblematic(final GtfsParseIssue current, final GtfsParseIssue candidate) {
+  private static GtfsEntityIssue mostProblematic(final GtfsEntityIssue current, final GtfsEntityIssue candidate) {
     if (candidate == null) {
       return current;
     }
@@ -258,7 +304,7 @@ public class GtfsCleanUpDiagnostics {
    * @return scope, null where nothing is recorded of any trip behind it
    */
   private static GtfsEntityScope determineFurthestOutsideScope(
-      final RoutedTripSchedule schedule, final GtfsParseDiagnostics gtfsDiagnostics) {
+      final RoutedTripSchedule schedule, final GtfsEntityDiagnostics gtfsDiagnostics) {
     if (!schedule.hasExternalId()) {
       return null;
     }
@@ -298,6 +344,15 @@ public class GtfsCleanUpDiagnostics {
     return currentRank < 0 || candidateRank < currentRank ? candidate : current;
   }
 
+  /** to record what is removed into */
+  private final GtfsPlanitEntityDiagnostics diagnostics;
+
+  /** entities of each type, per subdivision, as the first step to touch that type found them */
+  private final Map<GtfsPlanitEntityType, Map<String, Long>> presentBeforeCleanUp = new LinkedHashMap<>();
+
+  /** entities of each type, per subdivision, as the last step to touch that type left them */
+  private final Map<GtfsPlanitEntityType, Map<String, Long>> presentAfterCleanUp = new LinkedHashMap<>();
+
   /**
    * Record an entity lost by the PLANit side's own doing within the subdivision it belongs to, a loss carried over
    * from the feed side being accounted for there instead
@@ -330,61 +385,6 @@ public class GtfsCleanUpDiagnostics {
       final GtfsPlanitEntityType entityType, final Map<E, String> before, final Map<E, String> after) {
     presentBeforeCleanUp.putIfAbsent(entityType, countBySubType(before));
     presentAfterCleanUp.put(entityType, countBySubType(after));
-  }
-
-  /**
-   * What the truncation made of a trip schedule and what brought it about.
-   * <p>
-   * The two are held together because they are settled in one pass over the schedule's legs, and because what a
-   * removal says about the parser follows from the cause rather than from the outcome
-   * </p>
-   */
-  public static class TruncationOutcome {
-
-    /** issue the schedule is reported under */
-    private final GtfsPlanitEntityIssue issue;
-
-    /** what befell the stops whose legs went unmapped, null where nothing is recorded of them */
-    private final GtfsParseIssue cause;
-
-    /**
-     * Constructor
-     *
-     * @param issue to report under
-     * @param cause that brought it about, may be null
-     */
-    private TruncationOutcome(final GtfsPlanitEntityIssue issue, final GtfsParseIssue cause) {
-      this.issue = issue;
-      this.cause = cause;
-    }
-
-    /**
-     * Collect the issue to report under
-     *
-     * @return issue
-     */
-    GtfsPlanitEntityIssue getIssue() {
-      return issue;
-    }
-
-    /**
-     * Collect the subdivision to report within, being what befell the stops behind the schedule
-     *
-     * @return subtype
-     */
-    String getSubType() {
-      return cause != null ? cause.name() : CAUSE_NOT_RECORDED_SUBTYPE;
-    }
-
-    /**
-     * Collect what the removal says about the parser, which is whatever its cause says. A schedule cut back around a
-     * stop that should have been usable is a loss that need not have happened, whatever the schedule itself was
-     *
-     * @return disposition
-     */
-    GtfsIssueDisposition getDisposition() {
-      return cause != null ? cause.getDisposition() : issue.getDisposition();
-    }
   }
 
   /**
@@ -450,6 +450,64 @@ public class GtfsCleanUpDiagnostics {
     Set<E> present = createIdentitySet();
     entities.forEach(present::add);
     return present;
+  }
+
+  /**
+   * Capture the GTFS stops each trip schedule runs between, before any clean up has run.
+   * <p>
+   * Taken this early because the clean up before the truncation detaches a leg from the trip as soon as it becomes
+   * unmapped, and a detached leg no longer names the stops it ran between. So by the time the truncation is judged,
+   * the legs whose loss is to be explained can no longer explain it
+   * </p>
+   *
+   * @param routedServices to capture from
+   * @param serviceNodeToGtfsStopIdMapping to trace a service node back to the stop it stands for
+   * @return the pair of stops each leg of a schedule runs between, by leg, held by identity as a removal renumbers
+   *     what survives. Positions are kept so a leg found unmapped later can be matched to the stops it ran between
+   */
+  public static Map<RoutedTripSchedule, List<Pair<String, String>>> captureGtfsStopIdsBySchedule(
+      final RoutedServices routedServices, final Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping) {
+    Map<RoutedTripSchedule, List<Pair<String, String>>> gtfsStopIdsBySchedule = new IdentityHashMap<>();
+    forEachRoutedService(routedServices, service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+        schedule -> gtfsStopIdsBySchedule.put(
+            schedule, collectGtfsStopIds(schedule, serviceNodeToGtfsStopIdMapping))));
+    return gtfsStopIdsBySchedule;
+  }
+
+  /**
+   * Determine which outcome the truncation will give each trip schedule, before it runs.
+   * <p>
+   * A schedule keeping at least one leg is cut back to it and lives on in some form. One keeping none is removed
+   * outright, and then it matters whether any two of its stops ran one after the other within the area. If none did,
+   * no leg could have existed and the boundary accounts for the loss. If two did and there is still no leg between
+   * them, nothing about where the trip ran explains it
+   * </p>
+   * <p>
+   * Done before the truncation because it clears away what it removes, and judged by the same test the modifier
+   * itself applies, so this classifies rather than guesses
+   * </p>
+   *
+   * @param routedServices to classify the schedules of
+   * @param gtfsDiagnostics holding where each GTFS trip stood and what befell each GTFS stop
+   * @param gtfsStopIdsBySchedule the stops each leg of each schedule ran between, captured before the clean up began
+   * @return outcome per schedule, held by identity as a removal renumbers what survives
+   */
+  public static Map<RoutedTripSchedule, TruncationOutcome> classifyTruncationOutcomes(
+      final RoutedServices routedServices, final GtfsEntityDiagnostics gtfsDiagnostics,
+      final Map<RoutedTripSchedule, List<Pair<String, String>>> gtfsStopIdsBySchedule) {
+    Map<RoutedTripSchedule, TruncationOutcome> outcomes = new IdentityHashMap<>();
+    for (var layer : routedServices.getLayers()) {
+      var serviceNodes = layer.getParentLayer().getServiceNodes();
+      var legSegments = layer.getParentLayer().getLegSegments();
+      for (var modeServices : layer) {
+        modeServices.forEach(service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+            schedule -> outcomes.put(
+                schedule, classifyTruncationOutcome(
+                    schedule, legSegments, serviceNodes, gtfsDiagnostics,
+                    gtfsStopIdsBySchedule.get(schedule)))));
+      }
+    }
+    return outcomes;
   }
 
 
@@ -563,64 +621,6 @@ public class GtfsCleanUpDiagnostics {
           outcome.getIssue(), String.valueOf(entity.getId()), outcome.getSubType(), outcome.getDisposition(),
           entity.getIdsAsString());
     });
-  }
-
-  /**
-   * Capture the GTFS stops each trip schedule runs between, before any clean up has run.
-   * <p>
-   * Taken this early because the clean up before the truncation detaches a leg from the trip as soon as it becomes
-   * unmapped, and a detached leg no longer names the stops it ran between. So by the time the truncation is judged,
-   * the legs whose loss is to be explained can no longer explain it
-   * </p>
-   *
-   * @param routedServices to capture from
-   * @param serviceNodeToGtfsStopIdMapping to trace a service node back to the stop it stands for
-   * @return the pair of stops each leg of a schedule runs between, by leg, held by identity as a removal renumbers
-   *     what survives. Positions are kept so a leg found unmapped later can be matched to the stops it ran between
-   */
-  public static Map<RoutedTripSchedule, List<Pair<String, String>>> captureGtfsStopIdsBySchedule(
-      final RoutedServices routedServices, final Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping) {
-    Map<RoutedTripSchedule, List<Pair<String, String>>> gtfsStopIdsBySchedule = new IdentityHashMap<>();
-    forEachRoutedService(routedServices, service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-        schedule -> gtfsStopIdsBySchedule.put(
-            schedule, collectGtfsStopIds(schedule, serviceNodeToGtfsStopIdMapping))));
-    return gtfsStopIdsBySchedule;
-  }
-
-  /**
-   * Determine which outcome the truncation will give each trip schedule, before it runs.
-   * <p>
-   * A schedule keeping at least one leg is cut back to it and lives on in some form. One keeping none is removed
-   * outright, and then it matters whether any two of its stops ran one after the other within the area. If none did,
-   * no leg could have existed and the boundary accounts for the loss. If two did and there is still no leg between
-   * them, nothing about where the trip ran explains it
-   * </p>
-   * <p>
-   * Done before the truncation because it clears away what it removes, and judged by the same test the modifier
-   * itself applies, so this classifies rather than guesses
-   * </p>
-   *
-   * @param routedServices to classify the schedules of
-   * @param gtfsDiagnostics holding where each GTFS trip stood and what befell each GTFS stop
-   * @param gtfsStopIdsBySchedule the stops each leg of each schedule ran between, captured before the clean up began
-   * @return outcome per schedule, held by identity as a removal renumbers what survives
-   */
-  public static Map<RoutedTripSchedule, TruncationOutcome> classifyTruncationOutcomes(
-      final RoutedServices routedServices, final GtfsParseDiagnostics gtfsDiagnostics,
-      final Map<RoutedTripSchedule, List<Pair<String, String>>> gtfsStopIdsBySchedule) {
-    Map<RoutedTripSchedule, TruncationOutcome> outcomes = new IdentityHashMap<>();
-    for (var layer : routedServices.getLayers()) {
-      var serviceNodes = layer.getParentLayer().getServiceNodes();
-      var legSegments = layer.getParentLayer().getLegSegments();
-      for (var modeServices : layer) {
-        modeServices.forEach(service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-            schedule -> outcomes.put(
-                schedule, classifyTruncationOutcome(
-                    schedule, legSegments, serviceNodes, gtfsDiagnostics,
-                    gtfsStopIdsBySchedule.get(schedule)))));
-      }
-    }
-    return outcomes;
   }
 
 }

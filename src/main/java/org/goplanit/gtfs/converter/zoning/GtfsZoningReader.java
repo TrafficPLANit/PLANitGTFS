@@ -7,7 +7,7 @@ import org.goplanit.graph.modifier.event.handler.SyncXmlIdToIdBreakEdgeHandler;
 import org.goplanit.graph.directed.modifier.event.handler.SyncXmlIdToIdBreakEdgeSegmentHandler;
 import org.goplanit.gtfs.converter.zoning.handler.GtfsPlanitFileHandlerStops;
 import org.goplanit.gtfs.converter.diagnostics.GtfsCoverageReport;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
 import org.goplanit.gtfs.converter.zoning.handler.GtfsZoningHandlerData;
@@ -66,12 +66,13 @@ public class GtfsZoningReader implements ZoningReader {
   private boolean readInvoked;
 
   /** what became of the GTFS entities read, available once reading completed */
-  private GtfsParseDiagnostics rawGtfsEntityDiagnostics;
+  private GtfsEntityDiagnostics rawGtfsEntityDiagnostics;
 
   /** what the stop stage derived from the feed, retained once reading completed */
   private GtfsPlanitEntityDiagnostics planitEntityDiagnostics;
 
-  /** whether this reader reports what became of the feed itself, which it does unless it is one stage of a wider parse */
+  /** whether this reader reports what became of the feed itself, which it does unless it is one stage of a wider
+   * parse */
   private boolean reportCoverage = true;
 
   /**
@@ -141,7 +142,7 @@ public class GtfsZoningReader implements ZoningReader {
 
     /* profiler to use, recording into diagnostics sized as configured before any entity reaches them */
     var handlerProfiler = new GtfsZoningHandlerProfiler(
-        GtfsParseDiagnostics.create(
+        GtfsEntityDiagnostics.create(
             getSettings().getDiagnosticsRetentionLimit(), getSettings().getDiagnosticsSampleSize()),
         GtfsPlanitEntityDiagnostics.create(
             getSettings().getDiagnosticsRetentionLimit(), getSettings().getDiagnosticsSampleSize()));
@@ -183,7 +184,7 @@ public class GtfsZoningReader implements ZoningReader {
     var accessEgressExecutor = new TransferZoningInjectAccessEgressExecutor(
         gtfsZoningHandlerData.getBoundingAreaHelper(),
         gtfsZoningHandlerData.getConverterData());
-    accessEgressExecutor.execute(getSettings().accessEgressInjectionSettings);
+    accessEgressExecutor.execute(getSettings().getAccessEgressInjectionSettings());
 
     registerZoningPresence((entityType, count) ->
         /* what is there now beyond what was there before is what the stop stage put there */
@@ -320,8 +321,8 @@ public class GtfsZoningReader implements ZoningReader {
 
       /* this reader is the whole parse, so what became of the feed is complete and can be reported */
       GtfsCoverageReport.report(
-          this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistParseDiagnostics(),
-          getSettings().isPersistByDesignIssues(), getSettings().getParseDiagnosticsOutputDirectory());
+          this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistDiagnostics(),
+          getSettings().isPersistByDesignIssues(), getSettings().getDiagnosticsOutputDirectoryOrDefault());
     }
 
     /* generate mapping function now that mapping is known, for third parties to use if needed */
@@ -359,7 +360,7 @@ public class GtfsZoningReader implements ZoningReader {
    *
    * @return diagnostics, null when reading has yet to take place
    */
-  public GtfsParseDiagnostics getRawGtfsEntityDiagnostics() {
+  public GtfsEntityDiagnostics getRawGtfsEntityDiagnostics() {
     return rawGtfsEntityDiagnostics;
   }
 
@@ -379,7 +380,8 @@ public class GtfsZoningReader implements ZoningReader {
    */
   public Function<String, TransferZone> getGtfsStopIdToTransferZoneMapping() {
     if(!readInvoked){
-      LOGGER.warning("Unable to provide GTFS Stop id to transfer zone mapping before read() has been invoked on reader, ignored");
+      LOGGER.warning(
+          "Unable to provide GTFS Stop id to transfer zone mapping before read() has been invoked on reader, ignored");
       return null;
     }
     return gtfsStopIdToTransferZoneMapping;

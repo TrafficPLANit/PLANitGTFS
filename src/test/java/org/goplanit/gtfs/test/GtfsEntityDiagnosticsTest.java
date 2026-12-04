@@ -1,14 +1,15 @@
 package org.goplanit.gtfs.test;
 
 import org.goplanit.gtfs.converter.diagnostics.GtfsCoverageCsvColumn;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
 import org.goplanit.gtfs.converter.diagnostics.GtfsIssueSummaryCsvColumn;
 import org.goplanit.gtfs.converter.diagnostics.GtfsIssueDisposition;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsParseStage;
+import org.goplanit.gtfs.converter.service.GtfsRouteNames;
 import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.logging.Logging;
@@ -38,13 +39,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author markr
  */
-public class GtfsParseDiagnosticsTest {
+public class GtfsEntityDiagnosticsTest {
 
   /** the logger, giving the log output PLANit's format */
   private static Logger LOGGER = null;
 
-  @TempDir
-  Path tempDir;
+  /** the entry of the routes the settings do not read that leaves out the routes of these tests */
+  private static final GtfsRouteNames EXCLUDED_ROUTES = GtfsRouteNames.of("r", null);
 
   /**
    * Create the logger once for all tests of the class
@@ -54,7 +55,7 @@ public class GtfsParseDiagnosticsTest {
   @BeforeAll
   public static void setUp() throws Exception {
     if (LOGGER == null) {
-      LOGGER = Logging.createLogger(GtfsParseDiagnosticsTest.class);
+      LOGGER = Logging.createLogger(GtfsEntityDiagnosticsTest.class);
     }
   }
 
@@ -64,17 +65,21 @@ public class GtfsParseDiagnosticsTest {
     Logging.closeLogger(LOGGER);
   }
 
+  /** the folder the diagnostics are persisted to */
+  @TempDir
+  public Path tempDir;
+
   /**
    * What was seen is what was parsed plus what was discarded, and the discards split by disposition
    */
   @Test
   public void seenParsedAndDiscardedReconcileTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.ROUTE, 100);
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r1");
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r2");
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_NO_SERVICES_LAYER_FOR_MODE, "r3", "bus", RouteType.BUS_SERVICE);
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r1", EXCLUDED_ROUTES);
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r2", EXCLUDED_ROUTES);
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_NO_SERVICES_LAYER_FOR_MODE, "r3", "bus", RouteType.BUS_SERVICE);
 
     assertEquals(100, diagnostics.getSeenInFeed(GtfsObjectType.ROUTE));
     assertEquals(3, diagnostics.getDiscarded(GtfsObjectType.ROUTE));
@@ -91,14 +96,14 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void retainedIssueDoesNotDiscardTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.STOP, 10);
     diagnostics.registerIssue(
-        GtfsParseIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, "s1", "Central Station", "151.2", "-33.8",
+        GtfsEntityIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, "s1", "Central Station", "151.2", "-33.8",
         "id: 7, xmlId: l_7, extId: 71", "Eddy Avenue", "id: 9, xmlId: l_9, extId: 91");
     diagnostics.registerIssue(
-        GtfsParseIssue.STOP_PREFERRED_ACCESS_LINK_SEGMENT_NOT_ADJACENT, "s1", "Central Station", "151.2", "-33.8",
+        GtfsEntityIssue.STOP_PREFERRED_ACCESS_LINK_SEGMENT_NOT_ADJACENT, "s1", "Central Station", "151.2", "-33.8",
         "id: 12, xmlId: tz_12, extId: 9981", "Central Platform 3", "id: 44, xmlId: ls_44, extId: 77");
 
     /* the stop carries two issues yet was still parsed, so it must not count against the parsed total */
@@ -113,12 +118,12 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void suppressionIndexTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_OUTSIDE_TIME_PERIOD, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_OUTSIDE_TIME_PERIOD, "t1");
 
     assertTrue(diagnostics.isDiscarded(GtfsObjectType.TRIP, "t1"));
-    assertEquals(GtfsParseIssue.TRIP_OUTSIDE_TIME_PERIOD, diagnostics.getDiscardIssue(GtfsObjectType.TRIP, "t1"));
+    assertEquals(GtfsEntityIssue.TRIP_OUTSIDE_TIME_PERIOD, diagnostics.getDiscardIssue(GtfsObjectType.TRIP, "t1"));
     assertFalse(diagnostics.isDiscarded(GtfsObjectType.TRIP, "t2"));
     assertNull(diagnostics.getDiscardIssue(GtfsObjectType.TRIP, "t2"));
   }
@@ -128,9 +133,9 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void stopTimesCountedButNotIndexedTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
-    diagnostics.registerIssue(GtfsParseIssue.STOP_TIME_OF_DISCARDED_TRIP, "st1");
+    diagnostics.registerIssue(GtfsEntityIssue.STOP_TIME_OF_DISCARDED_TRIP, "st1");
 
     /* counted so the total reconciles, not indexed since a large feed holds millions of them */
     assertEquals(1, diagnostics.getDiscarded(GtfsObjectType.STOP_TIME));
@@ -142,10 +147,10 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void parsedNeverNegativeTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     /* discards registered without a matching seen total must not produce a negative parsed count */
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, "t1");
 
     assertEquals(0, diagnostics.getParsed(GtfsObjectType.TRIP));
   }
@@ -155,10 +160,10 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void resetTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.TRIP, 5);
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, "t1");
     diagnostics.reset();
 
     assertEquals(0, diagnostics.getSeenInFeed(GtfsObjectType.TRIP));
@@ -172,7 +177,7 @@ public class GtfsParseDiagnosticsTest {
   @Test
   public void everyIssueIsSelfConsistentTest() {
     /* an issue has to name a stage, an entity type and a disposition for the report to place it in a column */
-    Arrays.stream(GtfsParseIssue.values()).forEach(issue -> {
+    Arrays.stream(GtfsEntityIssue.values()).forEach(issue -> {
       assertNotNull(issue.getStage());
       assertNotNull(issue.getEntityType());
       assertNotNull(issue.getDisposition());
@@ -181,7 +186,7 @@ public class GtfsParseDiagnosticsTest {
 
     /* every stage must contribute issues, otherwise a stage reports nothing and looks clean by omission */
     Arrays.stream(GtfsParseStage.values()).forEach(
-        stage -> assertFalse(GtfsParseIssue.getIssuesForStage(stage).isEmpty()));
+        stage -> assertFalse(GtfsEntityIssue.getIssuesForStage(stage).isEmpty()));
   }
 
   /**
@@ -189,12 +194,12 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void categoryBreakdownTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.ROUTE, RouteType.BUS_SERVICE, 10);
     diagnostics.registerSeen(GtfsObjectType.ROUTE, RouteType.FERRY, 4);
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1");
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r2");
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1", EXCLUDED_ROUTES);
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r2", EXCLUDED_ROUTES);
 
     /* the aggregate is maintained independently, so it holds regardless of which call sites supply a category */
     assertEquals(14, diagnostics.getSeenInFeed(GtfsObjectType.ROUTE));
@@ -219,10 +224,10 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void countsOnlyRetainsNoEntitiesTest() {
-    var diagnostics = GtfsParseDiagnostics.createCountsOnly();
+    var diagnostics = GtfsEntityDiagnostics.createCountsOnly();
 
     diagnostics.registerSeen(GtfsObjectType.TRIP, 5);
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, "t1");
 
     /* totals stay exact while nothing is retained for listing */
     assertEquals(5, diagnostics.getSeenInFeed(GtfsObjectType.TRIP));
@@ -237,9 +242,9 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void newEmptyInstanceLeavesOriginalIntactTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
     diagnostics.registerSeen(GtfsObjectType.TRIP, 5);
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, "t1");
 
     var replacement = diagnostics.newEmptyInstance();
 
@@ -256,24 +261,24 @@ public class GtfsParseDiagnosticsTest {
   @Test
   public void mergeOfDisjointEntityTypesTest() {
     /* mirrors the real split: the services stage records routes and trips, the stop stage records stops */
-    var services = GtfsParseDiagnostics.create();
+    var services = GtfsEntityDiagnostics.create();
     services.registerSeen(GtfsObjectType.ROUTE, RouteType.BUS_SERVICE, 10);
     services.registerSeen(GtfsObjectType.TRIP, 100);
-    services.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1");
-    services.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, "t1");
+    services.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1", EXCLUDED_ROUTES);
+    services.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, "t1");
 
-    var stops = GtfsParseDiagnostics.create();
+    var stops = GtfsEntityDiagnostics.create();
     stops.registerSeen(GtfsObjectType.STOP, 40);
-    stops.registerIssue(GtfsParseIssue.STOP_OUTSIDE_BOUNDING_AREA, "s1", "Central Station", "151.2", "-33.8");
+    stops.registerIssue(GtfsEntityIssue.STOP_OUTSIDE_BOUNDING_AREA, "s1", "Central Station", "151.2", "-33.8");
 
     services.merge(stops);
 
     assertEquals(10, services.getSeenInFeed(GtfsObjectType.ROUTE));
     assertEquals(100, services.getSeenInFeed(GtfsObjectType.TRIP));
     assertEquals(40, services.getSeenInFeed(GtfsObjectType.STOP));
-    assertEquals(1, services.getOccurrences(GtfsParseIssue.STOP_OUTSIDE_BOUNDING_AREA));
-    assertEquals(1, services.getOccurrences(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS));
-    assertEquals(1, services.getOccurrences(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE.name()));
+    assertEquals(1, services.getOccurrences(GtfsEntityIssue.STOP_OUTSIDE_BOUNDING_AREA));
+    assertEquals(1, services.getOccurrences(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS));
+    assertEquals(1, services.getOccurrences(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE.name()));
     assertEquals(39, services.getParsed(GtfsObjectType.STOP));
 
     /* the suppression index must survive the merge, since later stages test membership against it */
@@ -286,10 +291,10 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void mergeRejectsOverlappingEntityTypeTest() {
-    var first = GtfsParseDiagnostics.create();
+    var first = GtfsEntityDiagnostics.create();
     first.registerSeen(GtfsObjectType.STOP, 10);
 
-    var second = GtfsParseDiagnostics.create();
+    var second = GtfsEntityDiagnostics.create();
     second.registerSeen(GtfsObjectType.STOP, 5);
 
     var thrown = assertThrows(PlanItRunTimeException.class, () -> first.merge(second));
@@ -305,11 +310,11 @@ public class GtfsParseDiagnosticsTest {
   @Test
   public void mergeRejectsOverlapIntroducedByIssuesOnlyTest() {
     /* the overlap is on stops even though only one side ever counted a stop as seen */
-    var first = GtfsParseDiagnostics.create();
+    var first = GtfsEntityDiagnostics.create();
     first.registerSeen(GtfsObjectType.STOP, 10);
 
-    var second = GtfsParseDiagnostics.create();
-    second.registerIssue(GtfsParseIssue.STOP_OUTSIDE_BOUNDING_AREA, "s1", "Central Station", "151.2", "-33.8");
+    var second = GtfsEntityDiagnostics.create();
+    second.registerIssue(GtfsEntityIssue.STOP_OUTSIDE_BOUNDING_AREA, "s1", "Central Station", "151.2", "-33.8");
 
     assertThrows(PlanItRunTimeException.class, () -> first.merge(second));
   }
@@ -319,10 +324,10 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void mergeAllowsOverlapWhenExplicitlyPermittedTest() {
-    var first = GtfsParseDiagnostics.create();
+    var first = GtfsEntityDiagnostics.create();
     first.registerSeen(GtfsObjectType.STOP, 10);
 
-    var second = GtfsParseDiagnostics.create();
+    var second = GtfsEntityDiagnostics.create();
     second.registerSeen(GtfsObjectType.STOP, 5);
 
     first.merge(second, true);
@@ -334,7 +339,7 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void mergeOfNullIsHarmlessTest() {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
     diagnostics.registerSeen(GtfsObjectType.STOP, 10);
     diagnostics.merge(null);
     assertEquals(10, diagnostics.getSeenInFeed(GtfsObjectType.STOP));
@@ -345,14 +350,14 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void persistTest() throws IOException {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.ROUTE, 10);
     diagnostics.registerSeen(GtfsObjectType.STOP, 4);
     diagnostics.registerSeen(GtfsObjectType.STOP_TIME, 20);
-    diagnostics.registerIssue(GtfsParseIssue.STOP_TIME_DUPLICATE, "t1", "s9", "4");
+    diagnostics.registerIssue(GtfsEntityIssue.STOP_TIME_DUPLICATE, "t1", "s9", "4");
     diagnostics.registerIssue(
-        GtfsParseIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, "s1", "Central Station", "151.2", "-33.8",
+        GtfsEntityIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, "s1", "Central Station", "151.2", "-33.8",
         "id: 7, xmlId: l_7, extId: 71", "Eddy Avenue", "id: 9, xmlId: l_9, extId: 91");
 
     diagnostics.persist(tempDir, true);
@@ -381,12 +386,12 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void persistLeavesOutByDesignIssuesTest() throws IOException {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     diagnostics.registerSeen(GtfsObjectType.ROUTE, 10);
     diagnostics.registerSeen(GtfsObjectType.STOP_TIME, 20);
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r1");
-    diagnostics.registerIssue(GtfsParseIssue.STOP_TIME_DUPLICATE, "t1", "s9", "4");
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, "r1", EXCLUDED_ROUTES);
+    diagnostics.registerIssue(GtfsEntityIssue.STOP_TIME_DUPLICATE, "t1", "s9", "4");
 
     diagnostics.persist(tempDir, false);
     var discards = Files.readAllLines(tempDir.resolve("gtfs_discards.csv"), StandardCharsets.UTF_8);
@@ -396,7 +401,7 @@ public class GtfsParseDiagnosticsTest {
     assertTrue(discards.get(1).contains("STOP_TIME_DUPLICATE"));
 
     /* its total is reported either way, the listing being a detail behind the count rather than the count itself */
-    assertEquals(1, diagnostics.getOccurrences(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS));
+    assertEquals(1, diagnostics.getOccurrences(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS));
   }
 
   /**
@@ -404,14 +409,14 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void persistedCoverageRowsAreDisjointTest() throws IOException {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     /* routes always carry a subtype, stop times never do, so both kinds of row have to appear */
     diagnostics.registerSeen(GtfsObjectType.ROUTE, RouteType.BUS_SERVICE, 10);
     diagnostics.registerSeen(GtfsObjectType.ROUTE, RouteType.FERRY, 4);
-    diagnostics.registerIssue(GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1");
+    diagnostics.registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, RouteType.BUS_SERVICE, "r1", EXCLUDED_ROUTES);
     diagnostics.registerSeen(GtfsObjectType.STOP_TIME, 1000);
-    diagnostics.registerIssue(GtfsParseIssue.STOP_TIME_DUPLICATE, "st1", "s1", "1");
+    diagnostics.registerIssue(GtfsEntityIssue.STOP_TIME_DUPLICATE, "st1", "s1", "1");
 
     diagnostics.persist(tempDir, true);
     var rows = Files.readAllLines(tempDir.resolve("gtfs_coverage_summary.csv"), StandardCharsets.UTF_8);
@@ -447,14 +452,14 @@ public class GtfsParseDiagnosticsTest {
    */
   @Test
   public void persistedIssueSummaryStatesWhereEntitiesStoodTest() throws IOException {
-    var diagnostics = GtfsParseDiagnostics.create();
+    var diagnostics = GtfsEntityDiagnostics.create();
 
     /* a stop stands in both its respects the moment it is read, stated by the call site since stops are not indexed
      * individually */
     diagnostics.registerSeen(
         GtfsObjectType.STOP, null, GtfsScopeDimension.SPATIAL, GtfsEntityScope.IN);
     diagnostics.registerIssue(
-        GtfsParseIssue.STOP_EXCLUDED_BY_SETTINGS, (Enum<?>) null,
+        GtfsEntityIssue.STOP_EXCLUDED_BY_SETTINGS, (Enum<?>) null,
         GtfsScopeState.unsettledFor(GtfsObjectType.STOP)
             .with(GtfsScopeDimension.SPATIAL, GtfsEntityScope.IN)
             .with(GtfsScopeDimension.SELECTION, GtfsEntityScope.OUT),
@@ -463,7 +468,7 @@ public class GtfsParseDiagnosticsTest {
     /* a trip ruled out on the day it runs, its other respects never reached */
     diagnostics.registerSeen(GtfsObjectType.TRIP, 5);
     diagnostics.registerSeenOutOfScope(GtfsObjectType.TRIP, GtfsScopeDimension.TEMPORAL, "t1");
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_SERVICE_ID_NOT_ACTIVE_ON_DAY, "t1");
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_SERVICE_ID_NOT_ACTIVE_ON_DAY, "t1");
 
     diagnostics.persist(tempDir, true);
     var rows = Files.readAllLines(tempDir.resolve("gtfs_issue_summary.csv"), StandardCharsets.UTF_8);
@@ -475,14 +480,14 @@ public class GtfsParseDiagnosticsTest {
     }
 
     /* a stop left out by name stands within the area and beyond the exclusions, which is what places the issue */
-    var excludedStop = scopesByIssue.get(GtfsParseIssue.STOP_EXCLUDED_BY_SETTINGS.name());
+    var excludedStop = scopesByIssue.get(GtfsEntityIssue.STOP_EXCLUDED_BY_SETTINGS.name());
     assertEquals(
         GtfsEntityScope.IN.name(), excludedStop[GtfsIssueSummaryCsvColumn.SPATIAL_SCOPE.ordinal()]);
     assertEquals(
         GtfsEntityScope.OUT.name(), excludedStop[GtfsIssueSummaryCsvColumn.SELECTION_SCOPE.ordinal()]);
 
     /* a trip on another day stands beyond the run in time, and nowhere else it ever reached */
-    var inactiveTrip = scopesByIssue.get(GtfsParseIssue.TRIP_SERVICE_ID_NOT_ACTIVE_ON_DAY.name());
+    var inactiveTrip = scopesByIssue.get(GtfsEntityIssue.TRIP_SERVICE_ID_NOT_ACTIVE_ON_DAY.name());
     assertEquals(
         GtfsEntityScope.OUT.name(), inactiveTrip[GtfsIssueSummaryCsvColumn.TEMPORAL_SCOPE.ordinal()]);
     assertEquals(

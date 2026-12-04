@@ -24,14 +24,22 @@ import java.util.stream.Collectors;
  *
  * @author markr
  */
-public enum GtfsParseIssue implements GtfsIssue {
+public enum GtfsEntityIssue implements GtfsIssue {
 
   /* SERVICES - routes */
 
-  /** route excluded through the reader settings */
+  /**
+   * route left out by an entry of the routes the reader settings do not read, the entry named, so an entry leaving
+   * out several routes, by a short name alone for example, shows once for each
+   */
   ROUTE_EXCLUDED_BY_SETTINGS(
       GtfsParseStage.SERVICES, GtfsObjectType.ROUTE, GtfsIssueDisposition.BY_DESIGN, true,
-      GtfsIssueLogPolicy.COLLATED, "Route excluded by settings", null),
+      GtfsIssueLogPolicy.COLLATED, "Route excluded by settings", "by the entry with %s"),
+
+  /** route left out as the reader settings give the only routes read, and no entry of them matches it */
+  ROUTE_NOT_INCLUDED_BY_SETTINGS(
+      GtfsParseStage.SERVICES, GtfsObjectType.ROUTE, GtfsIssueDisposition.BY_DESIGN, true,
+      GtfsIssueLogPolicy.COLLATED, "Route not among the only routes the settings read", null),
 
   /** the feed's route type is not a number, so the mode the route serves cannot be established from it */
   ROUTE_TYPE_UNREADABLE(
@@ -97,7 +105,8 @@ public enum GtfsParseIssue implements GtfsIssue {
   /** trip references a route that is absent from the memory model without any recorded cause */
   TRIP_ROUTE_MISSING_UNEXPLAINED(
       GtfsParseStage.SERVICES, GtfsObjectType.TRIP, GtfsIssueDisposition.PROBLEM, true,
-      GtfsIssueLogPolicy.IMMEDIATE, "Unable to find GTFS route removal reason for GTFS trip, this should not happen", "route %s"),
+      GtfsIssueLogPolicy.IMMEDIATE, "Unable to find GTFS route removal reason for GTFS trip, this should not happen",
+      "route %s"),
 
   /** trip's service id is not active on the day the run was configured for */
   TRIP_SERVICE_ID_NOT_ACTIVE_ON_DAY(
@@ -309,12 +318,14 @@ public enum GtfsParseIssue implements GtfsIssue {
 
   /**
    * Settings pin the stop to a link that does not exist in the network, so the instruction cannot be carried out and
-   * the stop is mapped as any other would be. A configuration error, hence reported the moment it arises
+   * the stop is mapped as any other would be. A configuration error, hence reported the moment it arises, with the
+   * link id, the kind of id it is and the reason the settings give for the correction
    */
   STOP_OVERWRITTEN_LINK_MAPPING_NOT_FOUND(
       GtfsParseStage.STOP, GtfsObjectType.STOP, GtfsIssueDisposition.PROBLEM, false,
-      GtfsIssueLogPolicy.IMMEDIATE, "Unable to find manually overwritten link mapping for GTFS stop", null,
-      "stop %1$s at (%2$s, %3$s)"),
+      GtfsIssueLogPolicy.IMMEDIATE, "Unable to find manually overwritten link mapping for GTFS stop",
+      "link (%4$s, %5$s), %6$s",
+      "stop %1$s at (%2$s, %3$s), link (%4$s, %5$s), %6$s"),
 
   /**
    * A nearby transfer zone was found but the stop could not be attached to it, nor could one be created for it. Not a
@@ -361,13 +372,14 @@ public enum GtfsParseIssue implements GtfsIssue {
 
   /**
    * Settings manually map the stop to a transfer zone that does not exist in the zoning, so the instruction cannot be
-   * carried out. A configuration error rather than a feed or parser issue, hence reported the moment it arises
+   * carried out. A configuration error rather than a feed or parser issue, hence reported the moment it arises, with
+   * the reason the settings give for the correction
    */
   STOP_OVERWRITTEN_TRANSFER_ZONE_NOT_FOUND(
       GtfsParseStage.STOP, GtfsObjectType.STOP, GtfsIssueDisposition.PROBLEM, false,
       GtfsIssueLogPolicy.IMMEDIATE, "Manually mapped transfer zone for stop not found",
-      "transfer zone (%4$s, %5$s)",
-      "stop %1$s at (%2$s, %3$s), transfer zone (%4$s, %5$s)"),
+      "transfer zone (%4$s, %5$s), %6$s",
+      "stop %1$s at (%2$s, %3$s), transfer zone (%4$s, %5$s), %6$s"),
 
   /**
    * a link carrying the stop's mode lies close by but beyond the search radius, so widening the radius would attach
@@ -441,7 +453,8 @@ public enum GtfsParseIssue implements GtfsIssue {
   /** stop was mapped but its position relative to the network suggests it sits on the wrong side of the road */
   STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD(
       GtfsParseStage.STOP, GtfsObjectType.STOP, GtfsIssueDisposition.PROBLEM, false,
-      GtfsIssueLogPolicy.COLLATED, "GTFS stop may be in wrong location/wrong side of modelled road", "selected link (%4$s)",
+      GtfsIssueLogPolicy.COLLATED, "GTFS stop may be in wrong location/wrong side of modelled road",
+      "selected link (%4$s)",
       "stop %1$s at (%2$s, %3$s), selected access link (%4$s) named %5$s is not the closest link (%6$s)"),
 
   /** stop was mapped but the preferred access link segment is not adjacent to the chosen access node */
@@ -452,7 +465,7 @@ public enum GtfsParseIssue implements GtfsIssue {
       "stop %1$s at (%2$s, %3$s), transfer zone (%4$s) named %5$s, preferred access link segment (%6$s)");
 
   /** every issue by its name, so one can be found by it without an exception standing in for a miss */
-  private static final Map<String, GtfsParseIssue> BY_NAME =
+  private static final Map<String, GtfsEntityIssue> BY_NAME =
       Arrays.stream(values()).collect(Collectors.toMap(Enum::name, issue -> issue));
 
   /** stage the issue arises in */
@@ -490,7 +503,7 @@ public enum GtfsParseIssue implements GtfsIssue {
    * @param description readable description used when reporting
    * @param detailTemplate format of the entity specific context, null when the issue takes none
    */
-  GtfsParseIssue(
+  private GtfsEntityIssue(
       final GtfsParseStage stage,
       final GtfsObjectType entityType,
       final GtfsIssueDisposition disposition,
@@ -518,7 +531,7 @@ public enum GtfsParseIssue implements GtfsIssue {
    * @param detailTemplate format of the entity specific context, null when the issue takes none
    * @param persistedDetailTemplate format of the entity specific context when persisted, null to use the logged one
    */
-  GtfsParseIssue(
+  private GtfsEntityIssue(
       final GtfsParseStage stage,
       final GtfsObjectType entityType,
       final GtfsIssueDisposition disposition,
@@ -534,6 +547,30 @@ public enum GtfsParseIssue implements GtfsIssue {
     this.logPolicy = logPolicy;
     this.description = description;
     this.detail = GtfsIssueDetail.create(detailTemplate, persistedDetailTemplate);
+  }
+
+  /**
+   * Collect all issues arising in a given stage, in declaration order
+   *
+   * @param stage to collect for
+   * @return issues of that stage
+   */
+  public static List<GtfsEntityIssue> getIssuesForStage(final GtfsParseStage stage) {
+    return Arrays.stream(values()).filter(issue -> issue.getStage() == stage).collect(Collectors.toList());
+  }
+
+  /**
+   * Collect the issue going by the given name, where one does.
+   * <p>
+   * Unlike {@code valueOf}, an unknown name is not an error here. The name is one recorded elsewhere as the origin of a
+   * loss, which need not be an issue at all, so not finding one is an answer, not a failure
+   * </p>
+   *
+   * @param name to look for, may be null
+   * @return issue going by it, null where none does
+   */
+  public static GtfsEntityIssue findByName(final String name) {
+    return name != null ? BY_NAME.get(name) : null;
   }
 
   /**
@@ -671,30 +708,6 @@ public enum GtfsParseIssue implements GtfsIssue {
    */
   public int getDetailArgCount() {
     return detail.getArgCount();
-  }
-
-  /**
-   * Collect all issues arising in a given stage, in declaration order
-   *
-   * @param stage to collect for
-   * @return issues of that stage
-   */
-  public static List<GtfsParseIssue> getIssuesForStage(final GtfsParseStage stage) {
-    return Arrays.stream(values()).filter(issue -> issue.getStage() == stage).collect(Collectors.toList());
-  }
-
-  /**
-   * Collect the issue going by the given name, where one does.
-   * <p>
-   * Unlike {@code valueOf}, an unknown name is not an error here. The name is one recorded elsewhere as the origin of a
-   * loss, which need not be an issue at all, so not finding one is an answer, not a failure
-   * </p>
-   *
-   * @param name to look for, may be null
-   * @return issue going by it, null where none does
-   */
-  public static GtfsParseIssue findByName(final String name) {
-    return name != null ? BY_NAME.get(name) : null;
   }
 
 }

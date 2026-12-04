@@ -4,7 +4,7 @@ import org.geotools.api.referencing.crs.CoordinateReferenceSystem;
 import org.goplanit.component.PlanitComponentFactory;
 import org.goplanit.cost.physical.AbstractPhysicalCost;
 import org.goplanit.gtfs.converter.GtfsConverterModeMappingData;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.parallel.AStarBatchExecutionData;
 import org.goplanit.gtfs.parallel.AStarPtLegSegmentBatchExecutorService;
@@ -46,7 +46,7 @@ public class GtfsServicesAndZoningReaderIntegrator {
    * meant to keep, so what became of that stop earlier decides how each such failure is to be read
    * </p>
    */
-  private final Function<String, GtfsParseIssue> gtfsStopIdToDiscardIssueMapping;
+  private final Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping;
 
   /** profiler tracking what became of each service leg segment during integration */
   private final GtfsIntegrationProfiler profiler;
@@ -203,7 +203,7 @@ public class GtfsServicesAndZoningReaderIntegrator {
       RoutedServices routedServices,
       Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
       Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
-      Function<String, GtfsParseIssue> gtfsStopIdToDiscardIssueMapping) {
+      Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping) {
     this(settings, zoning, serviceNetwork, routedServices, serviceNodeToGtfsStopIdMapping,
         gtfsStopIdToTransferZoneMapping, gtfsStopIdToDiscardIssueMapping,
         new GtfsIntegrationProfiler(
@@ -230,7 +230,7 @@ public class GtfsServicesAndZoningReaderIntegrator {
       RoutedServices routedServices,
       Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
       Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
-      Function<String, GtfsParseIssue> gtfsStopIdToDiscardIssueMapping,
+      Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping,
       GtfsIntegrationProfiler profiler) {
 
     this.profiler = profiler;

@@ -2,7 +2,7 @@ package org.goplanit.gtfs.converter.service.handler;
 
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.enums.GtfsObjectType;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.entity.GtfsRoute;
 import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.gtfs.handler.GtfsFileHandlerRoutes;
@@ -48,12 +48,22 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
   public void handle(GtfsRoute gtfsRoute) {
     data.getProfiler().registerSeenRoute(gtfsRoute.getRouteType(), gtfsRoute.getRouteId());
 
-    /* SELECTION SCOPE: a route left out by name is none of the run's business, whatever else is true of it */
-    if(!data.getSettings().isGtfsRouteIncludedByShortName(gtfsRoute.getShortName())){
+    /* SELECTION SCOPE: a route left out by name is none of the run's business, whatever else is true of it. The entry
+     * leaving it out is recorded, as one entry can match several routes */
+    var settings = data.getSettings();
+    var exclusion = settings.findGtfsRouteExclusion(gtfsRoute.getShortName(), gtfsRoute.getLongName());
+    boolean amongOnlyRoutesRead =
+        settings.isGtfsRouteAmongOnlyRoutesRead(gtfsRoute.getShortName(), gtfsRoute.getLongName());
+    if(exclusion != null || !amongOnlyRoutesRead){
       data.getDiagnostics().registerSeenOutOfScope(
           GtfsObjectType.ROUTE, GtfsScopeDimension.SELECTION, gtfsRoute.getRouteId());
-      data.getDiagnostics().registerIssue(
-          GtfsParseIssue.ROUTE_EXCLUDED_BY_SETTINGS, gtfsRoute.getRouteType(), gtfsRoute.getRouteId());
+      if(exclusion != null) {
+        data.getDiagnostics().registerIssue(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS, gtfsRoute.getRouteType(),
+            gtfsRoute.getRouteId(), exclusion.getValue());
+      }else{
+        data.getDiagnostics().registerIssue(
+            GtfsEntityIssue.ROUTE_NOT_INCLUDED_BY_SETTINGS, gtfsRoute.getRouteType(), gtfsRoute.getRouteId());
+      }
       return;
     }
     data.getDiagnostics().registerSeenWithinScope(
@@ -65,14 +75,14 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
     if(routeType == null){
       /* what the route serves cannot be established, which is recorded here rather than each time the value is read */
       data.getDiagnostics().registerIssue(
-          GtfsParseIssue.ROUTE_TYPE_UNREADABLE, gtfsRoute.getRouteId(), gtfsRoute.getRouteTypeRaw());
+          GtfsEntityIssue.ROUTE_TYPE_UNREADABLE, gtfsRoute.getRouteId(), gtfsRoute.getRouteTypeRaw());
     }
     Mode planitMode = data.getPrimaryPlanitModeIfActivated(routeType);
     if(planitMode == null){
       data.getDiagnostics().registerSeenOutOfScope(
           GtfsObjectType.ROUTE, GtfsScopeDimension.MODAL, gtfsRoute.getRouteId());
       data.getDiagnostics().registerIssue(
-          GtfsParseIssue.ROUTE_MODE_NOT_ACTIVATED, routeType, gtfsRoute.getRouteId());
+          GtfsEntityIssue.ROUTE_MODE_NOT_ACTIVATED, routeType, gtfsRoute.getRouteId());
       return;
     }
     data.getDiagnostics().registerSeenWithinScope(
@@ -82,7 +92,7 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
     var layer = data.getRoutedServicesLayer(planitMode);
     if(layer == null){
       data.getDiagnostics().registerIssue(
-          GtfsParseIssue.ROUTE_NO_SERVICES_LAYER_FOR_MODE, routeType, gtfsRoute.getRouteId(), planitMode, routeType);
+          GtfsEntityIssue.ROUTE_NO_SERVICES_LAYER_FOR_MODE, routeType, gtfsRoute.getRouteId(), planitMode, routeType);
       return;
     }
     var servicesPerMode = layer.getServicesByMode(planitMode);
@@ -98,10 +108,8 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
           "GTFS route with id %s has no valid name (either long or short)", gtfsRoute.getRouteId()));
     }
 
-    /* name = GTFS short name */
-    if(gtfsRoute.hasShortName()) {
-      planitRoutedService.setName(gtfsRoute.getShortName());
-    }
+    /* name = GTFS short name and long name, joined by a comma */
+    planitRoutedService.setName(gtfsRoute.getShortAndLongName());
     /* nameDescription = GTFS long name */
     if(gtfsRoute.hasLongName()) {
       planitRoutedService.setNameDescription(gtfsRoute.getLongName());
@@ -113,6 +121,11 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
 
     /* indexed by GTFS route_id */
     data.indexByExternalId(planitRoutedService);
+
+    /* the route's names are known here only, so its trips are logged by its GTFS route_id */
+    if(settings.isActivatedLoggingForGtfsRoute(gtfsRoute.getShortName(), gtfsRoute.getLongName())){
+      data.registerGtfsRouteLogged(gtfsRoute.getRouteId());
+    }
   }
 
 }

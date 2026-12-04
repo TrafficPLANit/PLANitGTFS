@@ -9,8 +9,8 @@ import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.enums.GtfsObjectType;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.service.handler.*;
 import org.goplanit.gtfs.entity.GtfsCalendar;
 import org.goplanit.gtfs.enums.GtfsFileType;
@@ -53,6 +53,10 @@ import java.util.stream.Collectors;
  *
  */
 public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, RoutedServices> {
+
+  
+  /** the logger */
+  private static final Logger LOGGER = Logger.getLogger(GtfsServicesReader.class.getCanonicalName());
 
   /**
    * Collect the GTFS ids of the routes that still hold a routed service
@@ -101,7 +105,7 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
      * is recorded against the occurrence, so the issue need not restate it and must not claim a spatial filter that
      * may not even be running */
     gtfsTripIdsBeforeRemoval.stream().filter(gtfsTripId -> !remaining.contains(gtfsTripId)).forEach(
-        gtfsTripId -> diagnostics.registerIssue(GtfsParseIssue.TRIP_WITHOUT_LEGS, gtfsTripId));
+        gtfsTripId -> diagnostics.registerIssue(GtfsEntityIssue.TRIP_WITHOUT_LEGS, gtfsTripId));
   }
 
   /**
@@ -118,7 +122,7 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
     var diagnostics = fileHandlerData.getDiagnostics();
     /* named for why the route was removed, which is that nothing was left to run on it */
     gtfsRouteIdsBeforeRemoval.stream().filter(gtfsRouteId -> !remaining.contains(gtfsRouteId)).forEach(
-        gtfsRouteId -> diagnostics.registerIssue(GtfsParseIssue.ROUTE_WITHOUT_TRIPS, gtfsRouteId));
+        gtfsRouteId -> diagnostics.registerIssue(GtfsEntityIssue.ROUTE_WITHOUT_TRIPS, gtfsRouteId));
   }
 
   /**
@@ -137,16 +141,12 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
     collectGtfsRouteIds(fileHandlerData.getRoutedServices()).stream().filter(
         gtfsRouteId -> diagnostics.getSettledScope(
             GtfsObjectType.ROUTE, GtfsScopeDimension.SPATIAL, gtfsRouteId) == GtfsEntityScope.OUT).forEach(
-        gtfsRouteId -> diagnostics.registerIssue(GtfsParseIssue.ROUTE_OUTSIDE_NETWORK_AREA, gtfsRouteId));
+        gtfsRouteId -> diagnostics.registerIssue(GtfsEntityIssue.ROUTE_OUTSIDE_NETWORK_AREA, gtfsRouteId));
     collectGtfsTripIds(fileHandlerData.getRoutedServices()).stream().filter(
         gtfsTripId -> diagnostics.getSettledScope(
             GtfsObjectType.TRIP, GtfsScopeDimension.SPATIAL, gtfsTripId) == GtfsEntityScope.OUT).forEach(
-        gtfsTripId -> diagnostics.registerIssue(GtfsParseIssue.TRIP_OUTSIDE_NETWORK_AREA, gtfsTripId));
+        gtfsTripId -> diagnostics.registerIssue(GtfsEntityIssue.TRIP_OUTSIDE_NETWORK_AREA, gtfsTripId));
   }
-
-  
-  /** the logger */
-  private static final Logger LOGGER = Logger.getLogger(GtfsServicesReader.class.getCanonicalName());
 
   /** the reference network to use during parsing of the pt zones */
   private MacroscopicNetwork referenceNetwork = null;
@@ -158,7 +158,7 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
   private IdGroupingToken idToken;
 
   /** what became of the GTFS entities read, available once reading completed */
-  private GtfsParseDiagnostics rawGtfsEntityDiagnostics;
+  private GtfsEntityDiagnostics rawGtfsEntityDiagnostics;
 
   /** what became of the PLANit entities built here, established only where this reader is the whole parse and so
    * the only stage able to report them */
@@ -167,7 +167,8 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
   /** records what the clean-up steps applied here take away again, null where another stage reports them */
   private GtfsCleanUpDiagnostics cleanUpDiagnostics;
 
-  /** whether this reader reports what became of the feed itself, which it does unless it is one stage of a wider parse */
+  /** whether this reader reports what became of the feed itself, which it does unless it is one stage of a wider
+   * parse */
   private boolean reportCoverage = true;
 
   /**
@@ -203,7 +204,7 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
 
     /* profiler to use, recording into diagnostics sized as configured before any entity reaches them */
     GtfsServicesHandlerProfiler handlerProfiler = new GtfsServicesHandlerProfiler(
-        GtfsParseDiagnostics.create(
+        GtfsEntityDiagnostics.create(
             getSettings().getDiagnosticsRetentionLimit(), getSettings().getDiagnosticsSampleSize()));
 
     /* provide access to the service network and routed services via the file handler data tracking used throughout
@@ -236,8 +237,7 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
     LOGGER.info("Processing: parsing GTFS trip stop times...");
 
     /* handler that will process individual trip stop times upon ingesting */
-    var tripStopTimeHandler = new GtfsPlanitFileHandlerStopTimes(
-        fileHandlerData, settings.getActivatedLoggingForGtfsRoutesByShortName());
+    var tripStopTimeHandler = new GtfsPlanitFileHandlerStopTimes(fileHandlerData);
 
     /* GTFS file reader that parses the raw GTFS data and applies the handler to each trip stop time found */
     GtfsFileReaderStopTimes stopTimeFileReader = (GtfsFileReaderStopTimes) GtfsReaderFactory.createFileReader(
@@ -518,6 +518,14 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
   }  
 
   /**
+   * Stop this reader reporting what became of the feed when it completes, for a caller that drives it as one stage of
+   * a wider parse and reports on all of them itself once they have run
+   */
+  protected void suppressCoverageReport() {
+    this.reportCoverage = false;
+  }
+
+  /**
    * {@inheritDoc}
    */
   @Override
@@ -557,8 +565,8 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
 
       /* this reader is the whole parse, so what became of the feed is complete and can be reported */
       GtfsCoverageReport.report(
-          this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistParseDiagnostics(),
-          getSettings().isPersistByDesignIssues(), getSettings().getParseDiagnosticsOutputDirectory());
+          this.rawGtfsEntityDiagnostics, this.planitEntityDiagnostics, getSettings().isPersistDiagnostics(),
+          getSettings().isPersistByDesignIssues(), getSettings().getDiagnosticsOutputDirectoryOrDefault());
     }
 
     /* return parsed GTFS services in PLANit memory model form*/
@@ -596,16 +604,8 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
    *
    * @return diagnostics, null when reading has yet to take place
    */
-  public GtfsParseDiagnostics getRawGtfsEntityDiagnostics() {
+  public GtfsEntityDiagnostics getRawGtfsEntityDiagnostics() {
     return rawGtfsEntityDiagnostics;
-  }
-
-  /**
-   * Stop this reader reporting what became of the feed when it completes, for a caller that drives it as one stage of
-   * a wider parse and reports on all of them itself once they have run
-   */
-  void suppressCoverageReport() {
-    this.reportCoverage = false;
   }
 
   /**

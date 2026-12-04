@@ -1,9 +1,9 @@
 package org.goplanit.gtfs.converter.service.handler;
 
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
 import org.goplanit.gtfs.entity.GtfsStopTime;
 import org.goplanit.gtfs.entity.GtfsTrip;
 import org.goplanit.gtfs.enums.GtfsObjectType;
@@ -43,11 +43,30 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsPlanitFileHandlerStopTimes.class.getCanonicalName());
 
+  /**
+   * Collect the issue naming why a stop time standing as given was ruled out, so that a respect accounts for what it
+   * cost rather than only stating how much it cost
+   *
+   * @param dimension the stop time was first ruled out in
+   * @return issue to register, null where the respect ruled nothing out
+   */
+  private static GtfsEntityIssue collectStopTimeIssueOf(final GtfsScopeDimension dimension) {
+    switch (dimension) {
+      case TEMPORAL:
+        return GtfsEntityIssue.STOP_TIME_TRIP_NOT_ACTIVE_ON_DAY;
+      case SELECTION:
+        return GtfsEntityIssue.STOP_TIME_ROUTE_EXCLUDED;
+      case MODAL:
+        return GtfsEntityIssue.STOP_TIME_ROUTE_MODE_NOT_ACTIVATED;
+      case SPATIAL:
+        return GtfsEntityIssue.STOP_TIME_OUTSIDE_NETWORK_AREA;
+      default:
+        return null;
+    }
+  }
+
   /** track internal data used to efficiently handle the parsing */
   private final GtfsServicesHandlerData data;
-
-  /** set of tracked GTFS route short names to log information on while parsing */
-  private final Set<String> activatedLoggingForGtfsRoutesByShortName;
 
   /** track found GTFS routes for stop, if stop is indicated to be tracked for passing routes */
   private final Map<String, Set<String>> uniqueRoutesForStopsIfLoggingRequired = new HashMap<>();
@@ -71,30 +90,13 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
   /** whether any stop time of the previously seen GTFS trip was taken up */
   private boolean prevSeenTripTaken;
 
-  /**
-   * Collect the issue naming why a stop time standing as given was ruled out, so that a respect accounts for what it
-   * cost rather than only stating how much it cost
-   *
-   * @param dimension the stop time was first ruled out in
-   * @return issue to register, null where the respect ruled nothing out
-   */
-  private static GtfsParseIssue collectStopTimeIssueOf(final GtfsScopeDimension dimension) {
-    switch (dimension) {
-      case TEMPORAL:
-        return GtfsParseIssue.STOP_TIME_TRIP_NOT_ACTIVE_ON_DAY;
-      case SELECTION:
-        return GtfsParseIssue.STOP_TIME_ROUTE_EXCLUDED;
-      case MODAL:
-        return GtfsParseIssue.STOP_TIME_ROUTE_MODE_NOT_ACTIVATED;
-      case SPATIAL:
-        return GtfsParseIssue.STOP_TIME_OUTSIDE_NETWORK_AREA;
-      default:
-        return null;
-    }
-  }
+  /** whether the previously seen GTFS trip is left out: its first stop time departed outside every time period while
+   * partial trips are not read, so none of its stop times is taken up */
+  private boolean prevSeenTripLeftOut;
 
   /**
-   * @return compare by ids and departure arrival time, when all equal, it is considered equal for our intents and purposes and true is returned, false otherwise
+   * @return compare by ids and departure arrival time, when all equal, it is considered equal for our intents and
+   *     purposes and true is returned, false otherwise
    */
   private boolean isConsideredEqual(GtfsStopTime left, GtfsStopTime right) {
     return
@@ -135,7 +137,8 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
    * @param gtfsStopTime to extract info from
    * @param departureTime departure time
    */
-  private void registerDeparture(RoutedTripSchedule planitTrip, GtfsStopTime gtfsStopTime, ExtendedLocalTime departureTime) {
+  private void registerDeparture(
+      RoutedTripSchedule planitTrip, GtfsStopTime gtfsStopTime, ExtendedLocalTime departureTime) {
     var departure = planitTrip.getDepartures().getFactory().registerNew(departureTime);
 
     /* XML id */
@@ -168,15 +171,17 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
   }
 
   /**
-   * Based on the current stop time and state (previous stop) construct a new, or find and existing, service leg segment on the service
-   * network that is to be used to route the trip over. Create service node for end point of leg segment if need be based on GTFS_STOP_ID
+   * Based on the current stop time and state (previous stop) construct a new, or find and existing, service leg segment
+   * on the service network that is to be used to route the trip over. Create service node for end point of leg segment
+   * if need be based on GTFS_STOP_ID
    *
    * @param layer to use
    * @param serviceModeForStop the mode of the routed service that is visiting this stop
    * @param gtfsStopTime to use
    * @return found or created service leg segment
    */
-  private ServiceLegSegment collectOrRegisterNetworkServiceSegment(ServiceNetworkLayer layer, Mode serviceModeForStop, GtfsStopTime gtfsStopTime) {
+  private ServiceLegSegment collectOrRegisterNetworkServiceSegment(
+      ServiceNetworkLayer layer, Mode serviceModeForStop, GtfsStopTime gtfsStopTime) {
     /* service nodes */
     var prevServiceNode = data.getServiceNodeByExternalId(prevSameTripStopTime.getStopId());
     /* service node registered by GTFS_STOP_ID */
@@ -184,10 +189,11 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
 
     /* service segment */
     var serviceNetworkSegment = prevServiceNode.getLegSegment(currServiceNode);
-    if(serviceNetworkSegment!= null && !this.data.getServiceLegMode(serviceNetworkSegment.getParent()).equals(serviceModeForStop)){
-      /* service leg is attributed to a different mode, so likely requires different infrastructure later on, e.g., bus vs tram
-       * operating on same GTFS stop. Therefore, create a separate service leg(segment) and attribute to this new mode
-       * as wel will map different (physical) paths between the stops based on this mode separation */
+    if(serviceNetworkSegment!= null &&
+        !this.data.getServiceLegMode(serviceNetworkSegment.getParent()).equals(serviceModeForStop)){
+      /* service leg is attributed to a different mode, so likely requires different infrastructure later on, e.g., bus
+       * vs tram operating on same GTFS stop. Therefore, create a separate service leg(segment) and attribute to this
+       * new mode as wel will map different (physical) paths between the stops based on this mode separation */
       serviceNetworkSegment = null;
     }
 
@@ -208,8 +214,11 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       serviceNetworkSegment.setXmlId(serviceNetworkSegment.getId());
       /* external id: vertUpstrExtId_vertDownstrExtId */
       serviceNetworkSegment.setExternalId(
-          dirPrevCur ? serviceNetworkSegment.getUpstreamServiceNode().getExternalId()+"_"+serviceNetworkSegment.getDownstreamServiceNode().getExternalId() :
-              serviceNetworkSegment.getDownstreamServiceNode().getExternalId()+"_"+serviceNetworkSegment.getUpstreamServiceNode().getExternalId());
+          dirPrevCur ?
+              serviceNetworkSegment.getUpstreamServiceNode().getExternalId() + "_" +
+                  serviceNetworkSegment.getDownstreamServiceNode().getExternalId() :
+              serviceNetworkSegment.getDownstreamServiceNode().getExternalId() + "_" +
+                  serviceNetworkSegment.getUpstreamServiceNode().getExternalId());
       // attach mode to service leg until we create physical link segment mapping (with the same mode)
       data.registerServiceLegMode(parentLeg, serviceModeForStop);
     }
@@ -258,16 +267,16 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       }
     }
 
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_OUTSIDE_BOUNDING_AREA, gtfsTrip.getTripId());
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_OUTSIDE_BOUNDING_AREA, gtfsTrip.getTripId());
   }
 
   /**
    * Settle a GTFS trip none of whose stop times were taken up, as all of them departed outside the time period the run
-   * covers.
+   * covers, or as its first stop time did while partial trips are not read.
    * <p>
    * That time period narrows the run in time just as the chosen day does, so the trip is outside its temporal scope
    * and is named there. Settled only once the last of the trip's stop times has been seen, since a trip departing
-   * outside the time period is still taken up from its first stop time within it
+   * outside the time period is still taken up from its first stop time within it when partial trips are read
    * </p>
    *
    * @param gtfsTrip to settle, ignored when null
@@ -281,7 +290,23 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
     var diagnostics = data.getDiagnostics();
     diagnostics.registerSeenOutOfScope(
         GtfsObjectType.TRIP, GtfsScopeDimension.TEMPORAL, gtfsTrip.getTripId());
-    diagnostics.registerIssue(GtfsParseIssue.TRIP_OUTSIDE_TIME_PERIOD, gtfsTrip.getTripId());
+    diagnostics.registerIssue(GtfsEntityIssue.TRIP_OUTSIDE_TIME_PERIOD, gtfsTrip.getTripId());
+  }
+
+  /**
+   * Settle the GTFS trip last seen, all of its stop times having been seen: as outside the time period when none of
+   * them was taken up, and dropped when one was while the trip lies wholly outside the area.
+   * <p>
+   * Settled once, when the first stop time of the next trip is read or the feed ends. Checking the trip last taken up
+   * at each stop time of a later trip instead would count it again at each stop time of a trip in between that is
+   * never taken up, such as one departing before the time period
+   * </p>
+   */
+  private void settlePrevSeenTrip() {
+    settleTripWhenNeverWithinTimePeriod(prevSeenTrip, prevSeenTripTaken);
+    if(prevSeenTripTaken){
+      discardTripWhenWhollyOutsideArea(prevSeenTrip);
+    }
   }
 
   /**
@@ -350,27 +375,19 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
   /**
    * Constructor
    *
-   * @param gtfsServicesHandlerData                  containing all data to track and resources needed to perform the processing
+   * @param gtfsServicesHandlerData containing all data to track and resources needed to perform the processing
    */
   public GtfsPlanitFileHandlerStopTimes(final GtfsServicesHandlerData gtfsServicesHandlerData) {
-    this(gtfsServicesHandlerData, new HashSet<>());
-  }
-
-  /**
-   * Constructor
-   *
-   * @param gtfsServicesHandlerData                  containing all data to track and resources needed to perform the processing
-   * @param activatedLoggingForGtfsRoutesByShortName set of tracked GTFS routes (by short name) to log information for found in the dataset
-   */
-  public GtfsPlanitFileHandlerStopTimes(final GtfsServicesHandlerData gtfsServicesHandlerData, Set<String> activatedLoggingForGtfsRoutesByShortName) {
     super();
     this.data = gtfsServicesHandlerData;
-    this.activatedLoggingForGtfsRoutesByShortName = activatedLoggingForGtfsRoutesByShortName;
 
-    PlanItRunTimeException.throwIfNull(data.getRoutedServices(), "Routed services not present, unable to parse GTFS stop times");
-    PlanItRunTimeException.throwIfNull(data.getServiceNetwork(), "Services network not present, unable to parse GTFS stop times");
+    PlanItRunTimeException.throwIfNull(
+        data.getRoutedServices(), "Routed services not present, unable to parse GTFS stop times");
+    PlanItRunTimeException.throwIfNull(
+        data.getServiceNetwork(), "Services network not present, unable to parse GTFS stop times");
     // prerequisites
-    PlanItRunTimeException.throwIf(data.getRoutedServices().getLayers().isEachLayerEmpty(),"No GTFS routes parsed yet, unable to parse GTFS stop times");
+    PlanItRunTimeException.throwIf(data.getRoutedServices().getLayers().isEachLayerEmpty(),
+        "No GTFS routes parsed yet, unable to parse GTFS stop times");
 
     reset();
   }
@@ -380,8 +397,7 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
    * Settle the final GTFS trip, there being no following stop time to mark that its scope has settled
    */
   public void settleFinalTrip() {
-    settleTripWhenNeverWithinTimePeriod(prevSeenTrip, prevSeenTripTaken);
-    discardTripWhenWhollyOutsideArea(prevStopTimeTrip);
+    settlePrevSeenTrip();
   }
 
   /**
@@ -400,7 +416,7 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       if(!ruledOutOfScope){
         /* the trip went for a cause that is no matter of scope, which a respect therefore cannot name */
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.STOP_TIME_OF_DISCARDED_TRIP, state, gtfsStopTime.getTripId());
+            GtfsEntityIssue.STOP_TIME_OF_DISCARDED_TRIP, state, gtfsStopTime.getTripId());
       }
       return;
     }
@@ -410,7 +426,7 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
     if(gtfsTrip == null){
       if(!ruledOutOfScope){
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.STOP_TIME_TRIP_UNRESOLVED, state, gtfsStopTime.getTripId());
+            GtfsEntityIssue.STOP_TIME_TRIP_UNRESOLVED, state, gtfsStopTime.getTripId());
       }
       return;
     }
@@ -419,25 +435,28 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
     if(planitRoutedService == null){
       if(!ruledOutOfScope){
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.STOP_TIME_ROUTE_UNRESOLVED, state, gtfsTrip.getTripId(),
+            GtfsEntityIssue.STOP_TIME_ROUTE_UNRESOLVED, state, gtfsTrip.getTripId(),
             gtfsTrip.getRouteId(), gtfsStopTime.getStopId());
       }
       return;
     }
     /* the trip before this one has had all its stop times seen, so whether any of them fell within the time period
-     * the run covers is now known */
-    if(gtfsTrip != prevSeenTrip){
-      settleTripWhenNeverWithinTimePeriod(prevSeenTrip, prevSeenTripTaken);
+     * the run covers is now known, and, when one did, whether the trip ever touched the area; it is dropped here if
+     * not, sparing everything downstream the work of carrying it */
+    boolean isFirstStopTimeOfTrip = gtfsTrip != prevSeenTrip;
+    if(isFirstStopTimeOfTrip){
+      settlePrevSeenTrip();
       prevSeenTrip = gtfsTrip;
       prevSeenTripTaken = false;
+      prevSeenTripLeftOut = false;
     }
 
-    boolean logTrackedRoute = (activatedLoggingForGtfsRoutesByShortName.contains(planitRoutedService.getName()));
+    boolean logTrackedRoute = data.isGtfsRouteLogged(gtfsTrip.getRouteId());
     var layer = data.getServiceNetwork().getLayerByMode(planitRoutedService.getMode());
 
-    /* SCOPE: where this stop sits, together with the trip's other stops, settles whether the trip was ever within the area,
-     * and together with the stops of every trip on the route, whether the route was. Registered only for a trip that
-     * survived the filters above, those dropped earlier never having reached the point where their scope could be
+    /* SCOPE: where this stop sits, together with the trip's other stops, settles whether the trip was ever within the
+     * area, and together with the stops of every trip on the route, whether the route was. Registered only for a trip
+     * that survived the filters above, those dropped earlier never having reached the point where their scope could be
      * told. This is the only file naming both a trip and a stop, so it is the only place either can be settled */
     if(data.hasGtfsStopScope()){
       var stopScope = data.isGtfsStopWithinArea(gtfsStopTime.getStopId())
@@ -448,12 +467,15 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
           GtfsObjectType.ROUTE, GtfsScopeDimension.SPATIAL, gtfsTrip.getRouteId(), stopScope);
     }
 
+    /* a trip left out has none of its stop times taken up, and is settled as outside the time period once its last
+     * stop time has been seen */
+    if(prevSeenTripLeftOut){
+      return;
+    }
+
     /* change of GTFS trip between stop times, assume current stop time is the very first stop time for the new trip */
     boolean isTripDepartureTime = false;
     if(gtfsTrip != prevStopTimeTrip){
-      /* the trip before this one has had all its stop times seen, so its scope is settled and it can be dropped here
-       * if it never touched the area, sparing everything downstream the work of carrying it */
-      discardTripWhenWhollyOutsideArea(prevStopTimeTrip);
       prevSameTripStopTime = null;
       isTripDepartureTime = true;
     }
@@ -462,19 +484,25 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
     ExtendedLocalTime arrivalTime = GtfsUtils.parseGtfsTime(gtfsStopTime.getArrivalTime());
     ExtendedLocalTime departureTime = GtfsUtils.parseGtfsTime(gtfsStopTime.getDepartureTime());
 
-    /* verify if departure time of this trip falls within eligible time window, if not and we do not allow for partial trips, discard the trip fully */
-    if(isTripDepartureTime && !data.isDepartureTimeOfServiceIdWithinEligibleTimePeriod(gtfsTrip.getServiceId(), departureTime)){
+    /* verify if departure time of this trip falls within eligible time window, if not, the trip is taken up from a
+     * later stop time within it, or, when partial trips are not read, not at all */
+    if(isTripDepartureTime &&
+        !data.isDepartureTimeOfServiceIdWithinEligibleTimePeriod(gtfsTrip.getServiceId(), departureTime)){
       /* outside time period of interest for any day the trip runs, do not parse, unless maybe later stops fall in time
        * windows and we want to check that. Named once the trip's last stop time has been seen rather than here, this
        * test being met by every stop time of a trip that is never taken up */
+      if(isFirstStopTimeOfTrip && !data.getSettings().isIncludePartialGtfsTripsIfStopsInTimePeriod()){
+        prevSeenTripLeftOut = true;
+      }
       return;
     }
 
-    /* GTFS may contain virtually identical entries in terms of arrival departure times for the same trip and stop. These are filtered here */
+    /* GTFS may contain virtually identical entries in terms of arrival departure times for the same trip and stop.
+     * These are filtered here */
     if(!isTripDepartureTime && prevSameTripStopTime!= null && isConsideredEqual(gtfsStopTime, prevSameTripStopTime)){
       if(!ruledOutOfScope){
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.STOP_TIME_DUPLICATE, state,
+            GtfsEntityIssue.STOP_TIME_DUPLICATE, state,
             gtfsStopTime.getTripId(),
             gtfsStopTime.getStopId(), gtfsStopTime.getStopSequence());
       }
@@ -495,32 +523,36 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       if(prevStopTimeTrip == null){
         if(!ruledOutOfScope){
           data.getDiagnostics().registerIssue(
-              GtfsParseIssue.STOP_TIME_NON_CONSECUTIVE, state, gtfsStopTime.getTripId());
+              GtfsEntityIssue.STOP_TIME_NON_CONSECUTIVE, state, gtfsStopTime.getTripId());
         }
         return;
       }
 
       /* TIMING BETWEEN STOP and PREV STOP + SERVICE NETWORK UPDATE IF NEEDED (service node by GTFS_STOP_ID) */
-      var serviceNetworkSegment = collectOrRegisterNetworkServiceSegment(layer, planitRoutedService.getMode(), gtfsStopTime);
+      var serviceNetworkSegment =
+          collectOrRegisterNetworkServiceSegment(layer, planitRoutedService.getMode(), gtfsStopTime);
       var duration = arrivalTime.minus(GtfsUtils.parseGtfsTime(prevSameTripStopTime.getDepartureTime()));
       var dwellTime = departureTime.minus(arrivalTime);
       if(duration.exceedsSingleDay() || dwellTime.exceedsSingleDay()){
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.TRIP_LEG_DURATION_EXCEEDS_DAY, gtfsStopTime.getTripId(),
+            GtfsEntityIssue.TRIP_LEG_DURATION_EXCEEDS_DAY, gtfsStopTime.getTripId(),
             serviceNetworkSegment.getUpstreamServiceNode().getExternalId(),
             serviceNetworkSegment.getDownstreamServiceNode().getExternalId(), duration, dwellTime);
         return;
       }
-      planitTrip.addRelativeLegSegmentTiming(serviceNetworkSegment, duration.asLocalTimeBeforeMidnight(), dwellTime.asLocalTimeBeforeMidnight());
+      planitTrip.addRelativeLegSegmentTiming(
+          serviceNetworkSegment, duration.asLocalTimeBeforeMidnight(), dwellTime.asLocalTimeBeforeMidnight());
     }
 
     if(logTrackedRoute){
       LOGGER.info(String.format("[TRACK] stop: %s, trip: %s, route: %s (%s), arrival--departure: %s -- %s",
-          gtfsStopTime.getStopId(), planitTrip.getExternalId(), planitRoutedService.getName(), planitRoutedService.getNameDescription(), arrivalTime, departureTime));
+          gtfsStopTime.getStopId(), planitTrip.getExternalId(), planitRoutedService.getName(),
+          planitRoutedService.getNameDescription(), arrivalTime, departureTime));
     }
     if(data.getSettings().isLogGtfsStopRoute(gtfsStopTime.getStopId())){
       uniqueRoutesForStopsIfLoggingRequired.putIfAbsent(gtfsStopTime.getStopId(), new TreeSet<>());
-      uniqueRoutesForStopsIfLoggingRequired.get(gtfsStopTime.getStopId()).add("(name: " + planitRoutedService.getName()+" id: " + gtfsTrip.getRouteId()+")");
+      uniqueRoutesForStopsIfLoggingRequired.get(gtfsStopTime.getStopId()).add(
+          "(name: " + planitRoutedService.getName()+" id: " + gtfsTrip.getRouteId()+")");
     }
 
     this.prevSameTripStopTime = gtfsStopTime;
@@ -537,6 +569,7 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
     prevStopTimeTrip = null;
     prevSeenTrip = null;
     prevSeenTripTaken = false;
+    prevSeenTripLeftOut = false;
     uniqueRoutesForStopsIfLoggingRequired.clear();
   }
 

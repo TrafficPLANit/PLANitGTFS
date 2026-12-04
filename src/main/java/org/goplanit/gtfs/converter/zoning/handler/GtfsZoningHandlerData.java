@@ -4,8 +4,8 @@ import org.geotools.geometry.jts.JTS;
 import org.goplanit.converter.utils.ProjectedBoundingAreaHelper;
 import org.goplanit.converter.zoning.ZoningConverterCommonData;
 import org.goplanit.gtfs.converter.GtfsConverterModeMappingData;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
 import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderSettings;
 import org.goplanit.gtfs.entity.GtfsStop;
 import org.goplanit.network.ServiceNetwork;
@@ -15,7 +15,7 @@ import org.goplanit.utils.geo.PlanitJtsUtils;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
 import org.goplanit.gtfs.enums.GtfsObjectType;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.utils.service.routed.RoutedService;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.util.GtfsConverterReaderHelper;
@@ -48,7 +48,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
   // EXOGENOUS DATA TRACKING/SETTINGS
 
   /** routed service to utilise */
-  final RoutedServices routedServices;
+  private final RoutedServices routedServices;
 
   /** profiler stats to update across applying of various zoning handlers that use this data instance */
   private final GtfsZoningHandlerProfiler handlerProfiler;
@@ -63,7 +63,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
 
   /** track spatially indexed links and connectoids by location and other common data using the PLANit core
    * functionality out of the box */
-  ZoningConverterCommonData commonConverterData;
+  private ZoningConverterCommonData commonConverterData;
 
   /** track transfer zone data */
   private GtfsZoningHandlerTransferZoneData transferZoneData;
@@ -71,7 +71,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
   // STATIC INFORMATION DURING PROCESSING
 
   /** bounding area helper to use either based on configured bounding area, or inferred from PLANit network */
-  ProjectedBoundingAreaHelper boundingAreaHelper;
+  private ProjectedBoundingAreaHelper boundingAreaHelper;
 
   /** geo tools with CRS based configuration to apply */
   private PlanitJtsCrsUtils geoToolsInPlanitCrs;
@@ -82,7 +82,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
   // TO POPULATE
 
   /** Zoning to populate (further) */
-  final Zoning zoning;
+  private final Zoning zoning;
 
   /**
    * Initialise the tracking of data
@@ -194,7 +194,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
    *
    * @return diagnostics
    */
-  public GtfsParseDiagnostics getDiagnostics() {
+  public GtfsEntityDiagnostics getDiagnostics() {
     return handlerProfiler.getDiagnostics();
   }
 
@@ -257,7 +257,7 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
     var displacedStop = transferZoneData.registerMappedGtfsStop(gtfsStop, transferZone);
     if(displacedStop != null){
       getDiagnostics().registerIssue(
-          GtfsParseIssue.STOP_DUPLICATE_ID, displacedStop.getLocationType(), displacedStop.getStopId(),
+          GtfsEntityIssue.STOP_DUPLICATE_ID, displacedStop.getLocationType(), displacedStop.getStopId(),
           displacedStop);
     }
   }

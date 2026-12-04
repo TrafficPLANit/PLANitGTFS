@@ -6,10 +6,10 @@ import org.goplanit.utils.id.ExternalIdAble;
 import org.goplanit.utils.id.IdMapperType;
 import org.goplanit.converter.zoning.VehicleStopConnectoidLocationOnLinkSegment;
 import org.goplanit.converter.zoning.ZoningConverterUtils;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityOrigin;
 import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderSettings;
@@ -152,7 +152,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
 
       if(closestOfNearbyLinks == null){
         registerStopIssue(
-          GtfsParseIssue.STOP_OVERWRITTEN_LINK_MAPPING_NOT_FOUND, gtfsStop);
+          GtfsEntityIssue.STOP_OVERWRITTEN_LINK_MAPPING_NOT_FOUND, gtfsStop, chosenLinkId, linkIdMapping.second(),
+            data.getSettings().getOverwrittenGtfsStopToLinkMappingReasonOrUnknown(gtfsStop.getStopId()));
       }
     }
 
@@ -172,7 +173,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         return null;
       }
       closestOfNearbyLinks = PlanitEntityGeoUtils.findPlanitEntityClosest(
-          projectedGtfsStopLocation.getCoordinate(), nearbyLinks, suppressLogging, data.getGeoToolsInPlanitCrs()).first();
+          projectedGtfsStopLocation.getCoordinate(), nearbyLinks, suppressLogging, data.getGeoToolsInPlanitCrs())
+          .first();
     }
 
     return Pair.of(nearbyLinks, closestOfNearbyLinks);
@@ -275,7 +277,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         projectedGtfsStopLocation,
         potentialLinkSegments,
         eligibleAccessModes,
-        (accessLinkSegment, accessMode) -> null != ZoningConverterUtils.findConnectoidLocationForWaitingAreaOnLinkSegment(
+        (accessLinkSegment, accessMode) -> null !=
+            ZoningConverterUtils.findConnectoidLocationForWaitingAreaOnLinkSegment(
             gtfsStop.getStopId(),
             projectedGtfsStopLocation,
             accessLinkSegment,
@@ -627,7 +630,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     // not appear to be directly adjacent (possibly not reachable), let user decide what to do but keep mapping
     if(matchedTransferZone!=null && !adjacentMatch){
       registerStopIssue(
-          GtfsParseIssue.STOP_PREFERRED_ACCESS_LINK_SEGMENT_NOT_ADJACENT, gtfsStop,
+          GtfsEntityIssue.STOP_PREFERRED_ACCESS_LINK_SEGMENT_NOT_ADJACENT, gtfsStop,
               matchedTransferZone.getIdsAsString(),
               matchedTransferZone.getName(),
               accessLinkSegment.getIdsAsString());
@@ -645,7 +648,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
    * @param nearbyTransferZones to consider
    * @return found match (not attached yet) and the rule that identified it, both null if no match is found. The mode
    *          can be the primary mode initially provided, or a compatible alternative mode
-   *          that is deemed a valid alternative. If the latter is the case, the found transfer zone is not compatible with the primary mode
+   *          that is deemed a valid alternative. If the latter is the case, the found transfer zone is not compatible
+   *          with the primary mode
    */
   private Pair<TransferZone, GtfsPlanitEntityOrigin> findMatchFromExistingTransferZone(
       GtfsStop gtfsStop, final List<Mode> primaryGtfsStopModes, Collection<TransferZone> nearbyTransferZones) {
@@ -784,7 +788,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     if(transferZoneAccessLinkSegments.isEmpty()){
       /* all nearby transfer zone access links are too far, so unlikely they make sense to use */
       registerStopIssue(
-          GtfsParseIssue.STOP_NEARBY_TRANSFER_ZONE_WITHOUT_ACCESS_SEGMENTS, gtfsStop);
+          GtfsEntityIssue.STOP_NEARBY_TRANSFER_ZONE_WITHOUT_ACCESS_SEGMENTS, gtfsStop);
       return Pair.of(null, null);
     }
 
@@ -840,7 +844,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       var earlierMappedStop =
               data.getMappedGtfsStop(GtfsTransferZoneHelper.getLastTransferZoneExternalId(matchedTransferZone));
       registerStopIssue(
-          GtfsParseIssue.STOP_TRANSFER_ZONE_SHARED_WITH_OTHER_STOP, gtfsStop,
+          GtfsEntityIssue.STOP_TRANSFER_ZONE_SHARED_WITH_OTHER_STOP, gtfsStop,
               matchedTransferZone.getIdsAsString(),
               earlierMappedStop.getStopId(),
               earlierMappedStop.getStopName(),
@@ -893,7 +897,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     boolean connectoidsCreated = false;
     /* per mode reason for not reaching the network, reported only if no mode succeeded, since a mode failing while
      * another carries the stop onto the network costs nothing */
-    var issueByFailedMode = new TreeMap<Mode, GtfsParseIssue>();
+    var issueByFailedMode = new TreeMap<Mode, GtfsEntityIssue>();
     /* for each mode obtain the necessary information to create connectoid (if deemed valid) */
     for(var gtfsStopMode : primaryGtfsStopModes){
       /* make sure we consider all eligible modes compatible with the primary GTFS stop mode when identifying
@@ -903,7 +907,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       /* preferred access link segment for GTFS stop-mode combination */
       var accessResult = findMostAppropriateVehicleStopConnectoidLinkFromLinks(gtfsStop, allEligibleModes, nearbyLinks);
       if(accessResult == null){
-        issueByFailedMode.put(gtfsStopMode, GtfsParseIssue.STOP_MODE_WITHOUT_ACCESS_LINK);
+        issueByFailedMode.put(gtfsStopMode, GtfsEntityIssue.STOP_MODE_WITHOUT_ACCESS_LINK);
         continue;
       }
 
@@ -952,14 +956,14 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       }
 
       if(connectoidLocation == null || connectoidLocation.isEmpty()){
-        issueByFailedMode.put(gtfsStopMode, GtfsParseIssue.STOP_MODE_WITHOUT_CONNECTOID_LOCATION);
+        issueByFailedMode.put(gtfsStopMode, GtfsEntityIssue.STOP_MODE_WITHOUT_CONNECTOID_LOCATION);
         continue;
       }
 
       /* some potentially valid connectoid found --> proceed */
       if(chosenNonClosestLink && !linkOverrideActive){
         data.getDiagnostics().registerIssue(
-            GtfsParseIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, gtfsStopMode.getPredefinedModeType(),
+            GtfsEntityIssue.STOP_POSSIBLY_ON_WRONG_SIDE_OF_ROAD, gtfsStopMode.getPredefinedModeType(),
             gtfsStop.getStopId(),
             createIssueArgs(
                 gtfsStop,
@@ -1042,8 +1046,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
        * be attached while sitting well inside it */
       registerStopIssue(
           inOrNearBoundingArea
-              ? GtfsParseIssue.STOP_UNMAPPED_AT_BOUNDING_AREA_EDGE
-              : GtfsParseIssue.STOP_NO_CONNECTOID_LOCATION,
+              ? GtfsEntityIssue.STOP_UNMAPPED_AT_BOUNDING_AREA_EDGE
+              : GtfsEntityIssue.STOP_NO_CONNECTOID_LOCATION,
           gtfsStop,
           String.format("%.2f", data.getBoundingAreaHelper().calculateProjectedDistanceToBoundingPolygon(
               gtfsStop.getLocationAsPoint(), true)),
@@ -1055,7 +1059,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     }
     if(transferZone != null && !connectoidsCreated){
       registerStopIssue(
-          GtfsParseIssue.STOP_NO_ACCESS_CONNECTOID_CREATED, gtfsStop, primaryGtfsStopModes.stream().map(Mode::getName).collect(Collectors.joining(",")));
+          GtfsEntityIssue.STOP_NO_ACCESS_CONNECTOID_CREATED, gtfsStop,
+          primaryGtfsStopModes.stream().map(Mode::getName).collect(Collectors.joining(",")));
     }
 
     if(data.getSettings().isLogGtfsStopToLinkMapping(gtfsStop.getStopId()) && connectoidsCreated ){
@@ -1139,7 +1144,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
           projectedGtfsStopLocation.getCoordinate(), withinReach, true, data.getGeoToolsInPlanitCrs());
       if(closest != null && closest.second() != null && closest.second() <= withinReachMeters){
         registerStopIssue(
-            GtfsParseIssue.STOP_MODE_COMPATIBLE_LINK_BEYOND_SEARCH_RADIUS, gtfsStop,
+            GtfsEntityIssue.STOP_MODE_COMPATIBLE_LINK_BEYOND_SEARCH_RADIUS, gtfsStop,
             String.format("%.0f", closest.second()));
         return;
       }
@@ -1147,8 +1152,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
 
     registerStopIssue(
         hasLinksInRadiusWithoutStopMode
-            ? GtfsParseIssue.STOP_NEARBY_LINKS_WITHOUT_STOP_MODE
-            : GtfsParseIssue.STOP_OUTSIDE_NETWORK_COVERAGE,
+            ? GtfsEntityIssue.STOP_NEARBY_LINKS_WITHOUT_STOP_MODE
+            : GtfsEntityIssue.STOP_OUTSIDE_NETWORK_COVERAGE,
         gtfsStop);
   }
 
@@ -1197,7 +1202,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     data.registerMappedGtfsStop(gtfsStop, transferZone);
     if(displacedTransferZone != null && !displacedTransferZone.equals(transferZone)){
       registerStopIssue(
-          GtfsParseIssue.STOP_TRANSFER_ZONE_MAPPING_NOT_BOARDED, gtfsStop,
+          GtfsEntityIssue.STOP_TRANSFER_ZONE_MAPPING_NOT_BOARDED, gtfsStop,
           displacedTransferZone.getIdsAsString(), transferZone.getIdsAsString());
     }
     if(data.getSettings().isLogMappedGtfsZones()) {
@@ -1242,7 +1247,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
           gtfsStop, primaryGtfsStopModes, matchedTransferZone, TransferZoneType.PLATFORM);
       if(matchedWithoutConnectoid && theTransferZone != null && data.hasConnectoidForActivatedMode(theTransferZone)) {
         registerStopIssue(
-            GtfsParseIssue.STOP_MATCHED_TRANSFER_ZONE_WITHOUT_CONNECTOID, gtfsStop, theTransferZone.getIdsAsString(),
+            GtfsEntityIssue.STOP_MATCHED_TRANSFER_ZONE_WITHOUT_CONNECTOID, gtfsStop, theTransferZone.getIdsAsString(),
             theTransferZoneOrigin.getDescription(),
             primaryGtfsStopModes.stream().map(Mode::getName).collect(Collectors.joining(",")));
       }
@@ -1282,12 +1287,12 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     }else if(data.getDiagnostics().getDiscardIssue(GtfsObjectType.STOP, gtfsStop.getStopId()) == null){
       /* why the stop has no zone is recorded where it arose and stands as its discard, so restating the outcome
        * here would count the same stop as lost twice and displace the reason with the consequence */
-      registerStopIssue(GtfsParseIssue.STOP_WITHOUT_TRANSFER_ZONE, gtfsStop);
+      registerStopIssue(GtfsEntityIssue.STOP_WITHOUT_TRANSFER_ZONE, gtfsStop);
     }
 
     if(theTransferZone == null && !nearbyTransferZones.isEmpty()){
       registerStopIssue(
-          GtfsParseIssue.STOP_NEARBY_TRANSFER_ZONE_UNUSABLE, gtfsStop,
+          GtfsEntityIssue.STOP_NEARBY_TRANSFER_ZONE_UNUSABLE, gtfsStop,
               nearbyTransferZones.size(),
               nearbyTransferZones.stream().map( tz -> "[(" + tz.getIdsAsString() + "), name: " +
                   (tz.hasName() ? tz.getName() : "n/a") + "]").collect(Collectors.joining(",")));
@@ -1306,17 +1311,21 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     var attachedTransferZones = new LinkedHashSet<TransferZone>();
     for(var transferZoneIdAndTypePair : transferZoneIdAndTypePairs) {
       TransferZone transferZone = null;
-      if (transferZoneIdAndTypePair.second() == IdMapperType.EXTERNAL_ID) {
-        transferZone = data.getPreExistingTransferZonesByExternalId().get((String) transferZoneIdAndTypePair.first());
-      } else if (transferZoneIdAndTypePair.second() == IdMapperType.ID) {
-        transferZone = data.getZoning().getTransferZones().get((Integer) transferZoneIdAndTypePair.first());
-      } else if (transferZoneIdAndTypePair.second() == IdMapperType.XML) {
-        transferZone = data.getZoning().getTransferZones().getByXmlId((String) transferZoneIdAndTypePair.first());
+      final var transferZoneId = transferZoneIdAndTypePair.first();
+      final var idType = transferZoneIdAndTypePair.second();
+      if (idType == IdMapperType.EXTERNAL_ID) {
+        transferZone = data.getPreExistingTransferZonesByExternalId().get(transferZoneId);
+      } else if (idType == IdMapperType.ID) {
+        /* the settings refuse an ID that is not a whole number */
+        transferZone = data.getZoning().getTransferZones().get(Long.parseLong(transferZoneId));
+      } else if (idType == IdMapperType.XML) {
+        transferZone = data.getZoning().getTransferZones().getByXmlId(transferZoneId);
       }
 
       if (transferZone == null) {
         registerStopIssue(
-          GtfsParseIssue.STOP_OVERWRITTEN_TRANSFER_ZONE_NOT_FOUND, gtfsStop, transferZoneIdAndTypePair.first(), transferZoneIdAndTypePair.second());
+          GtfsEntityIssue.STOP_OVERWRITTEN_TRANSFER_ZONE_NOT_FOUND, gtfsStop, transferZoneId, idType,
+            data.getSettings().getOverwrittenGtfsStopTransferZoneMappingReasonOrUnknown(gtfsStop.getStopId(), idType));
         continue;
       }
 
@@ -1333,7 +1342,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       attachToTransferZone(gtfsStop, transferZone, false);
       attachedTransferZones.add(transferZone);
       registerStopIssue(
-          GtfsParseIssue.STOP_TRANSFER_ZONE_MAPPING_OVERWRITTEN, gtfsStop, transferZone.getIdsAsString());
+          GtfsEntityIssue.STOP_TRANSFER_ZONE_MAPPING_OVERWRITTEN, gtfsStop, transferZone.getIdsAsString());
     }
 
     if(attachedTransferZones.isEmpty()) {
@@ -1350,7 +1359,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     attachedTransferZones.stream().filter(
         transferZone -> !transferZone.equals(boardedTransferZone)).forEach(
         transferZone -> registerStopIssue(
-            GtfsParseIssue.STOP_TRANSFER_ZONE_MAPPING_NOT_BOARDED, gtfsStop,
+            GtfsEntityIssue.STOP_TRANSFER_ZONE_MAPPING_NOT_BOARDED, gtfsStop,
             transferZone.getIdsAsString(), boardedTransferZone.getIdsAsString()));
   }
 
@@ -1367,7 +1376,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
    * @param issueArgs the issue's own arguments, if any
    */
   private void registerStopIssue(
-      final GtfsParseIssue issue, final GtfsStop gtfsStop, final Object... issueArgs) {
+      final GtfsEntityIssue issue, final GtfsStop gtfsStop, final Object... issueArgs) {
     /* where the stop stands is recorded against its id the moment it is read and settled further as each respect is
      * applied, so it is looked up rather than restated here. Restating it left an issue carrying a standing the stop
      * had already moved past */
@@ -1407,8 +1416,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         gtfsStop.getLocationAsPoint(), true);
     data.getDiagnostics().registerIssue(
         distanceToBoundaryMeters <= MAX_DISTANCE_TO_BOUNDING_AREA_TO_REPORT_METERS
-            ? GtfsParseIssue.STOP_JUST_OUTSIDE_BOUNDING_AREA
-            : GtfsParseIssue.STOP_OUTSIDE_BOUNDING_AREA,
+            ? GtfsEntityIssue.STOP_JUST_OUTSIDE_BOUNDING_AREA
+            : GtfsEntityIssue.STOP_OUTSIDE_BOUNDING_AREA,
         gtfsStop.getLocationType(), gtfsStop.getStopId(),
         createIssueArgs(gtfsStop, String.format("%.2f", distanceToBoundaryMeters)));
   }
@@ -1436,7 +1445,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
      * stop is and where it sits are both known here, so it is counted once, already settled */
     if(gtfsStop.getLocationType() == null){
       /* what the stop is cannot be established, which is recorded here rather than each time the value is read */
-      diagnostics.registerIssue(GtfsParseIssue.STOP_LOCATION_TYPE_UNREADABLE, gtfsStop.getStopId());
+      diagnostics.registerIssue(GtfsEntityIssue.STOP_LOCATION_TYPE_UNREADABLE, gtfsStop.getStopId());
     }
 
     var scope = determineScope(gtfsStop);
@@ -1459,7 +1468,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
 
     if(excludedBySettings){
       diagnostics.registerIssue(
-          GtfsParseIssue.STOP_EXCLUDED_BY_SETTINGS, gtfsStop.getLocationType(), gtfsStop.getStopId(),
+          GtfsEntityIssue.STOP_EXCLUDED_BY_SETTINGS, gtfsStop.getLocationType(), gtfsStop.getStopId(),
           createIssueArgs(gtfsStop));
       return;
     }
@@ -1472,7 +1481,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       diagnostics.registerSeenOutOfScope(
           GtfsObjectType.STOP, GtfsScopeDimension.MODAL, gtfsStop.getLocationType(), gtfsStop.getStopId());
       registerStopIssue(
-          GtfsParseIssue.STOP_NOT_SERVED_BY_ANY_PARSED_SERVICE, gtfsStop);
+          GtfsEntityIssue.STOP_NOT_SERVED_BY_ANY_PARSED_SERVICE, gtfsStop);
       return;
     }
 
@@ -1484,7 +1493,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
       diagnostics.registerSeenOutOfScope(
           GtfsObjectType.STOP, GtfsScopeDimension.MODAL, gtfsStop.getLocationType(), gtfsStop.getStopId());
       registerStopIssue(
-          GtfsParseIssue.STOP_MODE_NOT_ACTIVATED, gtfsStop);
+          GtfsEntityIssue.STOP_MODE_NOT_ACTIVATED, gtfsStop);
       return;
     }
     diagnostics.registerSeenWithinScope(
@@ -1511,23 +1520,23 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         // not processed yet, if we find that boarding areas are used without a platform,
         // they could be treated as a platform
         registerStopIssue(
-          GtfsParseIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
+          GtfsEntityIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
         return;
       case STATION:
         // not processed yet
         registerStopIssue(
-          GtfsParseIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
+          GtfsEntityIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
         return;
       case GENERIC_NODE:
         // not processed yet
         registerStopIssue(
-          GtfsParseIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
+          GtfsEntityIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
         return;
       case ENTRANCE_EXIT:
         // not processed yet, in future these could be used to connect to a separate pedestrian
         // layer but this is not yet available
         registerStopIssue(
-          GtfsParseIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
+          GtfsEntityIssue.STOP_UNSUPPORTED_LOCATION_TYPE, gtfsStop, gtfsStop.getLocationType());
         return;
       default:
         throw new PlanItRunTimeException("Unrecognised GTFS stop location type %s encountered",

@@ -1,8 +1,8 @@
 package org.goplanit.gtfs.converter.service.handler;
 
 import org.goplanit.gtfs.converter.GtfsConverterModeMappingData;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.service.GtfsServicesHandlerProfiler;
 import org.goplanit.gtfs.converter.service.GtfsServicesReaderSettings;
 import org.goplanit.gtfs.entity.GtfsCalendar;
@@ -43,20 +43,21 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
 
   // LOCAL DATA TRACKING
 
-  /** track activated service id calendars, containing at least a single activated day its trips are to be collected for */
-  Map<String, GtfsCalendar> activeGtfsServiceIdCalendars;
+  /** track activated service id calendars, containing at least a single activated day its trips are to be collected
+   * for */
+  private Map<String, GtfsCalendar> activeGtfsServiceIdCalendars;
 
   /** track all data mappings using a single 1:1 mapping*/
-  CustomIndexTracker customIndexTracker;
+  private CustomIndexTracker customIndexTracker;
 
 
   /** index routed services by mode */
-  Map<Mode, RoutedServicesLayer> routedServiceLayerByMode;
+  private Map<Mode, RoutedServicesLayer> routedServiceLayerByMode;
 
   /** the mode each leg is attributed to. Knowing it ahead of the mapping to physical link segments avoids having to
    * split legs between adjacent stops serving several modes (each needing a different physical mapping)
    */
-  Map<ServiceLeg, Mode> serviceLegMapMapping;
+  private Map<ServiceLeg, Mode> serviceLegMapMapping;
 
   /**
    * GTFS ids of the stops within the area the run covers, established by the stop scope pre-pass.
@@ -66,20 +67,23 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
    * far the fewer
    * </p>
    */
-  Set<String> gtfsStopIdsWithinArea;
+  private Set<String> gtfsStopIdsWithinArea;
 
   /** the area the run covers, against which the scope of a GTFS stop is established */
-  ProjectedBoundingAreaHelper boundingAreaHelper;
+  private ProjectedBoundingAreaHelper boundingAreaHelper;
+
+  /** GTFS ids of the routes whose trips are logged as they are read, by the routes the settings name to log */
+  private final Set<String> gtfsRouteIdsLogged = new HashSet<>();
 
   // TO POPULATE
 
   /** routed service to populate (indirectly via mode indexed {@link #routedServiceLayerByMode}) */
-  final RoutedServices routedServices;
+  private final RoutedServices routedServices;
 
 
   /**
-   * Initialise the tracking of data by indexing the layers by mode as well as creating PLANit entity based custom indices
-   * that match the GTFS indices for quick lookups
+   * Initialise the tracking of data by indexing the layers by mode as well as creating PLANit entity based custom
+   * indices that match the GTFS indices for quick lookups
    *
    * @param routedServices to use
    */
@@ -101,9 +105,25 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
     /* track GTFS trip entries by trip id (GTFS TRIP_ID) */
     customIndexTracker.initialiseEntityContainer(GtfsTrip.class, (gtfsTrip) -> gtfsTrip.getTripId());
     /* track PLANit scheduled trip entries by its external id (GTFS TRIP_ID) */
-    customIndexTracker.initialiseEntityContainer(RoutedTripSchedule.class, (planitScheduledTrip) -> planitScheduledTrip.getExternalId());
+    customIndexTracker.initialiseEntityContainer(
+        RoutedTripSchedule.class, (planitScheduledTrip) -> planitScheduledTrip.getExternalId());
     /* track PLANit service nodes by external id (GTFS STOP_ID) */
     customIndexTracker.initialiseEntityContainer(ServiceNode.class, getServiceNodeToGtfsStopIdMapping());
+  }
+
+  /**
+   * Reading GTFS services creates PLANit service nodes based on GTFS stop ids. When these service nodes are later
+   * linked to PLANit transfer zones (which in turn are associated with a GTFS stop), the mapping from service node to
+   * its underlying GTFS stop must still be available. This function provides that mapping.
+   * <p>
+   *   For now the mapping is purely based on the external id. If that changes, this explicit function means the
+   *   process flow itself need not change
+   * </p>
+   *
+   * @return mapping from PLANit service node to underlying source GTFS stop id
+   */
+  public static Function<ServiceNode, String> getServiceNodeToGtfsStopIdMapping(){
+    return ServiceNode::getExternalId;
   }
 
   /**
@@ -193,6 +213,25 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
   }
 
   /**
+   * Register a GTFS route as one whose trips are logged as they are read
+   *
+   * @param gtfsRouteId of the route
+   */
+  public void registerGtfsRouteLogged(String gtfsRouteId) {
+    this.gtfsRouteIdsLogged.add(gtfsRouteId);
+  }
+
+  /**
+   * Verify whether the trips of a GTFS route are logged as they are read
+   *
+   * @param gtfsRouteId of the route
+   * @return true when logged, false otherwise
+   */
+  public boolean isGtfsRouteLogged(String gtfsRouteId) {
+    return this.gtfsRouteIdsLogged.contains(gtfsRouteId);
+  }
+
+  /**
    * Discard the stop scope found by the pre-pass, which has served its purpose once stop times are read. With a
    * bounding area covering most of a feed it nears an entry per stop, not worth holding for the rest of the parse. The
    * set is emptied as well as dropped, so its entries are freed even where something still holds a reference to it
@@ -221,9 +260,9 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
   }
 
   /**
-   * Register all active service ids, which will be cross-referenced with parsed trips. Only trips with an active service id
-   * should be parsed. Active relates to the fact that the service occurs on a day for which an eligible time period filter has
-   * registered (or all times on that day are deemed eligible)
+   * Register all active service ids, which will be cross-referenced with parsed trips. Only trips with an active
+   * service id should be parsed. Active relates to the fact that the service occurs on a day for which an eligible time
+   * period filter has registered (or all times on that day are deemed eligible)
    *
    * @param gtfsCalendar to register
    */
@@ -241,9 +280,9 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
   }
 
   /**
-   * Verify if a service id has been activated, i.e., it occurs on a day with an active time period (note that the filtering for the
-   * time period has to be done separately, so it is possible a service is active on the day, but it falls outside of the chosen time period) in which
-   * case this method still returns true
+   * Verify if a service id has been activated, i.e., it occurs on a day with an active time period (note that the
+   * filtering for the time period has to be done separately, so it is possible a service is active on the day, but it
+   * falls outside of the chosen time period) in which case this method still returns true
    *
    * @param serviceId to check
    * @return true when deemed active on a date serviced by this service id, false otherwise
@@ -253,7 +292,8 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
   }
 
   /**
-   * Verify if a service id is active AND the given departure time for that service id falls within an active time period
+   * Verify if a service id is active AND the given departure time for that service id falls within an active time
+   * period
    *
    * @param serviceId to check
    * @param departureTime to check
@@ -273,10 +313,10 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
       }
 
       /* check filters */
-      return getSettings().getTimePeriodFilters().stream().anyMatch(
+      return getSettings().getTimePeriodFilters().entrySet().stream().anyMatch(
                     // period starts before or on departure time    AND period ends after or on departure time
-          period -> !period.first().isAfter(withinDayDepartureTime) &&
-                  !period.second().isBefore(withinDayDepartureTime));
+          period -> !period.getKey().isAfter(withinDayDepartureTime) &&
+                  !period.getValue().isBefore(withinDayDepartureTime));
     };
 
     /* same day regular case */
@@ -306,7 +346,7 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
 
     }else{
       getDiagnostics().registerIssue(
-          GtfsParseIssue.TRIP_CALENDAR_ACTIVE_DAY_MISMATCH, (String) null, serviceId);
+          GtfsEntityIssue.TRIP_CALENDAR_ACTIVE_DAY_MISMATCH, (String) null, serviceId);
       return false;
     }
   }
@@ -366,21 +406,6 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
     return customIndexTracker.get(RoutedTripSchedule.class, externalId);
   }
 
-  /**
-   * Reading GTFS services creates PLANit service nodes based on GTFS stop ids. When these service nodes are later
-   * linked to PLANit transfer zones (which in turn are associated with a GTFS stop), the mapping from service node to
-   * its underlying GTFS stop must still be available. This function provides that mapping.
-   * <p>
-   *   For now the mapping is purely based on the external id. If that changes, this explicit function means the
-   *   process flow itself need not change
-   * </p>
-   *
-   * @return mapping from PLANit service node to underlying source GTFS stop id
-   */
-  public static Function<ServiceNode, String> getServiceNodeToGtfsStopIdMapping(){
-    return ServiceNode::getExternalId;
-  }
-
   /** Access to the routed services container
    * @return the routed services  being populated
    */
@@ -393,7 +418,7 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
    *
    * @return diagnostics
    */
-  public GtfsParseDiagnostics getDiagnostics() {
+  public GtfsEntityDiagnostics getDiagnostics() {
     return handlerProfiler.getDiagnostics();
   }
 

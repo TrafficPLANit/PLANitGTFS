@@ -1,7 +1,7 @@
 package org.goplanit.gtfs.converter.service;
 
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
 import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.enums.RouteType;
@@ -26,13 +26,13 @@ public class GtfsServicesHandlerProfiler {
    * every entity that did not survive. When a composite reader drives several stages, the same instance is handed to
    * each so the stages report as a single funnel
    */
-  private GtfsParseDiagnostics diagnostics;
+  private GtfsEntityDiagnostics diagnostics;
 
   /**
    * Constructor using its own diagnostics, for when the services reader runs standalone
    */
   public GtfsServicesHandlerProfiler() {
-    this(GtfsParseDiagnostics.create());
+    this(GtfsEntityDiagnostics.create());
   }
 
   /**
@@ -40,7 +40,7 @@ public class GtfsServicesHandlerProfiler {
    *
    * @param diagnostics to record into
    */
-  public GtfsServicesHandlerProfiler(final GtfsParseDiagnostics diagnostics) {
+  public GtfsServicesHandlerProfiler(final GtfsEntityDiagnostics diagnostics) {
     this.diagnostics = diagnostics;
   }
 
@@ -49,7 +49,7 @@ public class GtfsServicesHandlerProfiler {
    *
    * @return diagnostics
    */
-  public GtfsParseDiagnostics getDiagnostics() {
+  public GtfsEntityDiagnostics getDiagnostics() {
     return diagnostics;
   }
 

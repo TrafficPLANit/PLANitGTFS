@@ -52,10 +52,10 @@ import java.util.stream.Collectors;
  *
  * @author markr
  */
-public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
+public class GtfsEntityDiagnostics extends GtfsDiagnosticsBase<GtfsEntityIssue> {
 
   /** The logger for this class */
-  private static final Logger LOGGER = Logger.getLogger(GtfsParseDiagnostics.class.getCanonicalName());
+  private static final Logger LOGGER = Logger.getLogger(GtfsEntityDiagnostics.class.getCanonicalName());
 
   /**
    * Entity types whose discards are indexed by id, so an entity read later can ask why the entity it references went
@@ -93,53 +93,6 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
   private static final String NO_SUBTYPE = "";
 
   /**
-   * How many GTFS entities of each type were encountered, within their subtype and their scope.
-   * <p>
-   * One tally, not one per axis. Every entity encountered occupies exactly one cell of it and moves between cells as
-   * its scope settles, so what the feed holds, what has a scope and what was within the area are all read off the same
-   * counters and cannot disagree
-   * </p>
-   */
-  private final Map<GtfsObjectType, Map<String, Map<GtfsScopeState, LongAdder>>> seenByEntityTypeSubTypeAndScope =
-      new ConcurrentHashMap<>();
-
-  /** the standing settled for individual entities, for the scope indexed entity types only */
-  private final Map<GtfsObjectType, Map<String, GtfsScopeState>> scopeByEntityId =
-      new EnumMap<>(GtfsObjectType.class);
-
-  /**
-   * How often each issue was registered, per subtype where one was supplied and per the scope the entity stood in when
-   * it arose.
-   * <p>
-   * The scope makes the classification checkable, not just asserted: an issue firing only for entities within the area
-   * measures the parser, one firing for entities beyond it measures the ground the feed covers, and the rows show which
-   * </p>
-   */
-  private final Map<GtfsParseIssue, Map<String, Map<GtfsScopeState, LongAdder>>> issuesBySubTypeAndScope =
-      new ConcurrentHashMap<>();
-
-  /** issues that cost the entity, keyed by issue name */
-  private final LogCollator discards;
-
-  /** issues carried by an entity that was parsed regardless, keyed by issue name */
-  private final LogCollator retainedIssues;
-
-  /**
-   * The subtype each entity was seen under, keyed by id, for the scope indexed entity types only.
-   * <p>
-   * An entity is not always discarded where it was read. A route left without trips is pruned long after routes.txt
-   * was parsed, when its route type is no longer at hand. Counting that discard outside the route type the route was
-   * seen under would leave the two sides of the report unable to reconcile. Recording the subtype once, here, lets any
-   * later discard be attributed to it.
-   * </p>
-   */
-  private final Map<GtfsObjectType, Map<String, String>> seenSubTypeByEntityId = new EnumMap<>(GtfsObjectType.class);
-
-  /** discarded entity ids and the issue responsible, for the discard indexed entity types only */
-  private final Map<GtfsObjectType, Map<String, GtfsParseIssue>> discardedEntityIndex =
-      new EnumMap<>(GtfsObjectType.class);
-
-  /**
    * Collect the respects of an entity type up to and including the given one, in the order they settle
    *
    * @param entityType to collect for
@@ -167,12 +120,59 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param disposition to match, null to match any
    * @return matching issues
    */
-  private static List<GtfsParseIssue> getIssues(
+  private static List<GtfsEntityIssue> getIssues(
       final GtfsObjectType entityType, final boolean discarding, final GtfsIssueDisposition disposition) {
-    return Arrays.stream(GtfsParseIssue.values()).filter(
+    return Arrays.stream(GtfsEntityIssue.values()).filter(
         issue -> issue.getEntityType() == entityType && issue.isDiscarding() == discarding &&
             (disposition == null || issue.getDisposition() == disposition)).collect(Collectors.toList());
   }
+
+  /**
+   * How many GTFS entities of each type were encountered, within their subtype and their scope.
+   * <p>
+   * One tally, not one per axis. Every entity encountered occupies exactly one cell of it and moves between cells as
+   * its scope settles, so what the feed holds, what has a scope and what was within the area are all read off the same
+   * counters and cannot disagree
+   * </p>
+   */
+  private final Map<GtfsObjectType, Map<String, Map<GtfsScopeState, LongAdder>>> seenByEntityTypeSubTypeAndScope =
+      new ConcurrentHashMap<>();
+
+  /** the standing settled for individual entities, for the scope indexed entity types only */
+  private final Map<GtfsObjectType, Map<String, GtfsScopeState>> scopeByEntityId =
+      new EnumMap<>(GtfsObjectType.class);
+
+  /**
+   * How often each issue was registered, per subtype where one was supplied and per the scope the entity stood in when
+   * it arose.
+   * <p>
+   * The scope makes the classification checkable, not just asserted: an issue firing only for entities within the area
+   * measures the parser, one firing for entities beyond it measures the ground the feed covers, and the rows show which
+   * </p>
+   */
+  private final Map<GtfsEntityIssue, Map<String, Map<GtfsScopeState, LongAdder>>> issuesBySubTypeAndScope =
+      new ConcurrentHashMap<>();
+
+  /** issues that cost the entity, keyed by issue name */
+  private final LogCollator discards;
+
+  /** issues carried by an entity that was parsed regardless, keyed by issue name */
+  private final LogCollator retainedIssues;
+
+  /**
+   * The subtype each entity was seen under, keyed by id, for the scope indexed entity types only.
+   * <p>
+   * An entity is not always discarded where it was read. A route left without trips is pruned long after routes.txt
+   * was parsed, when its route type is no longer at hand. Counting that discard outside the route type the route was
+   * seen under would leave the two sides of the report unable to reconcile. Recording the subtype once, here, lets any
+   * later discard be attributed to it.
+   * </p>
+   */
+  private final Map<GtfsObjectType, Map<String, String>> seenSubTypeByEntityId = new EnumMap<>(GtfsObjectType.class);
+
+  /** discarded entity ids and the issue responsible, for the discard indexed entity types only */
+  private final Map<GtfsObjectType, Map<String, GtfsEntityIssue>> discardedEntityIndex =
+      new EnumMap<>(GtfsObjectType.class);
 
   /**
    * Collect the counter holding the entities of a type encountered within a subtype and a scope, creating it when
@@ -244,7 +244,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
         recorded.add(entityType);
       }
     });
-    for (var issue : GtfsParseIssue.values()) {
+    for (var issue : GtfsEntityIssue.values()) {
       if (getOccurrences(issue) > 0) {
         recorded.add(issue.getEntityType());
       }
@@ -284,13 +284,13 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    *                             left before it could be established
    * @return occurrences per issue, ordered by occurrences descending
    */
-  private Map<GtfsParseIssue, Long> collectIssuesReportedAt(
+  private Map<GtfsEntityIssue, Long> collectIssuesReportedAt(
       final GtfsObjectType entityType, final GtfsScopeDimension dimension, final boolean filteredByTheRespect) {
-    var byIssue = new LinkedHashMap<GtfsParseIssue, Long>();
+    var byIssue = new LinkedHashMap<GtfsEntityIssue, Long>();
     /* silently counted issues are included so that what a respect filtered still adds up, even where the entities it
      * concerns are deliberately never named. Leaving them out reported a respect's own discards as entities parsed
      * regardless of it */
-    Arrays.stream(GtfsParseIssue.values())
+    Arrays.stream(GtfsEntityIssue.values())
         .filter(issue -> issue.getEntityType() == entityType && getOccurrences(issue) > 0)
         .map(issue -> Map.entry(issue, dimension == null
             ? getOccurrencesReportedAt(issue, null)
@@ -314,7 +314,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @return occurrences
    */
   private long countOccurrencesAt(
-      final GtfsParseIssue issue, final String subType, final GtfsScopeDimension dimension,
+      final GtfsEntityIssue issue, final String subType, final GtfsScopeDimension dimension,
       final Predicate<GtfsScopeState> condition) {
     var subTypeCounters = issuesBySubTypeAndScope.get(issue);
     if (subTypeCounters == null) {
@@ -473,7 +473,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    */
   private void persistIssueSummary(final Path filePath) {
     try (var csvWriter = SimpleCsvWriter.create(filePath, GtfsIssueSummaryCsvColumn.getHeaders())) {
-      for (var issue : GtfsParseIssue.values()) {
+      for (var issue : GtfsEntityIssue.values()) {
         if (getOccurrences(issue) == 0) {
           continue;
         }
@@ -509,7 +509,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param outcome what became of the entities it arose for
    */
   private void writeIssueSummaryRow(
-      final SimpleCsvWriter csvWriter, final GtfsParseIssue issue, final String subType, final GtfsScopeState state,
+      final SimpleCsvWriter csvWriter, final GtfsEntityIssue issue, final String subType, final GtfsScopeState state,
       final long occurrences, final GtfsParseOutcome outcome) {
     csvWriter.writeRow(
         issue.getStage(),
@@ -572,7 +572,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param maxRetainedPerIssue upper bound on entity ids retained per issue for reporting
    * @param logSampleSizeOfRetained how many of the retained entity ids each reported issue lists
    */
-  protected GtfsParseDiagnostics(final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
+  protected GtfsEntityDiagnostics(final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
     super(maxRetainedPerIssue, logSampleSizeOfRetained);
     this.discards = LogCollator.createWithRetentionLimit(maxRetainedPerIssue);
     this.retainedIssues = LogCollator.createWithRetentionLimit(maxRetainedPerIssue);
@@ -583,52 +583,10 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
   }
 
   /**
-   * Create diagnostics retaining and listing the default number of entity ids per issue
-   *
-   * @return created diagnostics
-   */
-  public static GtfsParseDiagnostics create() {
-    return new GtfsParseDiagnostics(
-        DEFAULT_MAX_RETAINED_PER_ISSUE, LogCollator.DEFAULT_LOG_SAMPLE_SIZE_OF_RETAINED);
-  }
-
-  /**
-   * Create diagnostics retaining at most the given number of entity ids per issue, of which the given number are
-   * listed whenever the issue is reported
-   *
-   * @param maxRetainedPerIssue upper bound on entity ids retained per issue
-   * @param logSampleSizeOfRetained how many of the retained entity ids each reported issue lists
-   * @return created diagnostics
-   */
-  public static GtfsParseDiagnostics create(final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
-    return new GtfsParseDiagnostics(maxRetainedPerIssue, logSampleSizeOfRetained);
-  }
-
-  /**
-   * Create diagnostics that count without retaining any entity ids, for a run wanting the totals but not the per
-   * entity listings. The suppression index is unaffected, since later stages depend on it
-   *
-   * @return created diagnostics
-   */
-  public static GtfsParseDiagnostics createCountsOnly() {
-    return new GtfsParseDiagnostics(LogCollator.NO_RETENTION, LogCollator.NO_RETENTION);
-  }
-
-  /**
-   * Create an empty instance configured as this one is, leaving what this instance collected intact for anyone
-   * holding a reference to it
-   *
-   * @return created diagnostics
-   */
-  public GtfsParseDiagnostics newEmptyInstance() {
-    return new GtfsParseDiagnostics(getMaxRetainedPerIssue(), getLogSampleSizeOfRetained());
-  }
-
-  /**
    * {@inheritDoc}
    */
   @Override
-  protected LogCollator collatorFor(final GtfsParseIssue issue) {
+  protected LogCollator collatorFor(final GtfsEntityIssue issue) {
     return issue.isDiscarding() ? discards : retainedIssues;
   }
 
@@ -644,8 +602,8 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * {@inheritDoc}
    */
   @Override
-  protected GtfsParseIssue issueValueOf(final String name) {
-    return GtfsParseIssue.valueOf(name);
+  protected GtfsEntityIssue issueValueOf(final String name) {
+    return GtfsEntityIssue.valueOf(name);
   }
 
   /**
@@ -657,7 +615,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * </p>
    */
   @Override
-  protected long getDenominator(final GtfsParseIssue issue) {
+  protected long getDenominator(final GtfsEntityIssue issue) {
     return getSeenInFeed(issue.getEntityType());
   }
 
@@ -665,7 +623,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * {@inheritDoc}
    */
   @Override
-  protected String getDenominatorLabel(final GtfsParseIssue issue) {
+  protected String getDenominatorLabel(final GtfsEntityIssue issue) {
     return "feed";
   }
 
@@ -674,7 +632,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    */
   @Override
   protected void writeIssueRow(
-      final SimpleCsvWriter csvWriter, final GtfsParseIssue issue, final LogCollator.Occurrence occurrence,
+      final SimpleCsvWriter csvWriter, final GtfsEntityIssue issue, final LogCollator.Occurrence occurrence,
       final GtfsParseOutcome outcome) {
     csvWriter.writeRow(
         issue.getStage(),
@@ -685,6 +643,69 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
         outcome.getLabel(),
         occurrence.getEntityId(),
         occurrence.getExpandedDetail());
+  }
+
+  /**
+   * Collect how often an issue was registered per spatial scope of its entities, in the order the scopes are declared
+   *
+   * @param issue to collect for
+   * @return number of occurrences per spatial scope, by scope name
+   */
+  @Override
+  protected Map<String, Long> getOccurrencesByScope(final GtfsEntityIssue issue) {
+    /* kept in the order the scopes are declared, which runs from wholly within to beyond and then to unsettled, an
+     * alphabetical ordering putting them in an order that means nothing */
+    var totals = new LinkedHashMap<String, Long>();
+    for (var scope : GtfsEntityScope.values()) {
+      long occurrences = getSubTypesOf(issue).stream().mapToLong(
+          subType -> getOccurrences(issue, subType, GtfsScopeDimension.SPATIAL, scope)).sum();
+      if (occurrences > 0) {
+        totals.put(scope.name(), occurrences);
+      }
+    }
+    return totals;
+  }
+
+  /**
+   * Create diagnostics retaining and listing the default number of entity ids per issue
+   *
+   * @return created diagnostics
+   */
+  public static GtfsEntityDiagnostics create() {
+    return new GtfsEntityDiagnostics(
+        DEFAULT_MAX_RETAINED_PER_ISSUE, LogCollator.DEFAULT_LOG_SAMPLE_SIZE_OF_RETAINED);
+  }
+
+  /**
+   * Create diagnostics retaining at most the given number of entity ids per issue, of which the given number are
+   * listed whenever the issue is reported
+   *
+   * @param maxRetainedPerIssue upper bound on entity ids retained per issue
+   * @param logSampleSizeOfRetained how many of the retained entity ids each reported issue lists
+   * @return created diagnostics
+   */
+  public static GtfsEntityDiagnostics create(final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
+    return new GtfsEntityDiagnostics(maxRetainedPerIssue, logSampleSizeOfRetained);
+  }
+
+  /**
+   * Create diagnostics that count without retaining any entity ids, for a run wanting the totals but not the per
+   * entity listings. The suppression index is unaffected, since later stages depend on it
+   *
+   * @return created diagnostics
+   */
+  public static GtfsEntityDiagnostics createCountsOnly() {
+    return new GtfsEntityDiagnostics(LogCollator.NO_RETENTION, LogCollator.NO_RETENTION);
+  }
+
+  /**
+   * Create an empty instance configured as this one is, leaving what this instance collected intact for anyone
+   * holding a reference to it
+   *
+   * @return created diagnostics
+   */
+  public GtfsEntityDiagnostics newEmptyInstance() {
+    return new GtfsEntityDiagnostics(getMaxRetainedPerIssue(), getLogSampleSizeOfRetained());
   }
 
   /**
@@ -959,7 +980,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param issue encountered
    * @param entityId the GTFS id of the entity concerned, may be null when not entity specific
    */
-  public void registerIssue(final GtfsParseIssue issue, final String entityId) {
+  public void registerIssue(final GtfsEntityIssue issue, final String entityId) {
     registerIssue(issue, (Enum<?>) null, entityId, NO_DETAIL_ARGS);
   }
 
@@ -971,7 +992,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param entityId the GTFS id of the entity concerned, may be null when not entity specific
    * @param detailArgs the arguments the issue's detail template expects
    */
-  public void registerIssue(final GtfsParseIssue issue, final String entityId, final Object... detailArgs) {
+  public void registerIssue(final GtfsEntityIssue issue, final String entityId, final Object... detailArgs) {
     registerIssue(issue, (Enum<?>) null, entityId, detailArgs);
   }
 
@@ -985,7 +1006,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param detailArgs the arguments the issue's detail template expects
    */
   public void registerIssue(
-      final GtfsParseIssue issue, final Enum<?> subType, final String entityId, final Object... detailArgs) {
+      final GtfsEntityIssue issue, final Enum<?> subType, final String entityId, final Object... detailArgs) {
     registerIssue(issue, subType, null, entityId, detailArgs);
   }
 
@@ -998,7 +1019,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param detailArgs the arguments the issue's detail template expects
    */
   public void registerIssue(
-      final GtfsParseIssue issue, final GtfsScopeState state, final String entityId,
+      final GtfsEntityIssue issue, final GtfsScopeState state, final String entityId,
       final Object... detailArgs) {
     registerIssue(issue, null, state, entityId, detailArgs);
   }
@@ -1014,7 +1035,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param detailArgs the arguments the issue's detail template expects
    */
   public void registerIssue(
-      final GtfsParseIssue issue, final Enum<?> subType, final GtfsScopeState state, final String entityId,
+      final GtfsEntityIssue issue, final Enum<?> subType, final GtfsScopeState state, final String entityId,
       final Object... detailArgs) {
     /* the scope the entity stood in as this arose, stated by the call site where the entity is not indexed
      * individually and recovered otherwise */
@@ -1063,7 +1084,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param entityId of the entity
    * @return issue responsible, null when the entity was not discarded
    */
-  public GtfsParseIssue getDiscardIssue(final GtfsObjectType entityType, final String entityId) {
+  public GtfsEntityIssue getDiscardIssue(final GtfsObjectType entityType, final String entityId) {
     var index = discardedEntityIndex.get(entityType);
     return index == null || entityId == null ? null : index.get(entityId);
   }
@@ -1078,7 +1099,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    *
    * @param other to absorb, ignored when null
    */
-  public void merge(final GtfsParseDiagnostics other) {
+  public void merge(final GtfsEntityDiagnostics other) {
     merge(other, false /* reject an entity type recorded by both sides */);
   }
 
@@ -1089,7 +1110,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param allowEntityTypeOverlap when false a GTFS entity type recorded by both sides is rejected, when true the
    *          two are summed, which is only correct where the sides genuinely counted different entities of that type
    */
-  public void merge(final GtfsParseDiagnostics other, final boolean allowEntityTypeOverlap) {
+  public void merge(final GtfsEntityDiagnostics other, final boolean allowEntityTypeOverlap) {
     if (other == null) {
       return;
     }
@@ -1098,7 +1119,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
       overlap.retainAll(other.collectRecordedEntityTypes());
       PlanItRunTimeException.throwIf(
           !overlap.isEmpty(),
-          "Unable to merge GTFS parse diagnostics, both recorded GTFS entity type(s) %s, which would double their " +
+          "Unable to merge GTFS entity diagnostics, both recorded GTFS entity type(s) %s, which would double their " +
               "totals; each type is expected to be read by a single stage",
           overlap.stream().map(Enum::name).collect(Collectors.joining(", ")));
     }
@@ -1278,7 +1299,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param dimension concerned, not null
    * @return occurrences
    */
-  public long getOccurrencesFilteredAt(final GtfsParseIssue issue, final GtfsScopeDimension dimension) {
+  public long getOccurrencesFilteredAt(final GtfsEntityIssue issue, final GtfsScopeDimension dimension) {
     return countOccurrencesAt(
         issue, null, dimension, state -> state.get(dimension) == GtfsEntityScope.OUT);
   }
@@ -1291,7 +1312,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param dimension they never reached
    * @return occurrences
    */
-  public long getOccurrencesLostBefore(final GtfsParseIssue issue, final GtfsScopeDimension dimension) {
+  public long getOccurrencesLostBefore(final GtfsEntityIssue issue, final GtfsScopeDimension dimension) {
     return countOccurrencesAt(
         issue, null, dimension, state -> !state.get(dimension).isEstablished());
   }
@@ -1326,7 +1347,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param dimension concerned, null for the entities within scope throughout
    * @return occurrences
    */
-  public long getOccurrencesReportedAt(final GtfsParseIssue issue, final GtfsScopeDimension dimension) {
+  public long getOccurrencesReportedAt(final GtfsEntityIssue issue, final GtfsScopeDimension dimension) {
     return countOccurrencesAt(issue, null, dimension, state -> true);
   }
 
@@ -1475,7 +1496,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param subType to collect for
    * @return number of occurrences
    */
-  public long getOccurrences(final GtfsParseIssue issue, final String subType) {
+  public long getOccurrences(final GtfsEntityIssue issue, final String subType) {
     var subTypeCounters = issuesBySubTypeAndScope.get(issue);
     if (subTypeCounters == null || subType == null) {
       return 0;
@@ -1494,7 +1515,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @return number of occurrences
    */
   public long getOccurrences(
-      final GtfsParseIssue issue, final String subType, final GtfsScopeDimension dimension,
+      final GtfsEntityIssue issue, final String subType, final GtfsScopeDimension dimension,
       final GtfsEntityScope scope) {
     var subTypeCounters = issuesBySubTypeAndScope.get(issue);
     if (subTypeCounters == null || subType == null) {
@@ -1530,7 +1551,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param issue to collect for
    * @return states, empty when the issue never arose
    */
-  public Set<GtfsScopeState> getIssueStates(final GtfsParseIssue issue) {
+  public Set<GtfsScopeState> getIssueStates(final GtfsEntityIssue issue) {
     var subTypeCounters = issuesBySubTypeAndScope.get(issue);
     if (subTypeCounters == null) {
       return Collections.emptySet();
@@ -1545,37 +1566,16 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param issue to collect for
    * @return subtypes
    */
-  public Set<String> getSubTypesOf(final GtfsParseIssue issue) {
+  public Set<String> getSubTypesOf(final GtfsEntityIssue issue) {
     var subTypeCounters = issuesBySubTypeAndScope.get(issue);
     return subTypeCounters == null ? Collections.emptySet() : new TreeSet<>(subTypeCounters.keySet());
-  }
-
-  /**
-   * Collect how often an issue was registered per spatial scope of its entities, in the order the scopes are declared
-   *
-   * @param issue to collect for
-   * @return number of occurrences per spatial scope, by scope name
-   */
-  @Override
-  protected Map<String, Long> getOccurrencesByScope(final GtfsParseIssue issue) {
-    /* kept in the order the scopes are declared, which runs from wholly within to beyond and then to unsettled, an
-     * alphabetical ordering putting them in an order that means nothing */
-    var totals = new LinkedHashMap<String, Long>();
-    for (var scope : GtfsEntityScope.values()) {
-      long occurrences = getSubTypesOf(issue).stream().mapToLong(
-          subType -> getOccurrences(issue, subType, GtfsScopeDimension.SPATIAL, scope)).sum();
-      if (occurrences > 0) {
-        totals.put(scope.name(), occurrences);
-      }
-    }
-    return totals;
   }
 
   /**
    * {@inheritDoc}
    */
   @Override
-  public SortedMap<String, Long> getOccurrencesBySubType(final GtfsParseIssue issue) {
+  public SortedMap<String, Long> getOccurrencesBySubType(final GtfsEntityIssue issue) {
     var totals = new TreeMap<String, Long>();
     getSubTypesOf(issue).stream().filter(subType -> !NO_SUBTYPE.equals(subType)).forEach(
         subType -> totals.put(subType, getOccurrences(issue, subType)));
@@ -1698,7 +1698,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
 
     /* an occurrence the funnel above places at no respect, its entity having been let go before its standing could be
      * told, is gathered here rather than left unsaid */
-    var withoutScope = Arrays.stream(GtfsParseIssue.values())
+    var withoutScope = Arrays.stream(GtfsEntityIssue.values())
         .map(issue -> Map.entry(issue, getOccurrencesWithoutEstablishedScope(issue)))
         .filter(entry -> entry.getValue() > 0)
         .sorted((left, right) -> Long.compare(right.getValue(), left.getValue()))
@@ -1725,7 +1725,7 @@ public class GtfsParseDiagnostics extends GtfsDiagnosticsBase<GtfsParseIssue> {
    * @param issue to total for
    * @return occurrences the funnel places nowhere
    */
-  public long getOccurrencesWithoutEstablishedScope(final GtfsParseIssue issue) {
+  public long getOccurrencesWithoutEstablishedScope(final GtfsEntityIssue issue) {
     var respects = getSettledRespectsOf(issue.getEntityType());
     if (respects.isEmpty()) {
       /* a type narrowed in no respect the run established has no funnel to be placed in at all */

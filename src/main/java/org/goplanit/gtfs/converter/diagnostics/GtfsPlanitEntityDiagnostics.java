@@ -44,50 +44,6 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
   /** listing the recorded occurrences are written to */
   private static final String ISSUES_FILE_NAME = "gtfs_planit_entity_issues.csv";
 
-  /** entities of each type that were already in the result before the converter added anything to it */
-  private final Map<GtfsPlanitEntityType, LongAdder> preExistingByType = new ConcurrentHashMap<>();
-
-  /** how many entities of the type nested under hold how many entities of a type, by type */
-  private final Map<GtfsPlanitEntityType, SortedMap<Long, Long>> sharingByType = new ConcurrentHashMap<>();
-
-  /** entities of each type, and of each subdivision of it, the converter set out to build */
-  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> desiredByType = new ConcurrentHashMap<>();
-
-  /** entities of each type, and of each subdivision of it, that came about */
-  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> createdByType = new ConcurrentHashMap<>();
-
-  /**
-   * Entities of each type, and of each subdivision of it, lost building the PLANit result, not because the feed side
-   * lost what they were to be built from.
-   * <p>
-   * Counted alongside the issues that name them, because an issue is not recorded per subdivision of its entity type,
-   * so what a subdivision lost by itself cannot be read back from the issues
-   * </p>
-   */
-  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> lostByType = new ConcurrentHashMap<>();
-
-  /** occurrences of every issue recorded */
-  private final LogCollator issues;
-
-  /**
-   * How often each issue arose within each subdivision of it.
-   * <p>
-   * Counted here, not read back from the retained occurrences: those are capped for reporting, so on a large feed they
-   * are only a sample, and a split taken from them would be one too
-   * </p>
-   */
-  private final Map<GtfsPlanitEntityIssue, Map<String, LongAdder>> occurrencesBySubType = new ConcurrentHashMap<>();
-
-  /**
-   * What each subdivision of an issue says about the parser.
-   * <p>
-   * Held per subdivision, not per occurrence, because the two agree: a subdivision names where its entities stood,
-   * which decides the disposition, so every occurrence within one carries the same
-   * </p>
-   */
-  private final Map<GtfsPlanitEntityIssue, Map<String, GtfsIssueDisposition>> dispositionBySubType =
-      new ConcurrentHashMap<>();
-
   /**
    * State what is in the result alongside the account that arrives at it, being what was already there, what the
    * parse added to it, and what was taken away again once the result was brought in line with the physical network
@@ -158,13 +114,57 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
    * @return description, the subtype itself where it names neither an issue nor a way an entity came about
    */
   private static String describeSubType(final String subType) {
-    var originIssue = GtfsParseIssue.findByName(subType);
+    var originIssue = GtfsEntityIssue.findByName(subType);
     if (originIssue != null) {
       return originIssue.getDescription();
     }
     var transferZoneOrigin = GtfsPlanitEntityOrigin.findByName(subType);
     return transferZoneOrigin != null ? transferZoneOrigin.getDescription() : subType;
   }
+
+  /** entities of each type that were already in the result before the converter added anything to it */
+  private final Map<GtfsPlanitEntityType, LongAdder> preExistingByType = new ConcurrentHashMap<>();
+
+  /** how many entities of the type nested under hold how many entities of a type, by type */
+  private final Map<GtfsPlanitEntityType, SortedMap<Long, Long>> sharingByType = new ConcurrentHashMap<>();
+
+  /** entities of each type, and of each subdivision of it, the converter set out to build */
+  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> desiredByType = new ConcurrentHashMap<>();
+
+  /** entities of each type, and of each subdivision of it, that came about */
+  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> createdByType = new ConcurrentHashMap<>();
+
+  /**
+   * Entities of each type, and of each subdivision of it, lost building the PLANit result, not because the feed side
+   * lost what they were to be built from.
+   * <p>
+   * Counted alongside the issues that name them, because an issue is not recorded per subdivision of its entity type,
+   * so what a subdivision lost by itself cannot be read back from the issues
+   * </p>
+   */
+  private final Map<GtfsPlanitEntityType, Map<String, LongAdder>> lostByType = new ConcurrentHashMap<>();
+
+  /** occurrences of every issue recorded */
+  private final LogCollator issues;
+
+  /**
+   * How often each issue arose within each subdivision of it.
+   * <p>
+   * Counted here, not read back from the retained occurrences: those are capped for reporting, so on a large feed they
+   * are only a sample, and a split taken from them would be one too
+   * </p>
+   */
+  private final Map<GtfsPlanitEntityIssue, Map<String, LongAdder>> occurrencesBySubType = new ConcurrentHashMap<>();
+
+  /**
+   * What each subdivision of an issue says about the parser.
+   * <p>
+   * Held per subdivision, not per occurrence, because the two agree: a subdivision names where its entities stood,
+   * which decides the disposition, so every occurrence within one carries the same
+   * </p>
+   */
+  private final Map<GtfsPlanitEntityIssue, Map<String, GtfsIssueDisposition>> dispositionBySubType =
+      new ConcurrentHashMap<>();
 
   /**
    * Collect the entities of a type left behind by the losses carried over from the feed side: those created plus those
@@ -280,7 +280,7 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
    */
   private void logSubTypesWithoutGtfsCauseOf(final GtfsPlanitEntityIssue issue) {
     getOccurrencesBySubType(issue).entrySet().stream()
-        .filter(entry -> GtfsParseIssue.findByName(entry.getKey()) == null)
+        .filter(entry -> GtfsEntityIssue.findByName(entry.getKey()) == null)
         .sorted((left, right) -> Long.compare(right.getValue(), left.getValue()))
         .forEach(entry -> LOGGER.info(LoggingUtils.settingsValue(
             entry.getKey(),
@@ -346,7 +346,8 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
    */
   private void logSubTypesOf(final GtfsPlanitEntityType entityType, final int indent) {
     var subTypes = getSubTypes(entityType);
-    if (subTypes.size() < 2 && subTypes.stream().noneMatch(subType -> GtfsPlanitEntityOrigin.findByName(subType) != null)) {
+    if (subTypes.size() < 2
+        && subTypes.stream().noneMatch(subType -> GtfsPlanitEntityOrigin.findByName(subType) != null)) {
       /* a single subdivision only restates the entry above it, unless it says how the entities came about, which the
        * entry above cannot say */
       return;
@@ -412,48 +413,6 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
   }
 
   /**
-   * Factory method retaining and listing the default number of entity ids per issue
-   *
-   * @return created diagnostics
-   */
-  public static GtfsPlanitEntityDiagnostics create() {
-    return new GtfsPlanitEntityDiagnostics(
-        DEFAULT_MAX_RETAINED_PER_ISSUE, LogCollator.DEFAULT_LOG_SAMPLE_SIZE_OF_RETAINED);
-  }
-
-  /**
-   * Factory method for diagnostics retaining at most the given number of entity ids per issue, of which the given
-   * number are listed whenever the issue is reported
-   *
-   * @param maxRetainedPerIssue upper bound on entity ids retained per issue for reporting
-   * @param logSampleSizeOfRetained how many of the retained entity ids each reported issue lists
-   * @return created diagnostics
-   */
-  public static GtfsPlanitEntityDiagnostics create(
-      final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
-    return new GtfsPlanitEntityDiagnostics(maxRetainedPerIssue, logSampleSizeOfRetained);
-  }
-
-  /**
-   * Factory method for diagnostics keeping totals only, i.e. retaining no entity ids at all
-   *
-   * @return created diagnostics
-   */
-  public static GtfsPlanitEntityDiagnostics createCountsOnly() {
-    return new GtfsPlanitEntityDiagnostics(LogCollator.NO_RETENTION, LogCollator.NO_RETENTION);
-  }
-
-  /**
-   * Create an empty instance configured as this one is, leaving what this instance collected intact for anyone
-   * holding on to it
-   *
-   * @return created diagnostics
-   */
-  public GtfsPlanitEntityDiagnostics newEmptyInstance() {
-    return new GtfsPlanitEntityDiagnostics(getMaxRetainedPerIssue(), getLogSampleSizeOfRetained());
-  }
-
-  /**
    * {@inheritDoc}
    */
   @Override
@@ -508,6 +467,81 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
         issue.getEntityType(), occurrence.getEntitySubType(), issue.name(),
         getDispositionOf(issue, occurrence.getEntitySubType()),
         occurrence.getEntityId(), occurrence.getExpandedDetail());
+  }
+
+  /**
+   * {@inheritDoc}
+   * <p>
+   * Within a single issue, derived entities are lost for reasons of different kinds, mostly because the feed entities
+   * behind them were never wanted. A single declared disposition would describe a fraction of the count and
+   * misrepresent the rest, so the split is stated instead
+   * </p>
+   */
+  @Override
+  protected String createDispositionLabel(final GtfsPlanitEntityIssue issue) {
+    var byDisposition = getOccurrencesByDisposition(issue);
+    if (byDisposition.size() < 2) {
+      return byDisposition.isEmpty()
+          ? issue.getDisposition().name() : byDisposition.firstKey().name();
+    }
+    return byDisposition.entrySet().stream()
+        .map(entry -> String.format("%d %s", entry.getValue(), entry.getKey()))
+        .collect(Collectors.joining(", "));
+  }
+
+  /**
+   * {@inheritDoc}
+   * <p>
+   * A derived entity is lost for reasons that differ in kind within a single issue, so an occurrence is weighed by
+   * what its own subdivision earned rather than by what its issue is declared with
+   * </p>
+   */
+  @Override
+  protected GtfsIssueDisposition getDispositionOf(
+      final GtfsPlanitEntityIssue issue, final LogCollator.Occurrence occurrence) {
+    return getDispositionOf(issue, occurrence.getEntitySubType());
+  }
+
+  /**
+   * Factory method retaining and listing the default number of entity ids per issue
+   *
+   * @return created diagnostics
+   */
+  public static GtfsPlanitEntityDiagnostics create() {
+    return new GtfsPlanitEntityDiagnostics(
+        DEFAULT_MAX_RETAINED_PER_ISSUE, LogCollator.DEFAULT_LOG_SAMPLE_SIZE_OF_RETAINED);
+  }
+
+  /**
+   * Factory method for diagnostics retaining at most the given number of entity ids per issue, of which the given
+   * number are listed whenever the issue is reported
+   *
+   * @param maxRetainedPerIssue upper bound on entity ids retained per issue for reporting
+   * @param logSampleSizeOfRetained how many of the retained entity ids each reported issue lists
+   * @return created diagnostics
+   */
+  public static GtfsPlanitEntityDiagnostics create(
+      final int maxRetainedPerIssue, final int logSampleSizeOfRetained) {
+    return new GtfsPlanitEntityDiagnostics(maxRetainedPerIssue, logSampleSizeOfRetained);
+  }
+
+  /**
+   * Factory method for diagnostics keeping totals only, i.e. retaining no entity ids at all
+   *
+   * @return created diagnostics
+   */
+  public static GtfsPlanitEntityDiagnostics createCountsOnly() {
+    return new GtfsPlanitEntityDiagnostics(LogCollator.NO_RETENTION, LogCollator.NO_RETENTION);
+  }
+
+  /**
+   * Create an empty instance configured as this one is, leaving what this instance collected intact for anyone
+   * holding on to it
+   *
+   * @return created diagnostics
+   */
+  public GtfsPlanitEntityDiagnostics newEmptyInstance() {
+    return new GtfsPlanitEntityDiagnostics(getMaxRetainedPerIssue(), getLogSampleSizeOfRetained());
   }
 
   /**
@@ -847,26 +881,6 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
   }
 
   /**
-   * {@inheritDoc}
-   * <p>
-   * Within a single issue, derived entities are lost for reasons of different kinds, mostly because the feed entities
-   * behind them were never wanted. A single declared disposition would describe a fraction of the count and
-   * misrepresent the rest, so the split is stated instead
-   * </p>
-   */
-  @Override
-  protected String createDispositionLabel(final GtfsPlanitEntityIssue issue) {
-    var byDisposition = getOccurrencesByDisposition(issue);
-    if (byDisposition.size() < 2) {
-      return byDisposition.isEmpty()
-          ? issue.getDisposition().name() : byDisposition.firstKey().name();
-    }
-    return byDisposition.entrySet().stream()
-        .map(entry -> String.format("%d %s", entry.getValue(), entry.getKey()))
-        .collect(Collectors.joining(", "));
-  }
-
-  /**
    * Persist one row per recorded occurrence
    *
    * @param outputDirectory to write to
@@ -876,19 +890,6 @@ public class GtfsPlanitEntityDiagnostics extends GtfsDiagnosticsBase<GtfsPlanitE
     persistEntityIssues(
         outputDirectory.resolve(ISSUES_FILE_NAME), issues, GtfsPlanitEntityCsvColumn.getHeaders(), null,
         persistByDesignIssues);
-  }
-
-  /**
-   * {@inheritDoc}
-   * <p>
-   * A derived entity is lost for reasons that differ in kind within a single issue, so an occurrence is weighed by
-   * what its own subdivision earned rather than by what its issue is declared with
-   * </p>
-   */
-  @Override
-  protected GtfsIssueDisposition getDispositionOf(
-      final GtfsPlanitEntityIssue issue, final LogCollator.Occurrence occurrence) {
-    return getDispositionOf(issue, occurrence.getEntitySubType());
   }
 
   /**

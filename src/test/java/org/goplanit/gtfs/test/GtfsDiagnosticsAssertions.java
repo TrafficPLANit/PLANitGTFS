@@ -1,7 +1,7 @@
 package org.goplanit.gtfs.test;
 
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseDiagnostics;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.enums.GtfsObjectType;
 
@@ -31,7 +31,7 @@ public final class GtfsDiagnosticsAssertions {
    *
    * @param diagnostics to verify
    */
-  public static void assertConsistent(final GtfsParseDiagnostics diagnostics) {
+  public static void assertConsistent(final GtfsEntityDiagnostics diagnostics) {
     assertScopeNarrowsMonotonically(diagnostics);
     assertOccurrencesStandAtExactlyOneRespect(diagnostics);
     assertOccurrencesStandWhereTheirEntityWasTallied(diagnostics);
@@ -49,8 +49,8 @@ public final class GtfsDiagnosticsAssertions {
    *
    * @param diagnostics to verify
    */
-  public static void assertOccurrencesStandWhereTheirEntityWasTallied(final GtfsParseDiagnostics diagnostics) {
-    for (var issue : GtfsParseIssue.values()) {
+  public static void assertOccurrencesStandWhereTheirEntityWasTallied(final GtfsEntityDiagnostics diagnostics) {
+    for (var issue : GtfsEntityIssue.values()) {
       if (diagnostics.getOccurrences(issue) == 0) {
         continue;
       }
@@ -73,7 +73,7 @@ public final class GtfsDiagnosticsAssertions {
    *
    * @param diagnostics to verify
    */
-  public static void assertScopeNarrowsMonotonically(final GtfsParseDiagnostics diagnostics) {
+  public static void assertScopeNarrowsMonotonically(final GtfsEntityDiagnostics diagnostics) {
     for (var entityType : GtfsObjectType.values()) {
       long reaching = diagnostics.getSeenInFeed(entityType);
       for (var dimension : diagnostics.getSettledRespectsOf(entityType)) {
@@ -96,8 +96,8 @@ public final class GtfsDiagnosticsAssertions {
    *
    * @param diagnostics to verify
    */
-  public static void assertOccurrencesStandAtExactlyOneRespect(final GtfsParseDiagnostics diagnostics) {
-    for (var issue : GtfsParseIssue.values()) {
+  public static void assertOccurrencesStandAtExactlyOneRespect(final GtfsEntityDiagnostics diagnostics) {
+    for (var issue : GtfsEntityIssue.values()) {
       long occurrences = diagnostics.getOccurrences(issue);
       if (occurrences == 0) {
         continue;
@@ -126,7 +126,7 @@ public final class GtfsDiagnosticsAssertions {
    *
    * @param diagnostics to verify
    */
-  public static void assertRespectsAccountForWhatTheyRuledOut(final GtfsParseDiagnostics diagnostics) {
+  public static void assertRespectsAccountForWhatTheyRuledOut(final GtfsEntityDiagnostics diagnostics) {
     for (var entityType : GtfsObjectType.values()) {
       for (var dimension : diagnostics.getSettledRespectsOf(entityType)) {
         /* what faced the respect rather than what survived the one before it, an entity lost in scope between the two
@@ -138,7 +138,7 @@ public final class GtfsDiagnosticsAssertions {
         /* those the respect was the first to put out, rather than those merely standing at it, an entity whose scope
          * was never established standing there without the respect having ruled on it at all */
         long accountedFor = 0;
-        for (var issue : GtfsParseIssue.values()) {
+        for (var issue : GtfsEntityIssue.values()) {
           if (issue.getEntityType() == entityType) {
             accountedFor += diagnostics.getOccurrencesFilteredAt(issue, dimension);
           }

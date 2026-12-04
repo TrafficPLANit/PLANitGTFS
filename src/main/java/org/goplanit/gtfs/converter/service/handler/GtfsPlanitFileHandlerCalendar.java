@@ -1,7 +1,7 @@
 package org.goplanit.gtfs.converter.service.handler;
 
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.diagnostics.GtfsScopeState;
 import org.goplanit.gtfs.entity.GtfsCalendar;
@@ -12,7 +12,8 @@ import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
- * Handler for handling calendar entries so we can filter a PLANit (Service) network and trips with the found GTFS trips for the appropriate day/time period.
+ * Handler for handling calendar entries so we can filter a PLANit (Service) network and trips with the found GTFS trips
+ * for the appropriate day/time period.
  * <p>
  *   Prerequisite: no prerequisites
  * </p>
@@ -35,10 +36,12 @@ public class GtfsPlanitFileHandlerCalendar extends GtfsFileHandlerCalendars {
    * Constructor
    *
    * @param gtfsServicesHandlerData      containing all data to track and resources needed to perform the processing
-   * @param serviceIdFilter             filters each row whether to register the service id (when true), or not (when false) as active, i.e., its associated trips are eligible
-   *                                    for potential parsing
+   * @param serviceIdFilter             filters each row whether to register the service id (when true), or not (when
+   *                                    false) as active, i.e., its associated trips are eligible for potential parsing
    */
-  public GtfsPlanitFileHandlerCalendar(final GtfsServicesHandlerData gtfsServicesHandlerData, Predicate<GtfsCalendar> serviceIdFilter) {
+  public GtfsPlanitFileHandlerCalendar(
+      final GtfsServicesHandlerData gtfsServicesHandlerData,
+      Predicate<GtfsCalendar> serviceIdFilter) {
     super();
     this.data = gtfsServicesHandlerData;
     this.serviceIdFilter = serviceIdFilter;
@@ -64,7 +67,7 @@ public class GtfsPlanitFileHandlerCalendar extends GtfsFileHandlerCalendars {
 
     if(!activeOnChosenDay){
       diagnostics.registerIssue(
-          GtfsParseIssue.CALENDAR_NOT_ACTIVE_ON_DAY, (Enum<?>) null, scopeState, gtfsCalendar.getServiceId());
+          GtfsEntityIssue.CALENDAR_NOT_ACTIVE_ON_DAY, (Enum<?>) null, scopeState, gtfsCalendar.getServiceId());
       return;
     }
 

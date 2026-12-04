@@ -36,7 +36,7 @@ public final class GtfsCoverageReport {
    * @param outputDirectory to write that detail to, only used when persisting
    */
   public static void report(
-      final GtfsParseDiagnostics rawGtfsEntityDiagnostics,
+      final GtfsEntityDiagnostics rawGtfsEntityDiagnostics,
       final GtfsPlanitEntityDiagnostics planitEntityDiagnostics,
       final boolean persist,
       final boolean persistByDesignIssues,
@@ -57,6 +57,6 @@ public final class GtfsCoverageReport {
     if(planitEntityDiagnostics != null) {
       planitEntityDiagnostics.persist(directory, persistByDesignIssues);
     }
-    LOGGER.info(String.format("Persisted parse diagnostics to %s", directory.toAbsolutePath()));
+    LOGGER.info(String.format("Persisted diagnostics to %s", directory.toAbsolutePath()));
   }
 }

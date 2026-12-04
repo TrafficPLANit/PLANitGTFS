@@ -4,7 +4,7 @@ import org.goplanit.algorithms.shortest.ShortestPathAStar;
 import org.goplanit.cost.CostUtils;
 import org.goplanit.cost.physical.AbstractPhysicalCost;
 import org.goplanit.gtfs.converter.GtfsConverterModeMappingData;
-import org.goplanit.gtfs.converter.diagnostics.GtfsParseIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.intermodal.GtfsIntegrationProfiler;
 import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.network.ServiceNetwork;
@@ -60,7 +60,7 @@ public class AStarBatchExecutionData {
    * explains it, and this lookup supplies it
    * </p>
    */
-  private final Function<String, GtfsParseIssue> gtfsStopIdToDiscardIssueMapping;
+  private final Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping;
 
   /** shortest path algorithm used specific to each mode (and its link segment costs). We make it thread local so
    * it can be used in multi-threaded setup as it is not thread safe to use across threads */
@@ -109,7 +109,7 @@ public class AStarBatchExecutionData {
           GtfsConverterModeMappingData modeMappingData,
           Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
           Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
-          Function<String, GtfsParseIssue> gtfsStopIdToDiscardIssueMapping,
+          Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping,
           GtfsIntegrationProfiler profiler,
           AbstractPhysicalCost physicalCost,
           Collection<Mode> eligibleServiceModes){
@@ -189,7 +189,7 @@ public class AStarBatchExecutionData {
    *
    * @return mapping from GTFS stop id to the issue it was discarded for, yielding null where it was not
    */
-  public Function<String, GtfsParseIssue> getGtfsStopIdToDiscardIssueMapping(){
+  public Function<String, GtfsEntityIssue> getGtfsStopIdToDiscardIssueMapping(){
     return gtfsStopIdToDiscardIssueMapping;
   }
 

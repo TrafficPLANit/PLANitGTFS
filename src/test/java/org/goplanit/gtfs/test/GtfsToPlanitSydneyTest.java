@@ -1,9 +1,12 @@
 package org.goplanit.gtfs.test;
 
+import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
+import org.goplanit.gtfs.converter.diagnostics.GtfsScopeDimension;
 import org.goplanit.gtfs.converter.intermodal.GtfsIntermodalReaderFactory;
 import org.goplanit.gtfs.converter.intermodal.GtfsIntermodalReaderSettings;
 import org.goplanit.gtfs.converter.service.GtfsServicesReader;
 import org.goplanit.gtfs.converter.service.GtfsServicesReaderFactory;
+import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.enums.RouteTypeChoice;
 import org.goplanit.gtfs.util.test.SydneyGtfsServicesSettingsUtils;
 import org.goplanit.gtfs.util.test.SydneyGtfsZoningSettingsUtils;
@@ -20,17 +23,24 @@ import org.goplanit.utils.misc.Quadruple;
 import org.goplanit.utils.misc.UrlUtils;
 import org.goplanit.utils.mode.Modes;
 import org.goplanit.utils.resource.ResourceUtils;
+import org.goplanit.utils.settings.SettingsSource;
 import org.goplanit.zoning.Zoning;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static org.goplanit.utils.mode.PredefinedModeType.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
@@ -45,19 +55,85 @@ public class GtfsToPlanitSydneyTest {
 
   private static Logger LOGGER;
 
+  private static final String PLANIT_SYDNEY_INTERMODAL_NETWORK_DIR = Path.of("planit","sydney").toString();
+  private static final String PLANIT_INPUT_PATH =
+      Path.of(ResourceUtils.getResourceUri(PLANIT_SYDNEY_INTERMODAL_NETWORK_DIR)).toAbsolutePath().toString();
+
+  /**
+   * the GTFS intermodal reader settings of the greater Sydney feed, next to it, naming the files of the services and
+   * stops settings, as the case made in code sets them
+   */
+  private static final Path GTFS_NSW_SETTINGS_FILE =
+      Path.of("src", "test", "resources", "GTFS", "NSW", "gtfs_reader.yaml").toAbsolutePath();
+
+  /**
+   * The greater Sydney feed as a local path, for the services reader made from a path
+   *
+   * @return the absolute path of the feed
+   */
+  private static String findGtfsNswNoShapesPath() {
+    return UrlUtils.asLocalPath(UrlUtils.createFromLocalPathOrResource(GTFS_NSW_NO_SHAPES)).toAbsolutePath().toString();
+  }
+
+  /**
+   * Check what the intermodal reader read from the greater Sydney feed on the PLANit network with pre-existing
+   * transfer zones, on Thursday from 6:00 to 9:59:59, the Sydney corrections applied
+   *
+   * @param result of the read: network, zoning, service network and routed services
+   */
+  private static void assertSydneyWithPreExistingTransferZones(
+      Quadruple<MacroscopicNetwork, Zoning, ServiceNetwork, RoutedServices> result) {
+    var parsedNetwork = result.first();
+    var parsedZoning = result.second();
+    var serviceNetwork = result.third();
+    var routedServices = result.fourth();
+
+    assertEquals(parsedNetwork.getTransportLayers().size(),1);
+    assertEquals(1312, parsedNetwork.getTransportLayers().getFirst().getLinks().size()); // was 1279
+    assertEquals(1107, parsedNetwork.getTransportLayers().getFirst().getNodes().size()); // was 1074
+    assertEquals(2433, parsedNetwork.getTransportLayers().getFirst().getLinkSegments().size()); // was 2369
+    assertEquals(52, parsedNetwork.getTransportLayers().getFirst().getLinkSegmentTypes().size());
+    IntersectionAssertions.assertIntersectionsKeptAndConsistent(
+        IntersectionAssertions.countIntersections(macroscopicNetwork), parsedNetwork);
+
+    assertEquals(0, parsedZoning.getOdZones().size());
+    // was 142, then 102 while the bounding area was enforced when creating transfer zones but not when fusing with
+    // pre-existing ones, letting a GTFS stop outside the area keep a pre-existing zone alive
+    assertEquals(101, parsedZoning.getTransferZones().size());
+    assertEquals(0, parsedZoning.getOdConnectoids().size());
+    // was 191 at one point (probably consolidated), then 128
+    assertEquals(128, parsedZoning.getTransferConnectoids().size());
+
+    assertEquals(serviceNetwork.getTransportLayers().size(),1);
+    assertEquals(97, serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size()); // was 100, then 98
+
+    /* service nodes correspond to stops which are situated uniquely depending on the side of the road/track. Hence,
+     * for now there is an equal number of legs and leg segments ad no bi-directional entries are identified */
+    assertEquals(82, serviceNetwork.getTransportLayers().getFirst().getLegSegments().size()); //was 88, then 86
+    assertEquals(82, serviceNetwork.getTransportLayers().getFirst().getLegs().size()); // was 88, then 86
+
+    assertEquals(routedServices.getLayers().size(),1);
+    Modes modes = parsedNetwork.getModes();
+    assertEquals(53, routedServices.getLayers().getFirst().getServicesByMode(modes.get(BUS)).size());
+    assertEquals(2, routedServices.getLayers().getFirst().getServicesByMode(modes.get(LIGHTRAIL)).size());
+    assertEquals(8, routedServices.getLayers().getFirst().getServicesByMode(modes.get(TRAIN)).size());
+    assertEquals(0, routedServices.getLayers().getFirst().getServicesByMode(modes.get(SUBWAY)).size());
+    // was 6, the GTFS stop of the additional ferry service lies outside the bounding area and therefore no longer
+    // fuses with its pre-existing transfer zone
+    assertEquals(5, routedServices.getLayers().getFirst().getServicesByMode(modes.get(FERRY)).size());
+  }
+
+  /** the PLANit files the case with pre-existing transfer zones writes are compared with */
+  private final String PLANIT_REF_DIR = Path.of(
+      PLANIT_INPUT_PATH,"reference").toAbsolutePath().toString();
+
   public static final Path RESOURCE_PATH = Path.of("src", "test", "resources");
 
   public static final Path GTFS_NSW_NO_SHAPES = Path.of("GTFS","NSW","greatersydneygtfsstaticnoshapes.zip");
 
-  private static final String PLANIT_SYDNEY_INTERMODAL_NETWORK_DIR = Path.of("planit","sydney").toString();
-  private static final String PLANIT_INPUT_PATH =
-      Path.of(ResourceUtils.getResourceUri(PLANIT_SYDNEY_INTERMODAL_NETWORK_DIR)).toAbsolutePath().toString();
   public static MacroscopicNetwork macroscopicNetwork;
 
   public static Zoning zoning;
-
-  final String PLANIT_REF_DIR = Path.of(
-      PLANIT_INPUT_PATH,"reference").toAbsolutePath().toString();
 
 
   /**
@@ -89,11 +165,16 @@ public class GtfsToPlanitSydneyTest {
     IdGenerator.reset();
   }
 
+  /** folder for the diagnostics of the cases made from settings files */
+  @TempDir
+  public Path tempDir;
+
   /**
-   * Reset the ids after each test
+   * Reset the ids before each test, so the ids a test writes do not depend on which tests ran before it, nor on the
+   * network and zoning read for all tests
    */
-  @AfterEach
-  public void after() {
+  @BeforeEach
+  public void before() {
     IdGenerator.reset();
   }
 
@@ -106,15 +187,12 @@ public class GtfsToPlanitSydneyTest {
 
     try {
       //String GTFS_FILES_DIR = Path.of(ResourceUtils.getResourceUri(GTFS_NSW_NO_SHAPES)).toAbsolutePath().toString();
-      String GTFS_FILES_DIR = UrlUtils.asLocalPath(
-          UrlUtils.createFromLocalPathOrResource(GTFS_NSW_NO_SHAPES)).toAbsolutePath().toString();
-
       var networkCopy = macroscopicNetwork.deepClone();
-      GtfsServicesReader servicesReader = GtfsServicesReaderFactory.create(
-          networkCopy, GTFS_FILES_DIR, CountryNames.AUSTRALIA, DayOfWeek.THURSDAY, RouteTypeChoice.EXTENDED);
+      GtfsServicesReader servicesReader = GtfsServicesReaderFactory.create(networkCopy, findGtfsNswNoShapesPath(),
+          CountryNames.AUSTRALIA, DayOfWeek.THURSDAY, RouteTypeChoice.EXTENDED);
 
       /* own directory, this test writes no PLANit outputs to sit alongside */
-      servicesReader.getSettings().setParseDiagnosticsOutputDirectory(
+      servicesReader.getSettings().setDiagnosticsOutputDirectory(
           Path.of(RESOURCE_PATH.toString(),"testcases","sydney","services_only").toAbsolutePath().toString());
 
       Pair<ServiceNetwork,RoutedServices> servicesPair = servicesReader.read();
@@ -126,18 +204,21 @@ public class GtfsToPlanitSydneyTest {
       /* service nodes correspond to stops which are situated uniquely depending on the side of the road/track. Hence,
        * for now there is an equal number of legs and leg segments ad no bi-directional entries are identified */
 
-      //todo: it is not manually verified the below numbers are correct, but if this fails, we at least know something has changed in how we process the same underlying data
-      // and a conscious choice has to be made whether this is better or not before changing the below results
-      assertEquals(serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size(),58273);
-      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),92381);
-      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegs().size(),92381);
+      //todo: it is not manually verified the below numbers are correct, but if this fails, we at least know
+      // something has changed in how we process the same underlying data and a conscious choice has to be made
+      // whether this is better or not before changing the below results
+      // was 58273, 92381 and 92381, Sydney Metro (route type 401) read since the route type corrections
+      assertEquals(serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size(),58299);
+      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),92405);
+      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegs().size(),92405);
 
       var serviceLayer = routedServices.getLayers().getFirst();
       assertEquals(routedServices.getLayers().size(),1);
       assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(BUS)).size(),7903);
       assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(LIGHTRAIL)).size(),5);
       assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(TRAIN)).size(),39);
-      assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(SUBWAY)).size(),0);
+      // was 0, Sydney Metro (route type 401) read since the route type corrections
+      assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(SUBWAY)).size(),1);
       assertEquals(serviceLayer.getServicesByMode(macroscopicNetwork.getModes().get(FERRY)).size(),23);
 
     } catch (Exception e) {
@@ -176,7 +257,7 @@ public class GtfsToPlanitSydneyTest {
       //gtfsIntermodalReader.getSettings().getZoningSettings().setLogCreatedGtfsZones(true);
 
       /* own directory, this test writes no PLANit outputs to sit alongside */
-      gtfsIntermodalReader.getSettings().setParseDiagnosticsOutputDirectory(
+      gtfsIntermodalReader.getSettings().setDiagnosticsOutputDirectory(
           Path.of(RESOURCE_PATH.toString(),"testcases","sydney","no_pre_existing_zones").toAbsolutePath().toString());
 
       SydneyGtfsZoningSettingsUtils.minimiseVerifiedWarnings(
@@ -262,7 +343,7 @@ public class GtfsToPlanitSydneyTest {
 //    gtfsIntermodalReader.getSettings().getZoningSettings().setLogCreatedGtfsZones(true);
 
       /* alongside the PLANit outputs, so each test keeps its own diagnostics rather than overwriting a shared set */
-      gtfsIntermodalReader.getSettings().setParseDiagnosticsOutputDirectory(PLANIT_OUTPUT_DIR);
+      gtfsIntermodalReader.getSettings().setDiagnosticsOutputDirectory(PLANIT_OUTPUT_DIR);
 
       SydneyGtfsZoningSettingsUtils.minimiseVerifiedWarnings(
           gtfsIntermodalReader.getSettings().getZoningSettings(), true);
@@ -281,39 +362,7 @@ public class GtfsToPlanitSydneyTest {
       planitIntermodalWriter.getSettings().setOutputDirectory(PLANIT_OUTPUT_DIR);
       planitIntermodalWriter.writeWithServices(parsedNetwork, parsedZoning, serviceNetwork, routedServices);
 
-      assertEquals(parsedNetwork.getTransportLayers().size(),1);
-      assertEquals(1312, parsedNetwork.getTransportLayers().getFirst().getLinks().size()); // was 1279
-      assertEquals(1107, parsedNetwork.getTransportLayers().getFirst().getNodes().size()); // was 1074
-      assertEquals(2433, parsedNetwork.getTransportLayers().getFirst().getLinkSegments().size()); // was 2369
-      assertEquals(52, parsedNetwork.getTransportLayers().getFirst().getLinkSegmentTypes().size());
-      IntersectionAssertions.assertIntersectionsKeptAndConsistent(
-          IntersectionAssertions.countIntersections(macroscopicNetwork), parsedNetwork);
-
-      assertEquals(0, parsedZoning.getOdZones().size());
-      // was 142, then 102 while the bounding area was enforced when creating transfer zones but not when fusing with
-      // pre-existing ones, letting a GTFS stop outside the area keep a pre-existing zone alive
-      assertEquals(101, parsedZoning.getTransferZones().size());
-      assertEquals(0, parsedZoning.getOdConnectoids().size());
-      // was 191 at one point (probably consolidated), then 128
-      assertEquals(128, parsedZoning.getTransferConnectoids().size());
-
-      assertEquals(serviceNetwork.getTransportLayers().size(),1);
-      assertEquals(97, serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size()); // was 100, then 98
-
-      /* service nodes correspond to stops which are situated uniquely depending on the side of the road/track. Hence,
-       * for now there is an equal number of legs and leg segments ad no bi-directional entries are identified */
-      assertEquals(82, serviceNetwork.getTransportLayers().getFirst().getLegSegments().size()); //was 88, then 86
-      assertEquals(82, serviceNetwork.getTransportLayers().getFirst().getLegs().size()); // was 88, then 86
-
-      assertEquals(routedServices.getLayers().size(),1);
-      Modes modes = parsedNetwork.getModes();
-      assertEquals(53, routedServices.getLayers().getFirst().getServicesByMode(modes.get(BUS)).size());
-      assertEquals(2, routedServices.getLayers().getFirst().getServicesByMode(modes.get(LIGHTRAIL)).size());
-      assertEquals(8, routedServices.getLayers().getFirst().getServicesByMode(modes.get(TRAIN)).size());
-      assertEquals(0, routedServices.getLayers().getFirst().getServicesByMode(modes.get(SUBWAY)).size());
-      // was 6, the GTFS stop of the additional ferry service lies outside the bounding area and therefore no longer
-      // fuses with its pre-existing transfer zone
-      assertEquals(5, routedServices.getLayers().getFirst().getServicesByMode(modes.get(FERRY)).size());
+      assertSydneyWithPreExistingTransferZones(result);
 
       /* the report is a product of the run as much as the network is, and a figure that is merely wrong reads as a
        * number rather than as a failure unless something asserts otherwise */
@@ -334,6 +383,69 @@ public class GtfsToPlanitSydneyTest {
       fail("testGtfsIntermodalReaderWithPreExistingPlanitTransferZones");
     }
 
+    System.gc();
+  }
+
+  /**
+   * The intermodal reader on the PLANit network with pre-existing transfer zones, its settings made from the settings
+   * file next to the feed and the Sydney corrections applied in code, reads what the reader made in code reads
+   */
+  @Test
+  public void testGtfsIntermodalReaderFromSettingsFile() {
+    var planitReader = PlanitIntermodalReaderFactory.create(new PlanitIntermodalReaderSettings(PLANIT_INPUT_PATH));
+    var gtfsSettings = GtfsIntermodalReaderSettings.createFromYaml(
+        List.of(SettingsSource.ofFile(GTFS_NSW_SETTINGS_FILE)));
+    /* own directory, so the diagnostics of the case made in code are not written over */
+    gtfsSettings.setDiagnosticsOutputDirectory(tempDir.toString());
+    SydneyGtfsZoningSettingsUtils.minimiseVerifiedWarnings(gtfsSettings.getZoningSettings(), true);
+    SydneyGtfsServicesSettingsUtils.minimiseVerifiedWarnings(gtfsSettings.getServiceSettings());
+
+    assertSydneyWithPreExistingTransferZones(
+        GtfsIntermodalReaderFactory.create(gtfsSettings, planitReader).readWithServices());
+    System.gc();
+  }
+
+  /**
+   * A correction mapping a GTFS stop to a transfer zone the zoning does not hold is recorded as not found, the record
+   * holding the reason the correction gives
+   */
+  @Test
+  public void testGtfsCorrectionNotFoundRecordedWithItsReason() throws IOException {
+    Files.writeString(tempDir.resolve("zoning_correction.yaml"), "planitGtfsReaderSettings: 1\n" +
+        "zoning:\n  transferZonesOfGtfsStopOverrides:\n    EXTERNAL_ID:\n" +
+        "      \"200059\": {value: [\"1\"], reason: no such transfer zone}\n");
+    var correction = Files.writeString(tempDir.resolve("correction.yaml"),
+        "planitGtfsReaderSettings: 1\nintermodal:\n  zoning: zoning_correction.yaml\n");
+    var planitReader = PlanitIntermodalReaderFactory.create(new PlanitIntermodalReaderSettings(PLANIT_INPUT_PATH));
+    var gtfsSettings = GtfsIntermodalReaderSettings.createFromYaml(
+        List.of(SettingsSource.ofFile(GTFS_NSW_SETTINGS_FILE), SettingsSource.ofFile(correction)));
+    gtfsSettings.setDiagnosticsOutputDirectory(tempDir.toString());
+    GtfsIntermodalReaderFactory.create(gtfsSettings, planitReader).readWithServices();
+
+    var notFoundRecords = Files.readAllLines(tempDir.resolve("gtfs_issues.csv")).stream()
+        .filter(line -> line.contains("STOP_OVERWRITTEN_TRANSFER_ZONE_NOT_FOUND")).collect(Collectors.toList());
+    assertEquals(1, notFoundRecords.size());
+    assertTrue(notFoundRecords.get(0).contains("no such transfer zone"), notFoundRecords.get(0));
+    System.gc();
+  }
+
+  /**
+   * Without partial trips, a trip departing before the time period and stopping within it is not read: GTFS trip
+   * 1213897 departs at 5:35 and reaches 6:00 on its way, so the case with pre-existing transfer zones, reading partial
+   * trips as by default, reads it from that stop on. Not read, it is settled as outside the time period
+   */
+  @Test
+  public void testGtfsTripDepartingBeforeTimePeriodNotReadWithoutPartialTrips() {
+    GtfsServicesReader servicesReader = GtfsServicesReaderFactory.create(macroscopicNetwork.deepClone(),
+        findGtfsNswNoShapesPath(), CountryNames.AUSTRALIA, DayOfWeek.THURSDAY, RouteTypeChoice.EXTENDED);
+    var settings = servicesReader.getSettings();
+    settings.addTimePeriodFilter(LocalTime.of(6, 0, 0), LocalTime.of(9, 59, 59));
+    settings.setIncludePartialGtfsTripsIfStopsInTimePeriod(false);
+    settings.setDiagnosticsOutputDirectory(tempDir.toString());
+    servicesReader.read();
+
+    assertEquals(GtfsEntityScope.OUT, servicesReader.getRawGtfsEntityDiagnostics().getSettledScope(
+        GtfsObjectType.TRIP, GtfsScopeDimension.TEMPORAL, "1213897"));
     System.gc();
   }
 }

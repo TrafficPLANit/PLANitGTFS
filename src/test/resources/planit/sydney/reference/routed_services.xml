@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <routedservices xmlns="http://goplanit.org/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://goplanit.org/v2 https://www.goplanit.org/xsd/v2/routedservicesinput.xsd">
-    <id>2</id>
-    <servicelayers servicenetworkref="4">
+    <id>1</id>
+    <servicelayers servicenetworkref="2">
         <servicelayer id="0" servicelayerref="0">
             <services moderef="bus">
                 <service id="0" externalid="23-607-X-sj2-1">
-                    <name>607X</name>
+                    <name>607X,"City QVB to Bella Vista Station (Express Service)"</name>
                     <namedescription>City QVB to Bella Vista Station (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="0" externalid="1473897,1473832,1473838,1473890,1473891,1473892,1473893,1473894,1473895,1473896,1474026,1474029,1474036,1474037,1474127,1474128,1474161,1474174,1474219,1474243,1474266,1474267,1474356,1474357,1474379,1474383,1474384">
                             <schedule>
@@ -70,8 +71,9 @@
                     </trips>
                 </service>
                 <service id="1" externalid="23-610-X-sj2-1">
-                    <name>610X</name>
+                    <name>610X,"City QVB to Castle Hill via Lane Cove Tunnel (Express Service)"</name>
                     <namedescription>City QVB to Castle Hill via Lane Cove Tunnel (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="2" externalid="1473944,1474192,1473790,1473819,1473820,1473821,1473822,1473826,1473827,1473828,1473889,1473935,1474019,1474038,1474043,1474044,1474045,1474046,1474047,1474048,1474049,1474050,1474051,1474092,1474093,1474101,1474102,1474103,1474104,1474105,1474106,1474107,1474108,1474117,1474118,1474119,1474120,1474121,1474122,1474123,1474124,1474125,1474126,1474145,1474146,1474148,1474184,1474185,1474300,1474305,1474306,1474307,1474327,1474328,1474329,1473980">
                             <schedule>
@@ -171,8 +173,9 @@
                     </trips>
                 </service>
                 <service id="10" externalid="27-252-sj2-1">
-                    <name>252</name>
+                    <name>252,"City King Street Wharf to Gladesville via North Sydney"</name>
                     <namedescription>City King Street Wharf to Gladesville via North Sydney</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="16" externalid="1628294">
                             <schedule>
@@ -241,8 +244,9 @@
                     </trips>
                 </service>
                 <service id="11" externalid="27-261-sj2-1">
-                    <name>261</name>
+                    <name>261,"City King Street Wharf to Lane Cove via Longueville"</name>
                     <namedescription>City King Street Wharf to Lane Cove via Longueville</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="22" externalid="1622836,1617131,1617156">
                             <schedule>
@@ -316,8 +320,9 @@
                     </trips>
                 </service>
                 <service id="12" externalid="27-288-sj2-1">
-                    <name>288</name>
+                    <name>288,"City Erskine St to Epping"</name>
                     <namedescription>City Erskine St to Epping</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="28" externalid="1536436">
                             <schedule>
@@ -448,8 +453,9 @@
                     </trips>
                 </service>
                 <service id="13" externalid="27-290-sj2-1">
-                    <name>290</name>
+                    <name>290,"City Erskine St to Epping via North Sydney and Macquarie University"</name>
                     <namedescription>City Erskine St to Epping via North Sydney and Macquarie University</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="37" externalid="1534681">
                             <schedule>
@@ -465,8 +471,9 @@
                     </trips>
                 </service>
                 <service id="14" externalid="27-292-sj2-1">
-                    <name>292</name>
+                    <name>292,"City Erskine St to Marsfield via Macquarie Park"</name>
                     <namedescription>City Erskine St to Marsfield via Macquarie Park</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="38" externalid="1539252,1535467,1537582,1536849,1538524,1554966,1533761">
                             <schedule>
@@ -578,8 +585,9 @@
                     </trips>
                 </service>
                 <service id="15" externalid="29-100-sj2-1">
-                    <name>100</name>
+                    <name>100,"Taronga Zoo to City QVB (Loop Service)"</name>
                     <namedescription>Taronga Zoo to City QVB (Loop Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="46" externalid="1471063,1471065,1471005,1471011,1469532,1469537,1469538,1469539,1469547,1469548,1469549,1469550,1469551,1469559,1469560,1469581,1469633,1471004,1471006,1471008,1471012,1471035,1471047,1471048,1471051,1471052,1471053,1471059,1471060,1471061,1469541,1469576,1469577,1469596,1469636,1469641,1469657">
                             <schedule>
@@ -698,8 +706,9 @@
                     </trips>
                 </service>
                 <service id="16" externalid="30-200-sj2-1">
-                    <name>200</name>
+                    <name>200,"Gore Hill to Bondi Junction"</name>
                     <namedescription>Gore Hill to Bondi Junction</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="50" externalid="1597455,1597481,1598201,1601127,1598307,1599487,1599598,1600643,1597723,1600691,1599034,1600968">
                             <schedule>
@@ -718,7 +727,7 @@
     <departure id="494" time="09:35:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19498" duration="00:01:00"/>
+    <leg lsref="19522" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -734,7 +743,7 @@
     <departure id="498" time="09:36:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19509" duration="00:01:00"/>
+    <leg lsref="19533" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -746,15 +755,16 @@
     <departure id="507" time="07:11:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19509" duration="00:00:00"/>
+    <leg lsref="19533" duration="00:00:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="17" externalid="30-304-sj2-1">
-                    <name>304</name>
+                    <name>304,"City Circular Quay to Green Square (Loop Service)"</name>
                     <namedescription>City Circular Quay to Green Square (Loop Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="53" externalid="1596158">
                             <schedule>
@@ -762,7 +772,7 @@
     <departure id="508" time="06:01:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -812,8 +822,8 @@
     <departure id="513" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -840,9 +850,9 @@
     <departure id="553" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:02:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="19580" duration="00:02:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -860,9 +870,9 @@
     <departure id="569" time="09:15:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:02:00"/>
-    <leg lsref="19557" duration="00:03:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="19580" duration="00:02:00"/>
+    <leg lsref="19581" duration="00:03:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -880,9 +890,9 @@
     <departure id="584" time="07:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="19580" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -908,8 +918,8 @@
     <departure id="602" time="08:43:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -923,16 +933,17 @@
     <departure id="605" time="06:30:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="18" externalid="30-311-sj2-1">
-                    <name>311</name>
+                    <name>311,"City Millers Point to Central Belmore Park via Potts Point and Darlinghurst"</name>
                     <namedescription>City Millers Point to Central Belmore Park via Potts Point and Darlinghurst</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="60" externalid="1599063,1598574,1598121">
                             <schedule>
@@ -943,9 +954,9 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:04:00"/>
-    <leg lsref="19764" duration="00:04:00"/>
-    <leg lsref="19765" duration="00:03:00"/>
-    <leg lsref="19766" duration="00:00:00"/>
+    <leg lsref="19788" duration="00:04:00"/>
+    <leg lsref="19789" duration="00:03:00"/>
+    <leg lsref="19790" duration="00:00:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -957,9 +968,9 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:03:00"/>
-    <leg lsref="19764" duration="00:04:00"/>
-    <leg lsref="19765" duration="00:02:00"/>
-    <leg lsref="19766" duration="00:00:00"/>
+    <leg lsref="19788" duration="00:04:00"/>
+    <leg lsref="19789" duration="00:02:00"/>
+    <leg lsref="19790" duration="00:00:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -976,9 +987,9 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:05:00"/>
-    <leg lsref="19764" duration="00:05:00"/>
-    <leg lsref="19765" duration="00:03:00"/>
-    <leg lsref="19766" duration="00:00:00"/>
+    <leg lsref="19788" duration="00:05:00"/>
+    <leg lsref="19789" duration="00:03:00"/>
+    <leg lsref="19790" duration="00:00:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -990,9 +1001,9 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:03:00"/>
-    <leg lsref="19764" duration="00:04:00"/>
-    <leg lsref="19765" duration="00:03:00"/>
-    <leg lsref="19766" duration="00:00:00"/>
+    <leg lsref="19788" duration="00:04:00"/>
+    <leg lsref="19789" duration="00:03:00"/>
+    <leg lsref="19790" duration="00:00:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1005,9 +1016,9 @@
     <departure id="622" time="09:49:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19767" duration="00:02:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19791" duration="00:02:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1027,7 +1038,7 @@
     <departure id="626" time="09:49:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19775" duration="00:01:00"/>
+    <leg lsref="19799" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1041,9 +1052,9 @@
     <departure id="638" time="07:08:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19767" duration="00:02:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:02:00"/>
+    <leg lsref="19791" duration="00:02:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1054,9 +1065,9 @@
     <departure id="643" time="08:58:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19767" duration="00:03:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19791" duration="00:03:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1068,7 +1079,7 @@
     <departure id="645" time="08:58:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19775" duration="00:02:00"/>
+    <leg lsref="19799" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1080,17 +1091,18 @@
     <departure id="648" time="07:46:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19767" duration="00:02:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19791" duration="00:02:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="19" externalid="30-324-sj2-1">
-                    <name>324</name>
+                    <name>324,"City Walsh Bay to Watsons Bay via Old South Head Rd"</name>
                     <namedescription>City Walsh Bay to Watsons Bay via Old South Head Rd</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="70" externalid="1599058,1597857">
                             <schedule>
@@ -1099,9 +1111,9 @@
     <departure id="651" time="06:29:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:02:00"/>
-    <leg lsref="19769" duration="00:02:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:02:00"/>
+    <leg lsref="19793" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1115,9 +1127,9 @@
     <departure id="654" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1127,9 +1139,9 @@
     <departure id="657" time="07:01:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:02:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1140,9 +1152,9 @@
     <departure id="659" time="09:08:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:04:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1152,9 +1164,9 @@
     <departure id="660" time="07:34:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1167,8 +1179,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:03:00"/>
-    <leg lsref="19936" duration="00:03:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:03:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1183,8 +1195,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:04:00"/>
-    <leg lsref="19936" duration="00:05:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:05:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1195,8 +1207,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:04:00"/>
-    <leg lsref="19936" duration="00:03:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:03:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1209,16 +1221,17 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:05:00"/>
-    <leg lsref="19936" duration="00:05:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:05:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="2" externalid="23-613-X-sj2-1">
-                    <name>613X</name>
+                    <name>613X,"City QVB to Bella Vista (Express Service)"</name>
                     <namedescription>City QVB to Bella Vista (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="4" externalid="1478695,1478696,1478697,1478704,1478716,1478722,1478753,1478763,1478768,1478769,1478791">
                             <schedule>
@@ -1243,8 +1256,9 @@
                     </trips>
                 </service>
                 <service id="20" externalid="30-324-X-sj2-1">
-                    <name>324X</name>
+                    <name>324X,"Vaucluse to City Wynyard (Express Service)"</name>
                     <namedescription>Vaucluse to City Wynyard (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="79" externalid="1600265,1597830">
                             <schedule>
@@ -1260,8 +1274,9 @@
                     </trips>
                 </service>
                 <service id="21" externalid="30-325-sj2-1">
-                    <name>325</name>
+                    <name>325,"City Walsh Bay to Watsons Bay via Vaucluse Rd"</name>
                     <namedescription>City Walsh Bay to Watsons Bay via Vaucluse Rd</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="80" externalid="1600999">
                             <schedule>
@@ -1269,9 +1284,9 @@
     <departure id="675" time="07:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1283,9 +1298,9 @@
     <departure id="676" time="09:51:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:03:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1295,9 +1310,9 @@
     <departure id="679" time="06:46:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:02:00"/>
-    <leg lsref="19769" duration="00:02:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:02:00"/>
+    <leg lsref="19793" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1307,9 +1322,9 @@
     <departure id="680" time="08:46:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:04:00"/>
-    <leg lsref="19769" duration="00:04:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:04:00"/>
+    <leg lsref="19793" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1319,9 +1334,9 @@
     <departure id="681" time="07:22:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19925" duration="00:01:00"/>
-    <leg lsref="19768" duration="00:03:00"/>
-    <leg lsref="19769" duration="00:02:00"/>
+    <leg lsref="19949" duration="00:01:00"/>
+    <leg lsref="19792" duration="00:03:00"/>
+    <leg lsref="19793" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1335,8 +1350,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:04:00"/>
-    <leg lsref="19936" duration="00:05:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:05:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1349,8 +1364,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:05:00"/>
-    <leg lsref="19936" duration="00:05:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:05:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1362,8 +1377,8 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:04:00"/>
-    <leg lsref="19936" duration="00:03:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:03:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1375,16 +1390,17 @@
 </departures>
 <reltimings dwelltime="00:00:00">
     <leg lsref="10680" duration="00:03:00"/>
-    <leg lsref="19936" duration="00:03:00"/>
-    <leg lsref="19937" duration="00:01:00"/>
+    <leg lsref="19960" duration="00:03:00"/>
+    <leg lsref="19961" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="22" externalid="30-333-sj2-1">
-                    <name>333</name>
+                    <name>333,"City Circular Quay to North Bondi via Bondi Junction"</name>
                     <namedescription>City Circular Quay to North Bondi via Bondi Junction</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="89" externalid="1658241,1658183,1658184,1658185,1658186,1658187,1658188,1658189,1658190,1658191,1658192,1658193,1658194,1658195,1658322,1658403,1658674,1658448,1658449,1658450,1658451,1658452,1658453,1658677,1658678,1658460,1658741,1658766,1658767,1658805,1658806">
                             <schedule>
@@ -1417,9 +1433,9 @@
     <departure id="693" time="09:58:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20072" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:03:00"/>
-    <leg lsref="20073" duration="00:02:00"/>
+    <leg lsref="20096" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:03:00"/>
+    <leg lsref="20097" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1440,9 +1456,9 @@
     <departure id="723" time="07:28:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20072" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="20073" duration="00:02:00"/>
+    <leg lsref="20096" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="20097" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1452,7 +1468,7 @@
     <departure id="731" time="06:01:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20073" duration="00:02:00"/>
+    <leg lsref="20097" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1476,9 +1492,9 @@
     <departure id="738" time="08:24:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1528,9 +1544,9 @@
     <departure id="761" time="09:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1547,7 +1563,7 @@
     <departure id="794" time="07:44:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1557,7 +1573,7 @@
     <departure id="796" time="07:39:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1580,9 +1596,9 @@
     <departure id="801" time="07:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:01:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1595,17 +1611,18 @@
     <departure id="812" time="07:12:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:01:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="23" externalid="30-339-X-sj2-1">
-                    <name>339X</name>
+                    <name>339X,"City Martin Place to Clovelly (Express Service)"</name>
                     <namedescription>City Martin Place to Clovelly (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="98" externalid="1597477,1597478,1597479,1597480,1603167,1603168,1603169,1603170,1603171,1603172,1603173,1597543,1601083,1601084,1601085,1601086,1601087,1601088,1601089,1601090,1601091,1598755,1599770,1600752,1603519,1600840,1600899,1598115,1603501,1603502,1603553,1603774,1604019">
                             <schedule>
@@ -1638,16 +1655,17 @@
     <departure id="834" time="08:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="24" externalid="30-343-sj2-1">
-                    <name>343</name>
+                    <name>343,"City Circular Quay to Kingsford"</name>
                     <namedescription>City Circular Quay to Kingsford</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="100" externalid="1597931,1597353,1603164,1598002">
                             <schedule>
@@ -1657,8 +1675,8 @@
     <departure id="863" time="06:13:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1707,8 +1725,8 @@
     <departure id="878" time="09:27:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1720,9 +1738,9 @@
     <departure id="906" time="06:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="19580" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1750,9 +1768,9 @@
     <departure id="915" time="09:25:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:02:00"/>
-    <leg lsref="19557" duration="00:03:00"/>
-    <leg lsref="19558" duration="00:03:00"/>
+    <leg lsref="19580" duration="00:02:00"/>
+    <leg lsref="19581" duration="00:03:00"/>
+    <leg lsref="19582" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1777,9 +1795,9 @@
     <departure id="930" time="09:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19556" duration="00:02:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="19558" duration="00:03:00"/>
+    <leg lsref="19580" duration="00:02:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1789,7 +1807,7 @@
     <departure id="942" time="06:01:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -1818,16 +1836,17 @@
     <departure id="844" time="09:57:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="25" externalid="30-373-X-sj2-1">
-                    <name>373X</name>
+                    <name>373X,"City Martin Place to Coogee (Express Service)"</name>
                     <namedescription>City Martin Place to Coogee (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="106" externalid="1597509,1597529,1597530,1603097,1597643,1597644,1597645,1599108,1599109,1599110,1598343,1599227,1599228,1598360,1600349,1603374,1603375,1603376,1603377,1603378,1603379,1603380,1603381,1603382,1600366,1600367,1598664,1603228,1603229,1603230,1600696,1600697,1599762,1600805,1600814,1600815,1600853,1603443,1598974,1598975,1598976,1598977,1600885,1598995,1603902,1604182,1604207,1604208,1604209,1604210,1604240,1604241,1604250,1604251,1604252">
                             <schedule>
@@ -1887,16 +1906,17 @@
     <departure id="975" time="09:23:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="26" externalid="30-374-X-sj2-1">
-                    <name>374X</name>
+                    <name>374X,"City Martin Place to Coogee via Bream St (Express Service)"</name>
                     <namedescription>City Martin Place to Coogee via Bream St (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="107" externalid="1603505,1603506,1603507,1603508,1603567,1603574,1603644,1603746,1603747,1604024,1604111,1604112,1604113,1604214,1604233,1604234,1597423,1600026,1599048,1599049,1599369,1600481,1599521,1599565,1598786,1598787,1597855,1600823,1600824,1600825,1599847,1598079">
                             <schedule>
@@ -1919,16 +1939,17 @@
     <departure id="1005" time="09:06:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="27" externalid="30-377-X-sj2-1">
-                    <name>377X</name>
+                    <name>377X,"City Martin Place to Maroubra Beach via South Coogee (Express Service)"</name>
                     <namedescription>City Martin Place to Maroubra Beach via South Coogee (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="108" externalid="1597540,1601149,1599190,1598302,1599478,1599479,1603414,1599541,1603415,1603416,1599551,1599552,1599753,1599754,1600772,1600787,1600788,1600804,1600878,1600951,1598095,1598096,1603571,1603572,1603573,1603592,1603773,1603806,1603836,1604021,1604099">
                             <schedule>
@@ -1957,16 +1978,17 @@
     <departure id="1023" time="09:43:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="28" externalid="30-392-X-sj2-1">
-                    <name>392X</name>
+                    <name>392X,"City Martin Place to Little Bay (Express Service)"</name>
                     <namedescription>City Martin Place to Little Bay (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="109" externalid="1597356,1597403,1597404,1597623,1598176,1598177,1603174,1600120,1599222,1603340,1603341,1599234,1598457,1599488,1599489,1600860,1599839,1599900,1603486,1603555,1603562,1603568,1603742,1603743,1603955,1603998,1604015,1600600,1600813,1603908,1604062">
                             <schedule>
@@ -1990,16 +2012,17 @@
     <departure id="1039" time="09:23:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="29" externalid="30-394-X-sj2-1">
-                    <name>394X</name>
+                    <name>394X,"City Martin Place to La Perouse (Express Service)"</name>
                     <namedescription>City Martin Place to La Perouse (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="110" externalid="1601071,1598289,1599274,1603350,1603351,1598622,1603809,1601103,1601104,1601105,1599125,1601133,1603444,1603445,1598261,1599147,1599148,1599149,1599150,1600693,1598837,1600818,1600819,1600820,1603760,1603894,1603943,1604076,1604077,1604206,1601098,1597666,1603107,1597687,1597688,1597689,1599599,1600896,1600897,1604140,1604168,1604191">
                             <schedule>
@@ -2032,16 +2055,17 @@
     <departure id="1075" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="3" externalid="23-614-X-sj2-1">
-                    <name>614X</name>
+                    <name>614X,"City QVB to Crestwood Reserve (Express Service)"</name>
                     <namedescription>City QVB to Crestwood Reserve (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="5" externalid="1474303,1473792,1473793,1473882,1473912,1473914,1473941,1473976,1474166,1474316,1474318,1474319,1474320,1474321,1474326,1474345">
                             <schedule>
@@ -2071,8 +2095,9 @@
                     </trips>
                 </service>
                 <service id="30" externalid="30-396-sj2-1">
-                    <name>396</name>
+                    <name>396,"City Circular Quay to Maroubra Beach"</name>
                     <namedescription>City Circular Quay to Maroubra Beach</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="111" externalid="1595522">
                             <schedule>
@@ -2080,7 +2105,7 @@
     <departure id="1077" time="06:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20113" duration="00:01:00"/>
+    <leg lsref="20137" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2094,9 +2119,9 @@
     <departure id="1082" time="06:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20072" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:02:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="20096" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:02:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2126,9 +2151,9 @@
     <departure id="1086" time="09:59:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20072" duration="00:01:00"/>
-    <leg lsref="19557" duration="00:03:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="20096" duration="00:01:00"/>
+    <leg lsref="19581" duration="00:03:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2147,9 +2172,9 @@
     <departure id="1105" time="08:46:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20072" duration="00:02:00"/>
-    <leg lsref="19557" duration="00:03:00"/>
-    <leg lsref="19558" duration="00:02:00"/>
+    <leg lsref="20096" duration="00:02:00"/>
+    <leg lsref="19581" duration="00:03:00"/>
+    <leg lsref="19582" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2178,9 +2203,9 @@
     <departure id="1121" time="09:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2208,9 +2233,9 @@
     <departure id="1140" time="09:10:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2221,9 +2246,9 @@
     <departure id="1154" time="06:14:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:01:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2233,17 +2258,18 @@
     <departure id="1155" time="06:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
-    <leg lsref="19523" duration="00:02:00"/>
-    <leg lsref="20113" duration="00:01:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
+    <leg lsref="19547" duration="00:02:00"/>
+    <leg lsref="20137" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="31" externalid="30-396-X-sj2-1">
-                    <name>396X</name>
+                    <name>396X,"City Martin Place to Maroubra Beach (Express Service)"</name>
                     <namedescription>City Martin Place to Maroubra Beach (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="119" externalid="1597360,1597562,1600100,1600101,1598355,1598356,1598453,1603187,1600902,1600907,1603439,1603440,1600967,1598100,1598101,1603062,1603063,1603772,1603892,1603893,1603951,1604164,1604165,1604166">
                             <schedule>
@@ -2274,16 +2300,17 @@
     <departure id="1163" time="08:45:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="32" externalid="30-397-X-sj2-1">
-                    <name>397X</name>
+                    <name>397X,"City Martin Place to South Maroubra (Express Service)"</name>
                     <namedescription>City Martin Place to South Maroubra (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="120" externalid="1598136,1599121,1603260,1603261,1598477,1598547,1599728,1599729,1600698,1603517,1600704,1600736,1598998,1603556,1603643,1603965,1604016,1604188,1604189">
                             <schedule>
@@ -2300,16 +2327,17 @@
     <departure id="1186" time="08:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20137" duration="00:01:00"/>
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20161" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="33" externalid="34-594-sj2-1">
-                    <name>594</name>
+                    <name>594,"City Clarence St to North Turramurra"</name>
                     <namedescription>City Clarence St to North Turramurra</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="121" externalid="1462206,1462317">
                             <schedule>
@@ -2318,15 +2346,16 @@
     <departure id="1191" time="07:20:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="24914" duration="00:06:00"/>
+    <leg lsref="24938" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="34" externalid="39-194-sj2-1">
-                    <name>194</name>
+                    <name>194,"City QVB to St Ives"</name>
                     <namedescription>City QVB to St Ives</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="122" externalid="1293784,1293787,1293788,1293789,1293790,1293791,1293792,1459548">
                             <schedule>
@@ -2341,7 +2370,7 @@
     <departure id="1198" time="09:30:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27937" duration="00:03:00"/>
+    <leg lsref="27961" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2352,15 +2381,16 @@
     <departure id="1201" time="09:30:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="35" externalid="39-194-X-sj2-1">
-                    <name>194X</name>
+                    <name>194X,"City QVB to St Ives (Express Service)"</name>
                     <namedescription>City QVB to St Ives (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="124" externalid="1213897,1213898,1558719,1558720,1558721,1558722,1558723,1558724,1558725,1558080,1558307,1558308,1558335,1558336,1558395,1558396">
                             <schedule>
@@ -2383,15 +2413,16 @@
     <departure id="1215" time="08:45:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="36" externalid="39-270-sj2-1">
-                    <name>270</name>
+                    <name>270,"City QVB to Terrey Hills"</name>
                     <namedescription>City QVB to Terrey Hills</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="125" externalid="1035633,1035634,1558612,1459982,1460001,1558755,1558756,1558143,1558144,1558173,1558233,1558234,1558339,1035744,1035745,1036011,1036071,1036072,1558261,1558295,1558382,1474509">
                             <schedule>
@@ -2419,7 +2450,7 @@
     <departure id="1225" time="09:53:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2442,15 +2473,16 @@
     <departure id="1242" time="09:30:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27937" duration="00:04:00"/>
+    <leg lsref="27961" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="37" externalid="39-270-X-sj2-1">
-                    <name>270X</name>
+                    <name>270X,"City QVB to Terrey Hills (Express Service)"</name>
                     <namedescription>City QVB to Terrey Hills (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="127" externalid="1293640,1293643,1293748,1293750,1459849">
                             <schedule>
@@ -2462,15 +2494,16 @@
     <departure id="1256" time="08:11:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="38" externalid="39-271-sj2-1">
-                    <name>271</name>
+                    <name>271,"City QVB to Belrose"</name>
                     <namedescription>City QVB to Belrose</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="128" externalid="1558922,1558429,1558100,1558923,1558186,1558220,1558941,1558942,1558310,1558334,1558337,1558338,1558516,1558658,1558659,1558714,1558715">
                             <schedule>
@@ -2493,7 +2526,7 @@
     <departure id="1262" time="09:33:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2504,15 +2537,16 @@
     <departure id="1275" time="09:45:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27937" duration="00:04:00"/>
+    <leg lsref="27961" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="39" externalid="39-273-sj2-1">
-                    <name>273</name>
+                    <name>273,"City QVB to Killarney Heights via Forestville"</name>
                     <namedescription>City QVB to Killarney Heights via Forestville</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="130" externalid="1558104,1558105,1558172">
                             <schedule>
@@ -2522,15 +2556,16 @@
     <departure id="1277" time="07:30:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="4" externalid="23-615-X-sj2-1">
-                    <name>615X</name>
+                    <name>615X,"City QVB to Kellyville and North Kellyville (Express Service)"</name>
                     <namedescription>City QVB to Kellyville and North Kellyville (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="6" externalid="1524802,1539388,1539389,1539390,1539483,1539484,1539486,1539487,1524545,1524546,1524587,1524589,1524590,1524591,1524605,1524660,1524662,1524671,1524672,1524673,1524730,1524789">
                             <schedule>
@@ -2566,8 +2601,9 @@
                     </trips>
                 </service>
                 <service id="40" externalid="39-274-sj2-1">
-                    <name>274</name>
+                    <name>274,"City QVB to Davidson via Frenchs Forest"</name>
                     <namedescription>City QVB to Davidson via Frenchs Forest</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="131" externalid="1558600,1558619,1558620,1558792,1558820,1559018,1559019">
                             <schedule>
@@ -2581,15 +2617,16 @@
     <departure id="1283" time="08:28:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="27934" duration="00:05:00"/>
+    <leg lsref="27958" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="41" externalid="74-320-sj2-1">
-                    <name>320</name>
+                    <name>320,"Gore Hill to Green Square"</name>
                     <namedescription>Gore Hill to Green Square</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="132" externalid="1626557,1628175,1626560,1626561,1626562,1628176,1628177,1628178,1626564,1628179,1626566,1626567,1626568,1626569,1626570,1628180,1628181,1628182,1628183,1626578,1628184,1626580,1628185,1626583,1628186,1626588,1626589,1626590,1628190,1628191,1626618,1626648,1626658">
                             <schedule>
@@ -2650,8 +2687,9 @@
                     </trips>
                 </service>
                 <service id="42" externalid="74-412-sj2-1">
-                    <name>412</name>
+                    <name>412,"City Martin Place to Campsie via Earlwood and Dulwich Hill"</name>
                     <namedescription>City Martin Place to Campsie via Earlwood and Dulwich Hill</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="134" externalid="1510851,1510852">
                             <schedule>
@@ -2660,7 +2698,7 @@
     <departure id="1325" time="09:53:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:03:00"/>
+    <leg lsref="20162" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2673,7 +2711,7 @@
     <departure id="1327" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2683,7 +2721,7 @@
     <departure id="1330" time="08:35:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2695,7 +2733,7 @@
     <departure id="1331" time="06:27:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2710,7 +2748,7 @@
     <departure id="1339" time="08:15:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2728,15 +2766,16 @@
     <departure id="1341" time="09:38:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="43" externalid="74-423-sj2-1">
-                    <name>423</name>
+                    <name>423,"City Martin Place to Kingsgrove Depot"</name>
                     <namedescription>City Martin Place to Kingsgrove Depot</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="140" externalid="1568001,1569925,1568050,1569031,1569032,1569033,1569081,1569082,1569083,1569084,1569085,1569312,1568557,1569769,1569550,1569551,1569552,1569553,1569554,1569555,1569556,1569557,1569558,1569559">
                             <schedule>
@@ -2767,7 +2806,7 @@
     <departure id="1372" time="09:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="63319" duration="00:02:00"/>
+    <leg lsref="63343" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2781,7 +2820,7 @@
     <departure id="1377" time="08:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2795,7 +2834,7 @@
     <departure id="1378" time="06:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2813,7 +2852,7 @@
     <departure id="1391" time="09:48:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2823,15 +2862,16 @@
     <departure id="1392" time="06:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="44" externalid="74-423-X-sj2-1">
-                    <name>423X</name>
+                    <name>423X,"City Martin Place to Kingsgrove"</name>
                     <namedescription>City Martin Place to Kingsgrove</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="145" externalid="1568190,1568219,1568733,1568734">
                             <schedule>
@@ -2842,7 +2882,7 @@
     <departure id="1396" time="07:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2853,7 +2893,7 @@
     <departure id="1398" time="08:04:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2865,15 +2905,16 @@
     <departure id="1400" time="06:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="45" externalid="74-426-sj2-1">
-                    <name>426</name>
+                    <name>426,"City Martin Place to Dulwich Hill"</name>
                     <namedescription>City Martin Place to Dulwich Hill</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="148" externalid="1569832,1569924,1569069,1569070,1570293,1568524,1568525,1568526,1568527,1568528,1568529">
                             <schedule>
@@ -2891,7 +2932,7 @@
     <departure id="1412" time="09:51:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="63319" duration="00:02:00"/>
+    <leg lsref="63343" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2904,7 +2945,7 @@
     <departure id="1413" time="06:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2914,7 +2955,7 @@
     <departure id="1417" time="06:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2927,7 +2968,7 @@
     <departure id="1418" time="08:56:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2944,15 +2985,16 @@
     <departure id="1422" time="09:43:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="46" externalid="74-428-sj2-1">
-                    <name>428</name>
+                    <name>428,"City Martin Place to Canterbury"</name>
                     <namedescription>City Martin Place to Canterbury</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="153" externalid="1568329,1568876,1568199,1569214,1568366,1568367,1568368,1568369,1569471,1569750">
                             <schedule>
@@ -2969,7 +3011,7 @@
     <departure id="1431" time="09:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -2984,7 +3026,7 @@
     <departure id="1445" time="09:04:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3007,7 +3049,7 @@
     <departure id="1455" time="09:56:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="63319" duration="00:02:00"/>
+    <leg lsref="63343" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3019,7 +3061,7 @@
     <departure id="1462" time="06:56:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3029,7 +3071,7 @@
     <departure id="1463" time="07:03:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:07:00"/>
+    <leg lsref="19579" duration="00:07:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3039,15 +3081,16 @@
     <departure id="1464" time="06:00:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="47" externalid="74-428-X-sj2-1">
-                    <name>428X</name>
+                    <name>428X,"City Martin Place to Canterbury"</name>
                     <namedescription>City Martin Place to Canterbury</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="159" externalid="1568242,1568507">
                             <schedule>
@@ -3056,7 +3099,7 @@
     <departure id="1466" time="07:11:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3067,7 +3110,7 @@
     <departure id="1468" time="08:18:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3080,15 +3123,16 @@
     <departure id="1472" time="07:51:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="48" externalid="74-430-sj2-1">
-                    <name>430</name>
+                    <name>430,"City Martin Place to Sydenham"</name>
                     <namedescription>City Martin Place to Sydenham</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="162" externalid="1568869,1570082,1569403,1569404,1569405,1569406">
                             <schedule>
@@ -3101,7 +3145,7 @@
     <departure id="1478" time="07:15:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3118,7 +3162,7 @@
     <departure id="1482" time="09:48:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3132,7 +3176,7 @@
     <departure id="1491" time="09:13:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3158,15 +3202,16 @@
     <departure id="1499" time="09:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="63319" duration="00:02:00"/>
+    <leg lsref="63343" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="49" externalid="74-431-sj2-1">
-                    <name>431</name>
+                    <name>431,"City Martin Place to Glebe Point"</name>
                     <namedescription>City Martin Place to Glebe Point</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="166" externalid="1507998,1512102">
                             <schedule>
@@ -3175,7 +3220,7 @@
     <departure id="1509" time="09:32:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:11:00"/>
+    <leg lsref="19579" duration="00:11:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3192,7 +3237,7 @@
     <departure id="1512" time="09:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:06:00"/>
+    <leg lsref="19579" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3203,7 +3248,7 @@
     <departure id="1519" time="08:29:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:08:00"/>
+    <leg lsref="19579" duration="00:08:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3217,7 +3262,7 @@
     <departure id="1525" time="08:24:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:07:00"/>
+    <leg lsref="19579" duration="00:07:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3233,7 +3278,7 @@
     <departure id="1526" time="07:14:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3244,7 +3289,7 @@
     <departure id="1534" time="07:26:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3259,7 +3304,7 @@
     <departure id="1540" time="09:22:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:12:00"/>
+    <leg lsref="19579" duration="00:12:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3270,7 +3315,7 @@
     <departure id="1541" time="08:37:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:10:00"/>
+    <leg lsref="19579" duration="00:10:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3287,7 +3332,7 @@
     <departure id="1547" time="09:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:03:00"/>
+    <leg lsref="20162" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3298,7 +3343,7 @@
     <departure id="1552" time="07:03:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3313,15 +3358,16 @@
     <departure id="1553" time="08:54:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:04:00"/>
+    <leg lsref="20162" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="5" externalid="23-616-X-sj2-1">
-                    <name>616X</name>
+                    <name>616X,"City QVB to Kellyville Ridge (Express Service)"</name>
                     <namedescription>City QVB to Kellyville Ridge (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="7" externalid="1473885,1473888,1473898,1473904,1473974,1473975,1474028,1474034,1474217,1474218,1474245,1474246,1474247,1474248,1474249,1474250,1474251,1474252,1474253,1474258,1474259,1474260,1474309,1474340,1474343,1474359">
                             <schedule>
@@ -3361,8 +3407,9 @@
                     </trips>
                 </service>
                 <service id="50" externalid="74-438-X-sj2-1">
-                    <name>438X</name>
+                    <name>438X,"City Martin Place to Abbotsford"</name>
                     <namedescription>City Martin Place to Abbotsford</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="177" externalid="1507963,1509737,1509738">
                             <schedule>
@@ -3372,7 +3419,7 @@
     <departure id="1561" time="06:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:01:00"/>
+    <leg lsref="20162" duration="00:01:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3398,7 +3445,7 @@
     <departure id="1569" time="09:59:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3439,7 +3486,7 @@
     <departure id="1606" time="09:59:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3457,7 +3504,7 @@
     <departure id="1611" time="07:13:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3468,15 +3515,16 @@
     <departure id="1620" time="06:01:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="51" externalid="74-441-sj2-1">
-                    <name>441</name>
+                    <name>441,"City Art Gallery to Birchgrove via QVB (Loop Service)"</name>
                     <namedescription>City Art Gallery to Birchgrove via QVB (Loop Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="182" externalid="1507294,1512882">
                             <schedule>
@@ -3485,16 +3533,17 @@
     <departure id="1623" time="09:58:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="63540" duration="00:02:00"/>
-    <leg lsref="63541" duration="00:02:00"/>
+    <leg lsref="63564" duration="00:02:00"/>
+    <leg lsref="63565" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="52" externalid="74-470-sj2-1">
-                    <name>470</name>
+                    <name>470,"City Martin Place to Lilyfield"</name>
                     <namedescription>City Martin Place to Lilyfield</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="183" externalid="1510056,1512626,1506966,1507055,1508912,1507489,1511344,1511566,1512093,1512094,1512095,1512096,1512097,1512098,1512099,1512100,1512101,1510805">
                             <schedule>
@@ -3519,7 +3568,7 @@
     <departure id="1641" time="09:22:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:05:00"/>
+    <leg lsref="19579" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3546,7 +3595,7 @@
     <departure id="1657" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="20138" duration="00:02:00"/>
+    <leg lsref="20162" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3566,7 +3615,7 @@
     <departure id="1660" time="07:26:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:02:00"/>
+    <leg lsref="19579" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3578,7 +3627,7 @@
     <departure id="1673" time="09:53:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:03:00"/>
+    <leg lsref="19579" duration="00:03:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3588,15 +3637,16 @@
     <departure id="1674" time="07:24:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="19555" duration="00:04:00"/>
+    <leg lsref="19579" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="6" externalid="23-620-X-sj2-1">
-                    <name>620X</name>
+                    <name>620X,"City Wynyard to Dural via Cherrybrook (Express Service)"</name>
                     <namedescription>City Wynyard to Dural via Cherrybrook (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="8" externalid="1477035,1476969,1476976,1476977,1476978,1476984,1477006,1477007,1477008,1477009,1477010,1477011,1477012,1477020,1477025,1477027,1476980,1477016,1476991,1477005,1477015,1477018,1477026,1477038">
                             <schedule>
@@ -3634,8 +3684,9 @@
                     </trips>
                 </service>
                 <service id="7" externalid="23-642-X-sj2-1">
-                    <name>642X</name>
+                    <name>642X,"City Wynyard to Dural via Lane Cove Tunnel (Express Service)"</name>
                     <namedescription>City Wynyard to Dural via Lane Cove Tunnel (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="9" externalid="1474030,1474292,1473789,1473833,1473834,1473837,1473866,1473907,1473917,1473929,1473930,1473931,1473932,1473933,1473934,1474025,1474059,1474147,1474242,1474362">
                             <schedule>
@@ -3670,8 +3721,9 @@
                     </trips>
                 </service>
                 <service id="8" externalid="23-652-X-sj2-1">
-                    <name>652X</name>
+                    <name>652X,"City Wynyard to West Pennant Hills (Express Service)"</name>
                     <namedescription>City Wynyard to West Pennant Hills (Express Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="10" externalid="1474297,1473905,1473906,1474032,1474039,1474040,1474041,1474042,1474195,1474196,1474197,1474265,1474295,1474355,1474380,1474381">
                             <schedule>
@@ -3702,8 +3754,9 @@
                     </trips>
                 </service>
                 <service id="9" externalid="27-120-sj2-1">
-                    <name>120</name>
+                    <name>120,"Chatswood to City QVB (Loop Service)"</name>
                     <namedescription>Chatswood to City QVB (Loop Service)</namedescription>
+                    <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
                         <trip id="11" externalid="1549177,1549179,1549181,1549186,1549206,1549212,1549215,1549258,1549259,1549260,1549261,1549262,1549263,1549264,1549265,1549302,1549305,1549187,1549193,1549194,1549217,1549218,1549219,1549220,1549251,1549252,1549257,1549284,1549285,1549303,1555697">
                             <schedule>
@@ -3824,8 +3877,9 @@
             </services>
             <services moderef="ferry">
                 <service id="53" externalid="9-F2-sj2-1">
-                    <name>F2</name>
+                    <name>F2,"F2 Taronga Zoo"</name>
                     <namedescription>F2 Taronga Zoo</namedescription>
+                    <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
                         <trip id="188" externalid="TZ0850-WD-IN.270622.31.0912,TZ0920-WD-IN.270622.31.0942,TZ0850-OUT-WD.270622.31.0850,TZ0920-OUT-WD.270622.31.0920,TZ0950-OUT-WD.270622.31.0950">
                             <schedule>
@@ -3837,7 +3891,7 @@
     <departure id="1679" time="09:50:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69624" duration="00:12:00"/>
+    <leg lsref="69648" duration="00:12:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3847,8 +3901,8 @@
     <departure id="1680" time="08:36:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69626" duration="00:04:00"/>
-    <leg lsref="69627" duration="00:10:00"/>
+    <leg lsref="69650" duration="00:04:00"/>
+    <leg lsref="69651" duration="00:10:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3860,16 +3914,17 @@
     <departure id="1683" time="08:06:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69626" duration="00:04:00"/>
-    <leg lsref="69629" duration="00:10:00"/>
+    <leg lsref="69650" duration="00:04:00"/>
+    <leg lsref="69653" duration="00:10:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="54" externalid="9-F4-sj2-1">
-                    <name>F4</name>
+                    <name>F4,"F4 Pyrmont Bay"</name>
                     <namedescription>F4 Pyrmont Bay</namedescription>
+                    <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
                         <trip id="191" externalid="DH0851-OUT-WD.040722.31.0851,DH0630-OUT-WD.040722.31.0630,DH0750-OUT-WD.040722.31.0750,DH0810-OUT-WD.040722.31.0810,DH0831-OUT-WD.040722.31.0831">
                             <schedule>
@@ -3881,8 +3936,8 @@
     <departure id="1684" time="08:51:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69631" duration="00:04:00"/>
-    <leg lsref="69632" duration="00:02:00"/>
+    <leg lsref="69655" duration="00:04:00"/>
+    <leg lsref="69656" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3902,7 +3957,7 @@
     <departure id="1696" time="09:42:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69635" duration="00:04:00"/>
+    <leg lsref="69659" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3913,8 +3968,8 @@
     <departure id="1700" time="09:11:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69636" duration="00:04:00"/>
-    <leg lsref="69637" duration="00:02:00"/>
+    <leg lsref="69660" duration="00:04:00"/>
+    <leg lsref="69661" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3933,7 +3988,7 @@
     <departure id="1702" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:04:00">
-    <leg lsref="69640" duration="00:04:00"/>
+    <leg lsref="69664" duration="00:04:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3947,8 +4002,8 @@
     <departure id="1712" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69643" duration="00:02:00"/>
-    <leg lsref="69644" duration="00:05:00"/>
+    <leg lsref="69667" duration="00:02:00"/>
+    <leg lsref="69668" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3958,8 +4013,8 @@
     <departure id="1717" time="09:42:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69631" duration="00:04:00"/>
-    <leg lsref="69637" duration="00:02:00"/>
+    <leg lsref="69655" duration="00:04:00"/>
+    <leg lsref="69661" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3971,8 +4026,8 @@
     <departure id="1720" time="07:30:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69636" duration="00:04:00"/>
-    <leg lsref="69632" duration="00:02:00"/>
+    <leg lsref="69660" duration="00:04:00"/>
+    <leg lsref="69656" duration="00:02:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -3986,16 +4041,17 @@
     <departure id="1725" time="09:10:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69643" duration="00:02:00"/>
-    <leg lsref="69645" duration="00:05:00"/>
+    <leg lsref="69667" duration="00:02:00"/>
+    <leg lsref="69669" duration="00:05:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="55" externalid="9-F5-sj2-1">
-                    <name>F5</name>
+                    <name>F5,"F5 Neutral Bay"</name>
                     <namedescription>F5 Neutral Bay</namedescription>
+                    <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
                         <trip id="199" externalid="NB0655-OUT-WD.270622.31.0655,NB0725-OUT-WD.270622.31.0725,NB0755-OUT-WD.270622.31.0755,NB0825-OUT-WD.270622.31.0825,NB0925-OUT-WD.270622.31.0925,NB0627-OUT-WD.270622.31.0627">
                             <schedule>
@@ -4008,7 +4064,7 @@
     <departure id="1730" time="09:25:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69646" duration="00:06:00"/>
+    <leg lsref="69670" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4018,7 +4074,7 @@
     <departure id="1732" time="08:55:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69649" duration="00:06:00"/>
+    <leg lsref="69673" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4028,7 +4084,7 @@
     <departure id="1733" time="06:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69652" duration="00:06:00"/>
+    <leg lsref="69676" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4038,7 +4094,7 @@
     <departure id="1734" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69653" duration="00:06:00"/>
+    <leg lsref="69677" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4051,7 +4107,7 @@
     <departure id="1737" time="09:40:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69646" duration="00:06:00"/>
+    <leg lsref="69670" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4063,15 +4119,16 @@
     <departure id="1741" time="08:10:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69649" duration="00:06:00"/>
+    <leg lsref="69673" duration="00:06:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="56" externalid="9-F6-sj2-1">
-                    <name>F6</name>
+                    <name>F6,"F6 Mosman Bay"</name>
                     <namedescription>F6 Mosman Bay</namedescription>
+                    <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
                         <trip id="205" externalid="MS0900-OUT-WD.270622.31.0900,MS0930-OUT-WD.270622.31.0930">
                             <schedule>
@@ -4080,7 +4137,7 @@
     <departure id="1743" time="09:30:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69627" duration="00:09:00"/>
+    <leg lsref="69651" duration="00:09:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4095,7 +4152,7 @@
     <departure id="1748" time="08:33:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69629" duration="00:09:00"/>
+    <leg lsref="69653" duration="00:09:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4109,7 +4166,7 @@
     <departure id="1753" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69629" duration="00:10:00"/>
+    <leg lsref="69653" duration="00:10:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4121,15 +4178,16 @@
     <departure id="1757" time="07:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69627" duration="00:10:00"/>
+    <leg lsref="69651" duration="00:10:00"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="57" externalid="9-F9-sj2-1">
-                    <name>F9</name>
+                    <name>F9,"F9 Watsons Bay"</name>
                     <namedescription>F9 Watsons Bay</namedescription>
+                    <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
                         <trip id="209" externalid="WB0605-OUT-WD.270622.31.0605,WB0625-OUT-WD.270622.31.0625,WB0645-OUT-WD.270622.31.0645,WB0705-OUT-WD.270622.31.0705,WB0725-OUT-WD.270622.31.0725,WB0745-OUT-WD.270622.31.0745,WB0805-OUT-WD.270622.31.0805,WB0825-OUT-WD.270622.31.0825,WB0845-OUT-WD.270622.31.0845,WB0905-OUT-WD.270622.31.0905,WB0925-OUT-WD.270622.31.0925,WB0605-WD-IN.270622.31.0625,WB0625-WD-IN.270622.31.0645,WB0645-WD-IN.270622.31.0705,WB0705-WD-IN.270622.31.0725,WB0725-WD-IN.270622.31.0745,WB0745-WD-IN.270622.31.0805,WB0805-WD-IN.270622.31.0825,WB0825-WD-IN.270622.31.0845,WB0845-WD-IN.270622.31.0905,WB0905-WD-IN.270622.31.0925">
                             <schedule>
@@ -4147,7 +4205,7 @@
     <departure id="1768" time="09:25:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69674" duration="00:13:00"/>
+    <leg lsref="69698" duration="00:13:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4157,7 +4215,7 @@
     <departure id="1769" time="09:55:00"/>
 </departures>
 <reltimings dwelltime="00:00:00">
-    <leg lsref="69676" duration="00:13:00"/>
+    <leg lsref="69700" duration="00:13:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4167,7 +4225,7 @@
     <departure id="1770" time="09:45:00"/>
 </departures>
 <reltimings dwelltime="00:01:00">
-    <leg lsref="69674" duration="00:12:00"/>
+    <leg lsref="69698" duration="00:12:00"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4176,8 +4234,9 @@
             </services>
             <services moderef="light_rail">
                 <service id="58" externalid="78-L2-sj2-1">
-                    <name>L2</name>
+                    <name>L2,"L2 Randwick Line"</name>
                     <namedescription>L2 Randwick Line</namedescription>
+                    <servicedescription>Sydney Light Rail Network</servicedescription>
                     <trips>
                         <trip id="212" externalid="37265-10128:1255146:1256113,37265-10133:1250467:1256113,37265-10134:1250654:1256113,37367-10038:1251261:1256042,37367-10040:1248674:1256042,37367-10066:1248420:1256212,37367-10068:1250611:1256212,37367-10128:1253743:1256321,37367-10133:1251262:1256321,37367-10134:1250134:1256321,37265-10224:1251951:1256252,37265-10226:1251007:1256305,37265-10227:1248286:1256305,37265-10230:1250968:1256252,37265-10232:1251472:1256252,37367-10224:1253173:1256075,37367-10226:1249806:1256279,37367-10227:1251618:1256279,37367-10230:1248259:1256075,37367-10232:1254887:1256075,37265-10038:1254523:1256096,37265-10040:1255018:1256096,37265-10066:1255898:1256223,37265-10068:1256016:1256223,37265-10001:1248246:1256156,37265-10036:1255704:1256096,37367-10001:1254445:1256155,37367-10036:1249566:1256042,37265-10013:1248715:1256283,37367-10013:1251298:1256114,37265-10129:1251995:1256128,37265-10130:1254151:1256128,37367-10039:1250570:1256114,37367-10044:1249681:1256051,37367-10048:1253190:1256051,37367-10129:1255588:1256034,37367-10130:1250751:1256034,37265-10228:1250393:1256026,37265-10233:1254391:1256026,37367-10228:1251975:1256073,37367-10233:1255799:1256073,37265-10012:1255481:1256156,37265-10015:1249491:1256156,37265-10023:1251607:1256242,37265-10025:1253337:1256283,37265-10027:1255653:1256283,37265-10039:1253943:1256283,37265-10044:1250897:1256242,37265-10048:1254929:1256242,37367-10012:1248427:1256155,37367-10015:1249090:1256155,37367-10023:1252306:1256051,37367-10025:1254495:1256114,37367-10027:1251872:1256114,37367-10067:1253895:1256212,37265-10067:1249667:1256223,37265-10011:1250828:1256242,37367-10011:1250596:1256051,37265-10786:1253511:1256123,37367-10786:1252317:1256148">
                             <schedule>
@@ -4214,10 +4273,10 @@
     <departure id="1789" time="09:57:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68070" duration="00:01:10"/>
-    <leg lsref="68071" duration="00:02:05"/>
-    <leg lsref="68072" duration="00:01:15"/>
-    <leg lsref="68073" duration="00:02:30"/>
+    <leg lsref="68094" duration="00:01:10"/>
+    <leg lsref="68095" duration="00:02:05"/>
+    <leg lsref="68096" duration="00:01:15"/>
+    <leg lsref="68097" duration="00:02:30"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4227,10 +4286,10 @@
     <departure id="1801" time="07:24:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68075" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68099" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4259,10 +4318,10 @@
     <departure id="1807" time="09:56:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68088" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68112" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4275,10 +4334,10 @@
     <departure id="1823" time="06:46:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68088" duration="00:02:20"/>
-    <leg lsref="68076" duration="00:01:00"/>
-    <leg lsref="68077" duration="00:01:55"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68112" duration="00:02:20"/>
+    <leg lsref="68100" duration="00:01:00"/>
+    <leg lsref="68101" duration="00:01:55"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4288,10 +4347,10 @@
     <departure id="1826" time="06:58:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68088" duration="00:02:20"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68112" duration="00:02:20"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4301,9 +4360,9 @@
     <departure id="1827" time="06:00:25"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68076" duration="00:01:00"/>
-    <leg lsref="68077" duration="00:01:55"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68100" duration="00:01:00"/>
+    <leg lsref="68101" duration="00:01:55"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4313,10 +4372,10 @@
     <departure id="1828" time="07:16:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68090" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68114" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4326,10 +4385,10 @@
     <departure id="1829" time="06:47:50"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68070" duration="00:01:10"/>
-    <leg lsref="68071" duration="00:02:05"/>
-    <leg lsref="68072" duration="00:01:15"/>
-    <leg lsref="68091" duration="00:02:30"/>
+    <leg lsref="68094" duration="00:01:10"/>
+    <leg lsref="68095" duration="00:02:05"/>
+    <leg lsref="68096" duration="00:01:15"/>
+    <leg lsref="68115" duration="00:02:30"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4339,18 +4398,19 @@
     <departure id="1830" time="06:40:30"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68070" duration="00:01:10"/>
-    <leg lsref="68071" duration="00:02:05"/>
-    <leg lsref="68072" duration="00:01:15"/>
-    <leg lsref="68092" duration="00:02:30"/>
+    <leg lsref="68094" duration="00:01:10"/>
+    <leg lsref="68095" duration="00:02:05"/>
+    <leg lsref="68096" duration="00:01:15"/>
+    <leg lsref="68116" duration="00:02:30"/>
 </reltimings>
                             </schedule>
                         </trip>
                     </trips>
                 </service>
                 <service id="59" externalid="78-L3-sj2-1">
-                    <name>L3</name>
+                    <name>L3,"L3 Kingsford Line"</name>
                     <namedescription>L3 Kingsford Line</namedescription>
+                    <servicedescription>Sydney Light Rail Network</servicedescription>
                     <trips>
                         <trip id="221" externalid="37367-10690:1250036:1256314,37265-10690:1249798:1256028,37367-10307:1252969:1256306,37265-10307:1255435:1256126,37367-10508:1248404:1256130,37265-10508:1250380:1256222,37367-10513:1255265:1256135,37367-10687:1249319:1256029,37265-10513:1253595:1256050,37265-10687:1251600:1256081,37367-10306:1249448:1256306,37367-10308:1250955:1256306,37367-10309:1255973:1256306,37367-10378:1251741:1256225,37367-10379:1253732:1256225,37367-10509:1252571:1256130,37367-10510:1252899:1256130,37367-10515:1253304:1256135,37367-10516:1250330:1256143,37367-10517:1250150:1256135,37367-10518:1250805:1256143,37367-10682:1249492:1256043,37367-10683:1251520:1256029,37367-10684:1249126:1256043,37367-10685:1253863:1256314,37367-10686:1253252:1256314,37367-10688:1253074:1256029,37367-10691:1252723:1256043,37367-10791:1248755:1256148,37367-10792:1250921:1256148,37367-10850:1253496:1256157,37367-10851:1248882:1256157,37265-10306:1249866:1256126,37265-10308:1251955:1256126,37265-10309:1249694:1256126,37265-10378:1250918:1256105,37265-10379:1253552:1256105,37265-10509:1248257:1256222,37265-10510:1252055:1256222,37265-10515:1254585:1256050,37265-10516:1248963:1256307,37265-10517:1251042:1256050,37265-10518:1254517:1256307,37265-10682:1249818:1256080,37265-10683:1254542:1256081,37265-10684:1251786:1256080,37265-10685:1254415:1256028,37265-10686:1248552:1256028,37265-10688:1249613:1256081,37265-10691:1253207:1256080,37265-10791:1248943:1256123,37265-10792:1248660:1256123,37265-10850:1255437:1256082,37265-10851:1250101:1256082,37367-10514:1251569:1256143,37265-10514:1254475:1256307,37367-10689:1252548:1256314,37265-10689:1250597:1256028">
                             <schedule>
@@ -4386,10 +4446,10 @@
     <departure id="1838" time="09:52:30"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68070" duration="00:01:10"/>
-    <leg lsref="68071" duration="00:02:05"/>
-    <leg lsref="68072" duration="00:01:15"/>
-    <leg lsref="68091" duration="00:02:30"/>
+    <leg lsref="68094" duration="00:01:10"/>
+    <leg lsref="68095" duration="00:02:05"/>
+    <leg lsref="68096" duration="00:01:15"/>
+    <leg lsref="68115" duration="00:02:30"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4403,10 +4463,10 @@
     <departure id="1864" time="06:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68090" duration="00:02:20"/>
-    <leg lsref="68076" duration="00:01:00"/>
-    <leg lsref="68077" duration="00:01:55"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68114" duration="00:02:20"/>
+    <leg lsref="68100" duration="00:01:00"/>
+    <leg lsref="68101" duration="00:01:55"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4435,10 +4495,10 @@
     <departure id="1867" time="09:52:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68090" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68114" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4448,10 +4508,10 @@
     <departure id="1885" time="07:20:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68088" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68112" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4461,10 +4521,10 @@
     <departure id="1886" time="07:12:00"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68075" duration="00:02:30"/>
-    <leg lsref="68076" duration="00:01:10"/>
-    <leg lsref="68077" duration="00:02:05"/>
-    <leg lsref="68078" duration="00:01:05"/>
+    <leg lsref="68099" duration="00:02:30"/>
+    <leg lsref="68100" duration="00:01:10"/>
+    <leg lsref="68101" duration="00:02:05"/>
+    <leg lsref="68102" duration="00:01:05"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4474,10 +4534,10 @@
     <departure id="1887" time="06:34:30"/>
 </departures>
 <reltimings dwelltime="00:00:05">
-    <leg lsref="68070" duration="00:01:10"/>
-    <leg lsref="68071" duration="00:02:05"/>
-    <leg lsref="68072" duration="00:01:15"/>
-    <leg lsref="68092" duration="00:02:30"/>
+    <leg lsref="68094" duration="00:01:10"/>
+    <leg lsref="68095" duration="00:02:05"/>
+    <leg lsref="68096" duration="00:01:15"/>
+    <leg lsref="68116" duration="00:02:30"/>
 </reltimings>
                             </schedule>
                         </trip>
@@ -4486,8 +4546,9 @@
             </services>
             <services moderef="train">
                 <service id="60" externalid="2-CCN-sj2-60">
-                    <name>CCN</name>
+                    <name>CCN,"Central Coast and Newcastle Line"</name>
                     <namedescription>Central Coast and Newcastle Line</namedescription>
+                    <servicedescription>Intercity Trains Network</servicedescription>
                     <trips>
                         <trip id="227" externalid="285C.1293.132.56.H.8.71845128,285C.1382.147.56.H.8.71869812,285C.1745.101.56.H.8.71142669,287B.1293.132.56.H.8.71844612,287B.1382.147.56.H.8.71869296,287B.1745.101.56.H.8.71143446,288B.1293.132.32.H.8.71848387,288B.1382.147.60.H.8.71873199,288B.1745.101.60.H.8.71142462,289B.1293.132.48.H.8.71844514,289B.1382.147.52.H.8.71869198,289B.1745.101.60.H.8.71139357,284B.1293.132.44.H.8.71845213,284B.1382.147.44.H.8.71869897,284B.1745.101.44.H.8.71141139,286C.1293.132.56.H.8.71847201,286C.1382.147.56.H.8.71871888,286C.1745.101.56.H.8.71143655">
                             <schedule>
@@ -4507,8 +4568,9 @@
                     </trips>
                 </service>
                 <service id="61" externalid="2-SCO-sj2-60">
-                    <name>SCO</name>
+                    <name>SCO,"South Coast Line"</name>
                     <namedescription>South Coast Line</namedescription>
+                    <servicedescription>Intercity Trains Network</servicedescription>
                     <trips>
                         <trip id="228" externalid="431A.1293.132.48.H.8.71847682,431A.1382.147.48.H.8.71872396,431A.1745.101.60.H.8.71139264,427A.1293.132.32.H.4.71847498,427A.1382.147.32.H.4.71872201,427A.1745.101.56.H.4.71140930,435A.1293.132.48.H.8.71845482,435A.1382.147.32.H.8.71870166,435A.1745.101.112.H.8.71137972,325A.1293.132.32.H.4.71847768,325A.1382.147.32.H.4.71872489,325A.1745.101.60.H.4.71137868,337F.1293.132.116.H.8.72157487,337F.1382.147.112.H.8.72145387,337F.1745.101.124.H.8.71138811">
                             <schedule>
@@ -4556,8 +4618,9 @@
                     </trips>
                 </service>
                 <service id="62" externalid="2-T1-N-sj2-60">
-                    <name>T1</name>
+                    <name>T1,"T1 North Shore and Western Line"</name>
                     <namedescription>T1 North Shore and Western Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="231" externalid="108C.1293.132.32.T.8.71844995,108C.1382.147.48.T.8.71869678,108C.1745.101.60.T.8.71137723,121F.1293.132.32.A.8.71848131,121F.1382.147.32.A.8.71872898,121F.1745.101.124.A.8.71142519,134D.1293.132.32.A.8.71847637,134D.1382.147.32.A.8.71872348,134D.1745.101.60.A.8.71138927,148G.1293.132.32.A.8.71844647,148G.1382.147.48.A.8.71869331,148G.1745.101.60.A.8.71142593,157C.1293.132.32.A.8.71847648,157C.1382.147.48.A.8.71872361,157C.1745.101.56.A.8.71140370,128D.1293.132.32.A.8.71845450,128D.1382.147.48.A.8.71870134,128D.1745.101.60.A.8.71142942,159B.1293.132.32.A.8.71846894,159B.1382.147.48.A.8.71871571,159B.1745.101.124.A.8.71143796,166D.1293.132.44.A.8.71846058,166D.1382.147.48.A.8.71870743,166D.1745.101.60.A.8.71143940,164D.1293.132.44.A.8.71845615,164D.1382.147.100.A.8.71870299,164D.1745.101.124.A.8.71138153,109B.1745.101.124.T.8.71140821,107B.1745.101.60.T.8.71143057,142D.1293.132.44.A.8.71845453,142D.1382.147.32.A.8.71870137,142D.1745.101.60.A.8.71139323,152C.1293.132.48.A.8.71845184,152C.1382.147.120.A.8.71869868,152C.1745.101.120.A.8.71142809,110C.1293.132.96.T.8.71845858,110C.1382.147.112.T.8.71870543,110C.1745.101.124.T.8.71142639,103D.1293.132.96.T.8.71846935,103D.1382.147.112.T.8.71871612,103D.1745.101.124.T.8.71140661,127F.1293.132.32.A.8.71848615,127F.1382.147.48.A.8.71873477,127F.1745.101.124.A.8.71141462,141C.1382.147.32.A.8.71869972,141C.1745.101.60.A.8.71138855,141C.1293.132.32.A.8.71845288,140C.1382.147.56.A.8.71871863,140C.1745.101.60.A.8.71143298,140C.1293.132.32.A.8.71847177,158B.1293.132.108.A.8.71845388,158B.1382.147.112.A.8.71870072,158B.1745.101.124.A.8.71138484,155B.1293.132.96.A.8.71844953,155B.1382.147.96.A.8.71869636,155B.1745.101.124.A.8.71141746,151D.1293.132.32.A.8.71845020,151D.1382.147.60.A.8.71869704,151D.1745.101.60.A.8.71141630,124D.1293.132.32.A.8.71847686,124D.1382.147.48.A.8.71872402,124D.1745.101.124.A.8.71143439,165C.1293.132.32.A.8.71845195,165C.1382.147.36.A.8.71869879,165C.1745.101.60.A.8.71139232,105B.1293.132.44.T.8.71848111,105B.1382.147.60.T.8.71872876,105B.1745.101.124.T.8.71142798,172B.1293.132.124.A.8.71844596,172B.1382.147.60.A.8.71869280,172B.1745.101.124.A.8.71140740,120F.1293.132.60.A.8.71845586,120F.1382.147.60.A.8.71870270,120F.1745.101.124.A.8.71143841,131D.1293.132.32.A.8.71844795,131D.1382.147.32.A.8.71869479,131D.1745.101.124.A.8.71139517,161D.1293.132.32.A.8.71847534,161D.1382.147.48.A.8.71872240,161D.1745.101.124.A.8.71141020,160D.1293.132.32.A.8.71845949,160D.1382.147.124.A.8.71870634,160D.1745.101.124.A.8.71141350,162C.1293.132.32.A.8.71844498,162C.1382.147.32.A.8.71869182,162C.1745.101.60.A.8.71142524,170D.1745.101.60.A.8.71143911,171B.1293.132.32.A.8.71846054,171B.1382.147.32.A.8.71870739,171B.1745.101.60.A.8.71144005,285F.1293.132.56.H.8.71847122,285F.1382.147.56.H.8.71871806,285F.1745.101.56.H.8.71143728,132D.1293.132.124.A.8.71847456,132D.1382.147.60.A.8.71872157,132D.1745.101.124.A.8.71137438,163C.1293.132.32.A.8.71848378,163C.1382.147.48.A.8.71873189,163C.1745.101.60.A.8.71142644,170D.1293.132.32.A.8.71846181,170D.1382.147.32.A.8.71870866,111D.1293.132.32.T.8.71845898,111D.1382.147.32.T.8.71870583,111D.1745.101.60.T.8.71139798,281F.1745.101.124.H.8.71139495,281F.1293.132.100.H.8.71847488,281F.1382.147.52.H.8.71872190,122D.1293.132.32.A.8.71845003,122D.1382.147.32.A.8.71869686,122D.1745.101.108.A.8.71138502,139C.1745.101.60.A.8.71140803,139C.1293.132.32.A.8.71844930,139C.1382.147.48.A.8.71869613,154B.1293.132.32.A.8.71847785,154B.1382.147.48.A.8.71872509,154B.1745.101.60.A.8.71143068,114D.1293.132.124.T.8.71848338,114D.1382.147.124.T.8.71873139,114D.1745.101.124.T.8.71142497,146E.1293.132.32.A.8.71845486,146E.1382.147.48.A.8.71870170,146E.1745.101.60.A.8.71140946,167D.1293.132.32.A.8.71845580,167D.1382.147.48.A.8.71870264,167D.1745.101.60.A.8.71137937,101D.1293.132.60.T.8.71848217,101D.1382.147.60.T.8.71872995,112D.1293.132.124.T.8.71846086,112D.1382.147.124.T.8.71870771,112D.1745.101.124.T.8.71141345,101D.1745.101.60.T.8.71143834,168D.1293.132.32.A.8.71845928,168D.1382.147.48.A.8.71870613,168D.1745.101.60.A.8.71138434,102D.1745.101.124.T.8.71139442,102D.1293.132.108.T.8.71845944,102D.1382.147.112.T.8.71870629,125F.1293.132.96.A.8.71848418,125F.1382.147.48.A.8.71873237,125F.1745.101.124.A.8.71143885,138H.1293.132.32.A.8.71848674,138H.1382.147.32.A.8.71873550,138H.1745.101.60.A.8.71141700,143F.1745.101.60.A.8.71137418,143F.1293.132.32.A.8.71846164,143F.1382.147.48.A.8.71870849,156B.1293.132.96.A.8.71844998,156B.1382.147.48.A.8.71869681,156B.1745.101.124.A.8.71140854,133D.1293.132.36.A.8.71847465,133D.1382.147.60.A.8.71872166,133D.1745.101.60.A.8.71143223,153C.1293.132.40.A.8.71847347,153C.1382.147.100.A.8.71872043,153C.1745.101.124.A.8.71141889,169F.1293.132.44.A.8.71845735,169F.1382.147.100.A.8.71870420,169F.1745.101.124.A.8.71141703">
                             <schedule>
@@ -4671,8 +4734,9 @@
                     </trips>
                 </service>
                 <service id="63" externalid="2-T2-sj2-60">
-                    <name>T2</name>
+                    <name>T2,"T2 Inner West and Leppington Line"</name>
                     <namedescription>T2 Inner West and Leppington Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="233" externalid="88-D.1745.101.60.A.8.71137976,89-D.1745.101.60.A.8.71141290,91-D.1745.101.60.A.8.71138163,701D.1293.132.40.A.8.71844827,701D.1382.147.120.A.8.71869510,726D.1293.132.60.A.8.71847959,726D.1382.147.60.A.8.71872701,722D.1293.132.32.A.8.71847861,722D.1382.147.60.A.8.71872592,80-D.1745.101.60.A.8.71143970,98-D.1745.101.60.A.8.71142676,700D.1293.132.40.A.8.71844578,700D.1382.147.52.A.8.71869262,29-D.1745.101.124.B.8.71144721,728D.1382.147.56.B.8.71869531,728D.1293.132.40.B.8.71844848,33-D.1745.101.60.B.8.71144816,15-D.1745.101.124.B.8.71140156,720D.1293.132.40.B.8.71845096,720D.1382.147.56.B.8.71869780,723D.1293.132.32.B.8.71846138,723D.1382.147.60.B.8.71870823,713D.1293.132.56.A.8.71847102,713D.1382.147.124.A.8.71871784,4--E.1745.101.60.B.8.71141937,739F.1382.147.32.B.8.71870136,739F.1293.132.32.B.8.71845452,741M.1293.132.32.B.8.71847041,741M.1382.147.32.B.8.71871720">
                             <schedule>
@@ -4795,8 +4859,9 @@
                     </trips>
                 </service>
                 <service id="64" externalid="2-T3-sj2-60">
-                    <name>T3</name>
+                    <name>T3,"T3 Bankstown Line"</name>
                     <namedescription>T3 Bankstown Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="240" externalid="19-B.1745.101.124.B.8.71138931,22-D.1745.101.124.B.8.71142201,90-H.1745.101.60.A.8.71139335,24-D.1745.101.124.B.8.71140351,84-F.1745.101.60.A.8.71144633,9--F.1745.101.124.B.8.71143150,23-D.1745.101.124.B.8.71144505,40-H.1745.101.124.K.8.71141492,64-G.1745.101.124.M.8.71144020,767C.1293.132.56.B.8.71844640,767C.1382.147.52.B.8.71869324,712D.1293.132.32.B.8.71845644,712D.1382.147.44.B.8.71870328,764D.1293.132.32.A.8.71846864,764D.1382.147.32.A.8.71871541,751F.1293.132.108.K.8.71848439,751F.1382.147.60.K.8.71873264,770C.1293.132.124.B.8.71845292,770C.1382.147.104.B.8.71869976,48-D.1293.132.124.K.8.71845421,48-D.1382.147.124.K.8.71870105,48-D.1745.101.124.K.8.71138345,724H.1293.132.36.A.8.71847512,724H.1382.147.32.A.8.71872216,721G.1293.132.32.B.8.71848358,721G.1382.147.124.B.8.71873163,20-C.1745.101.124.B.8.71137542,21-B.1745.101.124.B.8.71140639,47-B.1745.101.124.K.8.71138935,734B.1293.132.56.A.8.71844710,734B.1382.147.124.A.8.71869394,736B.1293.132.32.B.8.71845297,736B.1382.147.60.B.8.71869981">
                             <schedule>
@@ -4936,8 +5001,9 @@
                     </trips>
                 </service>
                 <service id="65" externalid="2-T4-sj2-60">
-                    <name>T4</name>
+                    <name>T4,"T4 Eastern Suburbs and Illawarra Line"</name>
                     <namedescription>T4 Eastern Suburbs and Illawarra Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="247" externalid="613C.1293.132.116.T.8.71846610,613C.1382.147.112.T.8.71871291,613C.1745.101.124.T.8.71137312,626F.1293.132.48.T.8.71845354,626F.1382.147.48.T.8.71870038,626F.1745.101.48.T.8.71139147,623G.1293.132.32.T.8.71847873,623G.1382.147.32.T.8.71872604,623G.1745.101.124.T.8.71137757,600D.1293.132.48.T.8.71846323,600D.1382.147.32.T.8.71871004,600D.1745.101.60.T.8.71137289,625E.1293.132.32.T.8.71845099,625E.1382.147.32.T.8.71869783,625E.1745.101.124.T.8.71138700,612G.1293.132.32.T.8.71848226,612G.1382.147.32.T.8.71873005,612G.1745.101.60.T.8.71142839,607B.1382.147.52.T.8.71871314,607B.1745.101.60.T.8.71137261,607B.1293.132.44.T.8.71846633,605D.1293.132.32.T.8.71846304,605D.1382.147.32.T.8.71870985,605D.1745.101.60.T.8.71144279,603B.1293.132.124.T.8.71844707,603B.1382.147.124.T.8.71869391,603B.1745.101.124.T.8.71144250,605B.1293.132.32.T.8.71846303,605B.1382.147.32.T.8.71870984,605B.1745.101.60.T.8.71138584,610B.1382.147.32.T.8.71872339,610B.1745.101.124.T.8.71144207,610B.1293.132.32.T.8.71847628,625C.1293.132.32.T.8.71847205,625C.1382.147.32.T.8.71871892,625C.1745.101.124.T.8.71144604,601B.1293.132.32.T.8.71846412,601B.1382.147.60.T.8.71871093,601B.1745.101.124.T.8.71141069,614E.1293.132.48.T.8.71846915,614E.1382.147.100.T.8.71871592,614E.1745.101.124.T.8.71142695,621E.1745.101.60.T.8.71140812,621E.1293.132.32.T.8.71845755,621E.1382.147.32.T.8.71870440,602B.1293.132.48.T.8.71845446,602B.1382.147.48.T.8.71870130,602B.1745.101.60.T.8.71139073,608B.1293.132.120.T.8.71844552,608B.1382.147.120.T.8.71869236,608B.1745.101.124.T.8.71142011,609B.1293.132.40.T.8.71848038,609B.1382.147.40.T.8.71872794,609B.1745.101.60.T.8.71138556,615E.1293.132.48.T.8.71845437,615E.1382.147.48.T.8.71870121,615E.1745.101.60.T.8.71141429,600B.1293.132.48.T.8.71844824,600B.1382.147.32.T.8.71869507,600B.1745.101.60.T.8.71139360,604B.1293.132.124.T.8.71846701,604B.1382.147.96.T.8.71871382,604B.1745.101.124.T.8.71142529,606B.1745.101.124.T.8.71141896,616E.1293.132.32.T.8.71844517,616E.1382.147.96.T.8.71869201,616E.1745.101.124.T.8.71137613,602D.1293.132.48.T.8.71847581,602D.1382.147.48.T.8.71872288,602D.1745.101.60.T.8.71144767,611E.1293.132.32.T.8.71844864,611E.1382.147.96.T.8.71869547,611E.1745.101.124.T.8.71140165,627C.1293.132.120.T.8.71847946,627C.1382.147.112.T.8.71872686,627C.1745.101.120.T.8.71141991,624E.1293.132.96.T.8.71845694,624E.1382.147.96.T.8.71870379,624E.1745.101.124.T.8.71137996,619D.1293.132.112.T.8.71845419,619D.1382.147.112.T.8.71870103,619D.1745.101.124.T.8.71140645,326B.1293.132.100.H.4.71845492,326B.1382.147.96.H.4.71870176,326B.1745.101.108.H.4.71139735,601D.1293.132.32.T.8.71847024,601D.1382.147.60.T.8.71871703,601D.1745.101.124.T.8.71138720,416F.1293.132.60.H.8.71845397,416F.1382.147.56.H.8.71870081,416F.1745.101.60.H.8.71138862,416D.1293.132.60.H.8.71848114,416D.1382.147.56.H.8.71872879,416D.1745.101.60.H.8.71142414,412B.1745.101.44.H.8.71142392,412B.1293.132.32.H.8.71847332,412B.1382.147.32.H.8.71872026,418D.1293.132.116.H.8.71846371,418D.1382.147.112.H.8.71871052,418D.1745.101.124.H.8.71139924,420D.1382.147.60.H.8.71872021,420D.1293.132.40.H.8.71847327,420D.1745.101.124.H.8.71144629,604D.1382.147.96.T.8.71870150,604D.1745.101.124.T.8.71137427,604D.1293.132.124.T.8.71845466,606D.1745.101.124.T.8.71139810,626D.1293.132.48.T.8.71845352,626D.1382.147.48.T.8.71870036,626D.1745.101.48.T.8.71142954,616C.1293.132.32.T.8.71845689,616C.1382.147.96.T.8.71870374,616C.1745.101.124.T.8.71139053,621C.1293.132.32.T.8.71845410,621C.1382.147.32.T.8.71870094,621C.1745.101.60.T.8.71144369,412D.1293.132.32.H.8.71847504,412D.1382.147.32.H.8.71872207,412D.1745.101.44.H.8.71138840,603D.1293.132.124.T.8.71844708,603D.1382.147.124.T.8.71869392,603D.1745.101.124.T.8.71139404,613E.1293.132.116.T.8.71846611,613E.1382.147.112.T.8.71871292,613E.1745.101.124.T.8.71143638,618F.1293.132.32.T.8.71876609,618F.1382.147.32.T.8.71962330,618F.1745.101.60.T.8.71142207,428D.1293.132.32.H.8.71901023,428D.1382.147.32.H.8.71964552,428D.1745.101.60.H.8.71140500,612E.1293.132.32.T.8.71846351,612E.1382.147.32.T.8.71871032,612E.1745.101.60.T.8.71141782,617F.1293.132.120.T.8.71846559,617F.1382.147.120.T.8.71871240,617F.1745.101.124.T.8.71139854,614C.1293.132.48.T.8.71847206,614C.1382.147.100.T.8.71871893,614C.1745.101.124.T.8.71141638,628C.1293.132.40.T.8.71847747,628C.1382.147.40.T.8.71872468,628C.1745.101.124.T.8.71141419,623E.1293.132.32.T.8.71844592,623E.1382.147.32.T.8.71869276,623E.1745.101.124.T.8.71143400,627E.1293.132.120.T.8.71844893,627E.1382.147.112.T.8.71869576,627E.1745.101.120.T.8.71143854,618D.1293.132.32.T.8.71847808,618D.1382.147.32.T.8.71872533,618D.1745.101.60.T.8.71140070,624C.1293.132.96.T.8.71845693,624C.1382.147.96.T.8.71870378,624C.1745.101.124.T.8.71141144">
                             <schedule>
@@ -5064,8 +5130,9 @@
                     </trips>
                 </service>
                 <service id="66" externalid="2-T8-sj2-60">
-                    <name>T8</name>
+                    <name>T8,"T8 Airport and South Line"</name>
                     <namedescription>T8 Airport and South Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="249" externalid="10-D.1745.101.60.B.8.71139183,17-F.1745.101.124.B.8.71143538,762D.1293.132.32.K.8.71845664,762D.1382.147.32.K.8.71870348,97-B.1745.101.60.A.8.71140720,86-K.1745.101.124.A.8.71143691,30-F.1745.101.124.B.8.71142764,31-B.1745.101.124.B.8.71138696,66-D.1745.101.60.M.8.71137478,715D.1293.132.32.B.8.71845334,715D.1382.147.32.B.8.71870018,716D.1293.132.56.M.8.71846815,716D.1382.147.124.M.8.71871492,712F.1293.132.32.B.8.71848605,712F.1382.147.44.B.8.71873464,714D.1293.132.40.B.8.71844854,714D.1382.147.52.B.8.71869537,737C.1293.132.36.B.8.71847539,737C.1382.147.32.B.8.71872245,752B.1293.132.56.B.8.71848599,752B.1382.147.60.B.8.71873458,723F.1382.147.60.B.8.71870824,32-B.1745.101.124.B.8.71141376,702F.1293.132.32.A.8.71845819,702F.1382.147.36.A.8.71870504,39-F.1745.101.124.K.8.71137804,740D.1293.132.124.K.8.71846214,740D.1382.147.124.K.8.71870899,722F.1382.147.60.A.8.71869644,739D.1293.132.32.B.8.71845715,739D.1382.147.32.B.8.71870400,760F.1293.132.32.M.8.71845531,760F.1382.147.32.M.8.71870215,771B.1293.132.60.M.8.71846045,771B.1382.147.60.M.8.71870730,26-F.1745.101.124.B.8.71144174,28-F.1745.101.124.B.8.71139943,11-F.1293.132.124.B.8.71847681,11-F.1382.147.124.B.8.71872395,11-F.1745.101.124.B.8.71138523,5--C.1382.147.60.B.8.71871023,5--C.1745.101.60.B.8.71141068,5--C.1293.132.60.B.8.71846342,12-G.1745.101.124.B.8.71144713,61-C.1293.132.60.M.8.71847578,61-C.1382.147.60.M.8.71872285,61-C.1745.101.60.M.8.71139759,65-F.1745.101.124.M.8.71137241,7--H.1745.101.60.B.8.71143099,727E.1293.132.48.B.8.71846651,727E.1382.147.124.B.8.71871332,772D.1293.132.36.A.8.71848736,772D.1382.147.56.A.8.71873677,92-B.1745.101.124.A.8.71140772,733B.1293.132.60.K.8.71846288,733B.1382.147.60.K.8.71870969,757G.1293.132.56.B.8.71845646,757G.1382.147.56.B.8.71870330,766F.1293.132.60.B.8.71844801,766F.1382.147.124.B.8.71869485,83-C.1293.132.60.A.8.71847014,83-C.1382.147.124.A.8.71871692,83-C.1745.101.124.A.8.71139126,95-B.1293.132.32.A.8.71846117,95-B.1382.147.32.A.8.71870802,95-B.1745.101.60.A.8.71137480,99-D.1745.101.60.A.8.71139647,93-D.1745.101.60.A.8.71137293,94-B.1293.132.36.A.8.71847178,94-B.1382.147.32.A.8.71871865,94-B.1745.101.60.A.8.71140381,5--G.1293.132.60.B.8.71845511,5--G.1382.147.60.B.8.71870195,5--G.1745.101.60.B.8.71140600,13-E.1293.132.60.B.8.71845705,13-E.1382.147.60.B.8.71870390,13-E.1745.101.124.B.8.71138308,14-F.1745.101.124.B.8.71144198,730B.1293.132.60.A.8.71848642,730B.1382.147.60.A.8.71873510,87-F.1745.101.60.A.8.71144137,717F.1293.132.32.A.8.71847784,717F.1382.147.52.A.8.71872508,743M.1293.132.32.B.8.71846001,743M.1382.147.32.B.8.71870686,741K.1293.132.32.B.8.71848165,741K.1382.147.32.B.8.71872938,747K.1293.132.100.B.8.71846213,747K.1382.147.60.B.8.71870898,6--G.1745.101.124.B.8.71138648,727G.1293.132.48.B.8.71848156,727G.1382.147.124.B.8.71872929,706F.1293.132.40.B.8.71846863,706F.1382.147.60.B.8.71871540,718F.1293.132.32.M.8.71845776,718F.1382.147.32.M.8.71870461,757J.1293.132.56.B.8.71845647,757J.1382.147.56.B.8.71870331">
                             <schedule>
@@ -5198,8 +5265,9 @@
                     </trips>
                 </service>
                 <service id="67" externalid="2-T9-sj2-60">
-                    <name>T9</name>
+                    <name>T9,"T9 Northern Line"</name>
                     <namedescription>T9 Northern Line</namedescription>
+                    <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
                         <trip id="256" externalid="106F.1293.132.32.T.8.71847009,106F.1382.147.48.T.8.71871687,106F.1745.101.60.T.8.71139133,127B.1293.132.32.A.8.71848202,127B.1382.147.48.A.8.71872980,127B.1745.101.124.A.8.71142476,138D.1293.132.32.A.8.71845359,138D.1382.147.32.A.8.71870043,138D.1745.101.60.A.8.71139394,137D.1293.132.32.A.8.71846458,137D.1382.147.120.A.8.71871139,137D.1745.101.124.A.8.71137934,144D.1293.132.44.A.8.71847236,144D.1382.147.48.A.8.71871925,144D.1745.101.124.A.8.71140544,145D.1382.147.48.A.8.71872068,145D.1745.101.60.A.8.71143744,145D.1293.132.32.A.8.71847370,149G.1293.132.96.A.8.71846388,149G.1382.147.112.A.8.71871069,149G.1745.101.124.A.8.71143586">
                             <schedule>

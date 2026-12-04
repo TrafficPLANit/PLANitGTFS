@@ -1130,7 +1130,7 @@
                 <legsegment id="1045" externalid="18099_18100" dir="a_b" lsrefs="42136,33041,53563,36066,36056,20116"/>
             </leg>
             <leg id="1046" externalid="18100_18102" nodearef="958" nodebref="913">
-                <legsegment id="1046" externalid="18100_18102" dir="a_b" lsrefs="42132,47534,38320,36709,36705,42087"/>
+                <legsegment id="1046" externalid="18100_18102" dir="a_b" lsrefs="42132,20108,38313,36714,36712"/>
             </leg>
             <leg id="1047" externalid="19379_19381" nodearef="959" nodebref="960">
                 <legsegment id="1047" externalid="19379_19381" dir="a_b" lsrefs="42338,37016,3580,37012,3578,49699"/>
@@ -4307,7 +4307,7 @@
                 <legsegment id="973" externalid="19711_19712" dir="a_b" lsrefs="58868"/>
             </leg>
             <leg id="999" externalid="18102_18103" nodearef="913" nodebref="914">
-                <legsegment id="999" externalid="18102_18103" dir="a_b" lsrefs="42086,36704,36708,38319,47533,20108,38313,36714,36712,42088,33007,33003"/>
+                <legsegment id="999" externalid="18102_18103" dir="a_b" lsrefs="42088,33007,33003"/>
             </leg>
         </servicelegs>
     </servicenetworklayer>
