@@ -244,12 +244,13 @@ public class ServicesReaderSettingsAndDataTest {
   }
 
   /**
-   * A route is left out by its short name, long name or both, and its routed service named by its short and long name
-   * joined by a comma, the long name in double quotes and null in place of a missing name. Of the two bus routes 431 of
-   * the Sydney feed (route type 700 there), only the one given by both names is left out; a rail route of the Melbourne
-   * feed, which has no short name, is left out by its long name alone, and Sydney's bus route 11CN (route type 714
-   * there) by its short name alone; a route with neither name, the Melbourne rail route with its long name removed, is
-   * still read, and a long name holding a comma is quoted as every long name is
+   * A route is left out by its short name, long name or both, and its routed service takes the short name as its name,
+   * none when the route has none, and the long name as its name description; the two joined by a comma, the long name
+   * in double quotes and null in place of a missing name, give the label a writer needing one name uses. Of the two bus
+   * routes 431 of the Sydney feed (route type 700 there), only the one given by both names is left out; a rail route of
+   * the Melbourne feed, which has no short name, is left out by its long name alone, and Sydney's bus route 11CN (route
+   * type 714 there) by its short name alone; a route with neither name, the Melbourne rail route with its long name
+   * removed, is still read, and a long name holding a comma is quoted as every long name is
    */
   @Test
   public void routeLeftOutByShortOrLongNameAndNamedByBoth(){
@@ -270,11 +271,20 @@ public class ServicesReaderSettingsAndDataTest {
     routesHandler.handle(createGtfsRoute("1-11C-N-sj2-1", "3", "11CN", "Gosford, then Tuggerah, Wyong"));
     routesHandler.handle(createGtfsRoute("1-V48-B-mjp-1", "2", null, traralgonLongName));
     assertNull(data.getRoutedServiceByExternalId("74-431-sj2-1"));
-    assertEquals("431,\"" + tamworthLongName + "\"", data.getRoutedServiceByExternalId("53-431-sj2-1").getName());
+    var tamworth = data.getRoutedServiceByExternalId("53-431-sj2-1");
+    assertEquals("431", tamworth.getName());
+    assertEquals(tamworthLongName, tamworth.getNameDescription());
+    assertEquals("431,\"" + tamworthLongName + "\"", tamworth.getNameAndNameDescription());
     assertNull(data.getRoutedServiceByExternalId("1-Ech-B-mjp-1"));
-    assertEquals("null,null", data.getRoutedServiceByExternalId("1-Ech-C-mjp-1").getName());
+    var withoutNames = data.getRoutedServiceByExternalId("1-Ech-C-mjp-1");
+    assertFalse(withoutNames.hasName());
+    assertFalse(withoutNames.hasNameDescription());
+    assertEquals("null,null", withoutNames.getNameAndNameDescription());
     assertNull(data.getRoutedServiceByExternalId("1-11C-N-sj2-1"));
-    assertEquals("null,\"" + traralgonLongName + "\"", data.getRoutedServiceByExternalId("1-V48-B-mjp-1").getName());
+    var traralgon = data.getRoutedServiceByExternalId("1-V48-B-mjp-1");
+    assertFalse(traralgon.hasName());
+    assertEquals(traralgonLongName, traralgon.getNameDescription());
+    assertEquals("null,\"" + traralgonLongName + "\"", traralgon.getNameAndNameDescription());
     assertEquals(3, data.getDiagnostics().getOccurrences(GtfsEntityIssue.ROUTE_EXCLUDED_BY_SETTINGS));
   }
 

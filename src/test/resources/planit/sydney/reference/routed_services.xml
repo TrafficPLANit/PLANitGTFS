@@ -5,7 +5,7 @@
         <servicelayer id="0" servicelayerref="0">
             <services moderef="bus">
                 <service id="0" externalid="23-607-X-sj2-1">
-                    <name>607X,"City QVB to Bella Vista Station (Express Service)"</name>
+                    <name>607X</name>
                     <namedescription>City QVB to Bella Vista Station (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -71,7 +71,7 @@
                     </trips>
                 </service>
                 <service id="1" externalid="23-610-X-sj2-1">
-                    <name>610X,"City QVB to Castle Hill via Lane Cove Tunnel (Express Service)"</name>
+                    <name>610X</name>
                     <namedescription>City QVB to Castle Hill via Lane Cove Tunnel (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -173,7 +173,7 @@
                     </trips>
                 </service>
                 <service id="10" externalid="27-252-sj2-1">
-                    <name>252,"City King Street Wharf to Gladesville via North Sydney"</name>
+                    <name>252</name>
                     <namedescription>City King Street Wharf to Gladesville via North Sydney</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -244,7 +244,7 @@
                     </trips>
                 </service>
                 <service id="11" externalid="27-261-sj2-1">
-                    <name>261,"City King Street Wharf to Lane Cove via Longueville"</name>
+                    <name>261</name>
                     <namedescription>City King Street Wharf to Lane Cove via Longueville</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -320,7 +320,7 @@
                     </trips>
                 </service>
                 <service id="12" externalid="27-288-sj2-1">
-                    <name>288,"City Erskine St to Epping"</name>
+                    <name>288</name>
                     <namedescription>City Erskine St to Epping</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -453,7 +453,7 @@
                     </trips>
                 </service>
                 <service id="13" externalid="27-290-sj2-1">
-                    <name>290,"City Erskine St to Epping via North Sydney and Macquarie University"</name>
+                    <name>290</name>
                     <namedescription>City Erskine St to Epping via North Sydney and Macquarie University</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -471,7 +471,7 @@
                     </trips>
                 </service>
                 <service id="14" externalid="27-292-sj2-1">
-                    <name>292,"City Erskine St to Marsfield via Macquarie Park"</name>
+                    <name>292</name>
                     <namedescription>City Erskine St to Marsfield via Macquarie Park</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -585,7 +585,7 @@
                     </trips>
                 </service>
                 <service id="15" externalid="29-100-sj2-1">
-                    <name>100,"Taronga Zoo to City QVB (Loop Service)"</name>
+                    <name>100</name>
                     <namedescription>Taronga Zoo to City QVB (Loop Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -706,7 +706,7 @@
                     </trips>
                 </service>
                 <service id="16" externalid="30-200-sj2-1">
-                    <name>200,"Gore Hill to Bondi Junction"</name>
+                    <name>200</name>
                     <namedescription>Gore Hill to Bondi Junction</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -762,7 +762,7 @@
                     </trips>
                 </service>
                 <service id="17" externalid="30-304-sj2-1">
-                    <name>304,"City Circular Quay to Green Square (Loop Service)"</name>
+                    <name>304</name>
                     <namedescription>City Circular Quay to Green Square (Loop Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -941,7 +941,7 @@
                     </trips>
                 </service>
                 <service id="18" externalid="30-311-sj2-1">
-                    <name>311,"City Millers Point to Central Belmore Park via Potts Point and Darlinghurst"</name>
+                    <name>311</name>
                     <namedescription>City Millers Point to Central Belmore Park via Potts Point and Darlinghurst</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1100,7 +1100,7 @@
                     </trips>
                 </service>
                 <service id="19" externalid="30-324-sj2-1">
-                    <name>324,"City Walsh Bay to Watsons Bay via Old South Head Rd"</name>
+                    <name>324</name>
                     <namedescription>City Walsh Bay to Watsons Bay via Old South Head Rd</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1229,7 +1229,7 @@
                     </trips>
                 </service>
                 <service id="2" externalid="23-613-X-sj2-1">
-                    <name>613X,"City QVB to Bella Vista (Express Service)"</name>
+                    <name>613X</name>
                     <namedescription>City QVB to Bella Vista (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1256,7 +1256,7 @@
                     </trips>
                 </service>
                 <service id="20" externalid="30-324-X-sj2-1">
-                    <name>324X,"Vaucluse to City Wynyard (Express Service)"</name>
+                    <name>324X</name>
                     <namedescription>Vaucluse to City Wynyard (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1274,7 +1274,7 @@
                     </trips>
                 </service>
                 <service id="21" externalid="30-325-sj2-1">
-                    <name>325,"City Walsh Bay to Watsons Bay via Vaucluse Rd"</name>
+                    <name>325</name>
                     <namedescription>City Walsh Bay to Watsons Bay via Vaucluse Rd</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1398,7 +1398,7 @@
                     </trips>
                 </service>
                 <service id="22" externalid="30-333-sj2-1">
-                    <name>333,"City Circular Quay to North Bondi via Bondi Junction"</name>
+                    <name>333</name>
                     <namedescription>City Circular Quay to North Bondi via Bondi Junction</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1620,7 +1620,7 @@
                     </trips>
                 </service>
                 <service id="23" externalid="30-339-X-sj2-1">
-                    <name>339X,"City Martin Place to Clovelly (Express Service)"</name>
+                    <name>339X</name>
                     <namedescription>City Martin Place to Clovelly (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1663,7 +1663,7 @@
                     </trips>
                 </service>
                 <service id="24" externalid="30-343-sj2-1">
-                    <name>343,"City Circular Quay to Kingsford"</name>
+                    <name>343</name>
                     <namedescription>City Circular Quay to Kingsford</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1844,7 +1844,7 @@
                     </trips>
                 </service>
                 <service id="25" externalid="30-373-X-sj2-1">
-                    <name>373X,"City Martin Place to Coogee (Express Service)"</name>
+                    <name>373X</name>
                     <namedescription>City Martin Place to Coogee (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1914,7 +1914,7 @@
                     </trips>
                 </service>
                 <service id="26" externalid="30-374-X-sj2-1">
-                    <name>374X,"City Martin Place to Coogee via Bream St (Express Service)"</name>
+                    <name>374X</name>
                     <namedescription>City Martin Place to Coogee via Bream St (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1947,7 +1947,7 @@
                     </trips>
                 </service>
                 <service id="27" externalid="30-377-X-sj2-1">
-                    <name>377X,"City Martin Place to Maroubra Beach via South Coogee (Express Service)"</name>
+                    <name>377X</name>
                     <namedescription>City Martin Place to Maroubra Beach via South Coogee (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -1986,7 +1986,7 @@
                     </trips>
                 </service>
                 <service id="28" externalid="30-392-X-sj2-1">
-                    <name>392X,"City Martin Place to Little Bay (Express Service)"</name>
+                    <name>392X</name>
                     <namedescription>City Martin Place to Little Bay (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2020,7 +2020,7 @@
                     </trips>
                 </service>
                 <service id="29" externalid="30-394-X-sj2-1">
-                    <name>394X,"City Martin Place to La Perouse (Express Service)"</name>
+                    <name>394X</name>
                     <namedescription>City Martin Place to La Perouse (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2063,7 +2063,7 @@
                     </trips>
                 </service>
                 <service id="3" externalid="23-614-X-sj2-1">
-                    <name>614X,"City QVB to Crestwood Reserve (Express Service)"</name>
+                    <name>614X</name>
                     <namedescription>City QVB to Crestwood Reserve (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2095,7 +2095,7 @@
                     </trips>
                 </service>
                 <service id="30" externalid="30-396-sj2-1">
-                    <name>396,"City Circular Quay to Maroubra Beach"</name>
+                    <name>396</name>
                     <namedescription>City Circular Quay to Maroubra Beach</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2267,7 +2267,7 @@
                     </trips>
                 </service>
                 <service id="31" externalid="30-396-X-sj2-1">
-                    <name>396X,"City Martin Place to Maroubra Beach (Express Service)"</name>
+                    <name>396X</name>
                     <namedescription>City Martin Place to Maroubra Beach (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2308,7 +2308,7 @@
                     </trips>
                 </service>
                 <service id="32" externalid="30-397-X-sj2-1">
-                    <name>397X,"City Martin Place to South Maroubra (Express Service)"</name>
+                    <name>397X</name>
                     <namedescription>City Martin Place to South Maroubra (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2335,7 +2335,7 @@
                     </trips>
                 </service>
                 <service id="33" externalid="34-594-sj2-1">
-                    <name>594,"City Clarence St to North Turramurra"</name>
+                    <name>594</name>
                     <namedescription>City Clarence St to North Turramurra</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2353,7 +2353,7 @@
                     </trips>
                 </service>
                 <service id="34" externalid="39-194-sj2-1">
-                    <name>194,"City QVB to St Ives"</name>
+                    <name>194</name>
                     <namedescription>City QVB to St Ives</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2388,7 +2388,7 @@
                     </trips>
                 </service>
                 <service id="35" externalid="39-194-X-sj2-1">
-                    <name>194X,"City QVB to St Ives (Express Service)"</name>
+                    <name>194X</name>
                     <namedescription>City QVB to St Ives (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2420,7 +2420,7 @@
                     </trips>
                 </service>
                 <service id="36" externalid="39-270-sj2-1">
-                    <name>270,"City QVB to Terrey Hills"</name>
+                    <name>270</name>
                     <namedescription>City QVB to Terrey Hills</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2480,7 +2480,7 @@
                     </trips>
                 </service>
                 <service id="37" externalid="39-270-X-sj2-1">
-                    <name>270X,"City QVB to Terrey Hills (Express Service)"</name>
+                    <name>270X</name>
                     <namedescription>City QVB to Terrey Hills (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2501,7 +2501,7 @@
                     </trips>
                 </service>
                 <service id="38" externalid="39-271-sj2-1">
-                    <name>271,"City QVB to Belrose"</name>
+                    <name>271</name>
                     <namedescription>City QVB to Belrose</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2544,7 +2544,7 @@
                     </trips>
                 </service>
                 <service id="39" externalid="39-273-sj2-1">
-                    <name>273,"City QVB to Killarney Heights via Forestville"</name>
+                    <name>273</name>
                     <namedescription>City QVB to Killarney Heights via Forestville</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2563,7 +2563,7 @@
                     </trips>
                 </service>
                 <service id="4" externalid="23-615-X-sj2-1">
-                    <name>615X,"City QVB to Kellyville and North Kellyville (Express Service)"</name>
+                    <name>615X</name>
                     <namedescription>City QVB to Kellyville and North Kellyville (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2601,7 +2601,7 @@
                     </trips>
                 </service>
                 <service id="40" externalid="39-274-sj2-1">
-                    <name>274,"City QVB to Davidson via Frenchs Forest"</name>
+                    <name>274</name>
                     <namedescription>City QVB to Davidson via Frenchs Forest</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2624,7 +2624,7 @@
                     </trips>
                 </service>
                 <service id="41" externalid="74-320-sj2-1">
-                    <name>320,"Gore Hill to Green Square"</name>
+                    <name>320</name>
                     <namedescription>Gore Hill to Green Square</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2687,7 +2687,7 @@
                     </trips>
                 </service>
                 <service id="42" externalid="74-412-sj2-1">
-                    <name>412,"City Martin Place to Campsie via Earlwood and Dulwich Hill"</name>
+                    <name>412</name>
                     <namedescription>City Martin Place to Campsie via Earlwood and Dulwich Hill</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2773,7 +2773,7 @@
                     </trips>
                 </service>
                 <service id="43" externalid="74-423-sj2-1">
-                    <name>423,"City Martin Place to Kingsgrove Depot"</name>
+                    <name>423</name>
                     <namedescription>City Martin Place to Kingsgrove Depot</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2869,7 +2869,7 @@
                     </trips>
                 </service>
                 <service id="44" externalid="74-423-X-sj2-1">
-                    <name>423X,"City Martin Place to Kingsgrove"</name>
+                    <name>423X</name>
                     <namedescription>City Martin Place to Kingsgrove</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2912,7 +2912,7 @@
                     </trips>
                 </service>
                 <service id="45" externalid="74-426-sj2-1">
-                    <name>426,"City Martin Place to Dulwich Hill"</name>
+                    <name>426</name>
                     <namedescription>City Martin Place to Dulwich Hill</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -2992,7 +2992,7 @@
                     </trips>
                 </service>
                 <service id="46" externalid="74-428-sj2-1">
-                    <name>428,"City Martin Place to Canterbury"</name>
+                    <name>428</name>
                     <namedescription>City Martin Place to Canterbury</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3088,7 +3088,7 @@
                     </trips>
                 </service>
                 <service id="47" externalid="74-428-X-sj2-1">
-                    <name>428X,"City Martin Place to Canterbury"</name>
+                    <name>428X</name>
                     <namedescription>City Martin Place to Canterbury</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3130,7 +3130,7 @@
                     </trips>
                 </service>
                 <service id="48" externalid="74-430-sj2-1">
-                    <name>430,"City Martin Place to Sydenham"</name>
+                    <name>430</name>
                     <namedescription>City Martin Place to Sydenham</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3209,7 +3209,7 @@
                     </trips>
                 </service>
                 <service id="49" externalid="74-431-sj2-1">
-                    <name>431,"City Martin Place to Glebe Point"</name>
+                    <name>431</name>
                     <namedescription>City Martin Place to Glebe Point</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3365,7 +3365,7 @@
                     </trips>
                 </service>
                 <service id="5" externalid="23-616-X-sj2-1">
-                    <name>616X,"City QVB to Kellyville Ridge (Express Service)"</name>
+                    <name>616X</name>
                     <namedescription>City QVB to Kellyville Ridge (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3407,7 +3407,7 @@
                     </trips>
                 </service>
                 <service id="50" externalid="74-438-X-sj2-1">
-                    <name>438X,"City Martin Place to Abbotsford"</name>
+                    <name>438X</name>
                     <namedescription>City Martin Place to Abbotsford</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3522,7 +3522,7 @@
                     </trips>
                 </service>
                 <service id="51" externalid="74-441-sj2-1">
-                    <name>441,"City Art Gallery to Birchgrove via QVB (Loop Service)"</name>
+                    <name>441</name>
                     <namedescription>City Art Gallery to Birchgrove via QVB (Loop Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3541,7 +3541,7 @@
                     </trips>
                 </service>
                 <service id="52" externalid="74-470-sj2-1">
-                    <name>470,"City Martin Place to Lilyfield"</name>
+                    <name>470</name>
                     <namedescription>City Martin Place to Lilyfield</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3644,7 +3644,7 @@
                     </trips>
                 </service>
                 <service id="6" externalid="23-620-X-sj2-1">
-                    <name>620X,"City Wynyard to Dural via Cherrybrook (Express Service)"</name>
+                    <name>620X</name>
                     <namedescription>City Wynyard to Dural via Cherrybrook (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3684,7 +3684,7 @@
                     </trips>
                 </service>
                 <service id="7" externalid="23-642-X-sj2-1">
-                    <name>642X,"City Wynyard to Dural via Lane Cove Tunnel (Express Service)"</name>
+                    <name>642X</name>
                     <namedescription>City Wynyard to Dural via Lane Cove Tunnel (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3721,7 +3721,7 @@
                     </trips>
                 </service>
                 <service id="8" externalid="23-652-X-sj2-1">
-                    <name>652X,"City Wynyard to West Pennant Hills (Express Service)"</name>
+                    <name>652X</name>
                     <namedescription>City Wynyard to West Pennant Hills (Express Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3754,7 +3754,7 @@
                     </trips>
                 </service>
                 <service id="9" externalid="27-120-sj2-1">
-                    <name>120,"Chatswood to City QVB (Loop Service)"</name>
+                    <name>120</name>
                     <namedescription>Chatswood to City QVB (Loop Service)</namedescription>
                     <servicedescription>Sydney Buses Network</servicedescription>
                     <trips>
@@ -3877,7 +3877,7 @@
             </services>
             <services moderef="ferry">
                 <service id="53" externalid="9-F2-sj2-1">
-                    <name>F2,"F2 Taronga Zoo"</name>
+                    <name>F2</name>
                     <namedescription>F2 Taronga Zoo</namedescription>
                     <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
@@ -3922,7 +3922,7 @@
                     </trips>
                 </service>
                 <service id="54" externalid="9-F4-sj2-1">
-                    <name>F4,"F4 Pyrmont Bay"</name>
+                    <name>F4</name>
                     <namedescription>F4 Pyrmont Bay</namedescription>
                     <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
@@ -4049,7 +4049,7 @@
                     </trips>
                 </service>
                 <service id="55" externalid="9-F5-sj2-1">
-                    <name>F5,"F5 Neutral Bay"</name>
+                    <name>F5</name>
                     <namedescription>F5 Neutral Bay</namedescription>
                     <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
@@ -4126,7 +4126,7 @@
                     </trips>
                 </service>
                 <service id="56" externalid="9-F6-sj2-1">
-                    <name>F6,"F6 Mosman Bay"</name>
+                    <name>F6</name>
                     <namedescription>F6 Mosman Bay</namedescription>
                     <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
@@ -4185,7 +4185,7 @@
                     </trips>
                 </service>
                 <service id="57" externalid="9-F9-sj2-1">
-                    <name>F9,"F9 Watsons Bay"</name>
+                    <name>F9</name>
                     <namedescription>F9 Watsons Bay</namedescription>
                     <servicedescription>Sydney Ferries Network</servicedescription>
                     <trips>
@@ -4234,7 +4234,7 @@
             </services>
             <services moderef="light_rail">
                 <service id="58" externalid="78-L2-sj2-1">
-                    <name>L2,"L2 Randwick Line"</name>
+                    <name>L2</name>
                     <namedescription>L2 Randwick Line</namedescription>
                     <servicedescription>Sydney Light Rail Network</servicedescription>
                     <trips>
@@ -4408,7 +4408,7 @@
                     </trips>
                 </service>
                 <service id="59" externalid="78-L3-sj2-1">
-                    <name>L3,"L3 Kingsford Line"</name>
+                    <name>L3</name>
                     <namedescription>L3 Kingsford Line</namedescription>
                     <servicedescription>Sydney Light Rail Network</servicedescription>
                     <trips>
@@ -4546,7 +4546,7 @@
             </services>
             <services moderef="train">
                 <service id="60" externalid="2-CCN-sj2-60">
-                    <name>CCN,"Central Coast and Newcastle Line"</name>
+                    <name>CCN</name>
                     <namedescription>Central Coast and Newcastle Line</namedescription>
                     <servicedescription>Intercity Trains Network</servicedescription>
                     <trips>
@@ -4568,7 +4568,7 @@
                     </trips>
                 </service>
                 <service id="61" externalid="2-SCO-sj2-60">
-                    <name>SCO,"South Coast Line"</name>
+                    <name>SCO</name>
                     <namedescription>South Coast Line</namedescription>
                     <servicedescription>Intercity Trains Network</servicedescription>
                     <trips>
@@ -4618,7 +4618,7 @@
                     </trips>
                 </service>
                 <service id="62" externalid="2-T1-N-sj2-60">
-                    <name>T1,"T1 North Shore and Western Line"</name>
+                    <name>T1</name>
                     <namedescription>T1 North Shore and Western Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
@@ -4734,7 +4734,7 @@
                     </trips>
                 </service>
                 <service id="63" externalid="2-T2-sj2-60">
-                    <name>T2,"T2 Inner West and Leppington Line"</name>
+                    <name>T2</name>
                     <namedescription>T2 Inner West and Leppington Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
@@ -4859,7 +4859,7 @@
                     </trips>
                 </service>
                 <service id="64" externalid="2-T3-sj2-60">
-                    <name>T3,"T3 Bankstown Line"</name>
+                    <name>T3</name>
                     <namedescription>T3 Bankstown Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
@@ -5001,7 +5001,7 @@
                     </trips>
                 </service>
                 <service id="65" externalid="2-T4-sj2-60">
-                    <name>T4,"T4 Eastern Suburbs and Illawarra Line"</name>
+                    <name>T4</name>
                     <namedescription>T4 Eastern Suburbs and Illawarra Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
@@ -5130,7 +5130,7 @@
                     </trips>
                 </service>
                 <service id="66" externalid="2-T8-sj2-60">
-                    <name>T8,"T8 Airport and South Line"</name>
+                    <name>T8</name>
                     <namedescription>T8 Airport and South Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>
@@ -5265,7 +5265,7 @@
                     </trips>
                 </service>
                 <service id="67" externalid="2-T9-sj2-60">
-                    <name>T9,"T9 Northern Line"</name>
+                    <name>T9</name>
                     <namedescription>T9 Northern Line</namedescription>
                     <servicedescription>Sydney Trains Network</servicedescription>
                     <trips>

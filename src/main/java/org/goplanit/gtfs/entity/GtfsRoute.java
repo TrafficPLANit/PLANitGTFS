@@ -4,7 +4,6 @@ import java.util.EnumSet;
 
 import org.goplanit.gtfs.enums.GtfsKeyType;
 import org.goplanit.gtfs.enums.RouteType;
-import org.goplanit.utils.csv.CsvUtils;
 import org.goplanit.utils.misc.StringUtils;
 
 /**
@@ -14,12 +13,6 @@ import org.goplanit.utils.misc.StringUtils;
  *
  */
 public class GtfsRoute extends GtfsObject {
-
-  /** the text in place of a missing short or long name in {@link #getShortAndLongName()} */
-  private static final String MISSING_NAME = "null";
-
-  /** the text between the short and the long name in {@link #getShortAndLongName()} */
-  private static final String NAME_SEPARATOR = ",";
 
   /** Supported keys for a GTFS route instance */
   public static final EnumSet<GtfsKeyType> SUPPORTED_KEYS =
@@ -80,24 +73,6 @@ public class GtfsRoute extends GtfsObject {
    * @return long name, null when absent
    */
   public String getLongName(){ return get(GtfsKeyType.ROUTE_LONG_NAME);}
-
-  /**
-   * Collect the route's short name and long name joined by a comma, as CSV writes them: the long name always in double
-   * quotes, the short name only when it holds a comma, a double quote or a line break, a double quote inside a name
-   * doubled, and null in place of a missing name, such as 431,"City Martin Place to Glebe Point",
-   * null,"Melbourne - Echuca/Moama Via Bendigo or Heathcote" or 301 Standby Bus,null. Every route has one, it reads the
-   * same whatever its long name holds, and it tells apart routes sharing a short name, such as the two routes 431 of
-   * the Sydney feed
-   *
-   * @return short name and long name joined by a comma
-   */
-  public String getShortAndLongName(){
-    String shortName =
-        hasShortName() ? CsvUtils.encloseInDoubleQuotesIfNeeded(getShortName(), NAME_SEPARATOR) : MISSING_NAME;
-    String longName =
-        hasLongName() ? CsvUtils.encloseInDoubleQuotesEscapingDoubleQuotes(getLongName()) : MISSING_NAME;
-    return shortName + NAME_SEPARATOR + longName;
-  }
 
   /**
    * Collect the route's description

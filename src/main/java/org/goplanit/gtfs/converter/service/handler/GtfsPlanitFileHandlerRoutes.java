@@ -108,8 +108,10 @@ public class GtfsPlanitFileHandlerRoutes extends GtfsFileHandlerRoutes {
           "GTFS route with id %s has no valid name (either long or short)", gtfsRoute.getRouteId()));
     }
 
-    /* name = GTFS short name and long name, joined by a comma */
-    planitRoutedService.setName(gtfsRoute.getShortAndLongName());
+    /* name = GTFS short name, none when the route has none */
+    if(gtfsRoute.hasShortName()) {
+      planitRoutedService.setName(gtfsRoute.getShortName());
+    }
     /* nameDescription = GTFS long name */
     if(gtfsRoute.hasLongName()) {
       planitRoutedService.setNameDescription(gtfsRoute.getLongName());
