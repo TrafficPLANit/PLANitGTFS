@@ -1,0 +1,80 @@
+# The kind of these settings and the version of their keys
+planitGtfsReaderSettings: 1
+# Which GTFS route types are mapped to PLANit modes: ORIGINAL, the route types of the GTFS reference, or EXTENDED, those
+# and the extended route types
+routeTypeChoice: EXTENDED
+# --- standard ---
+# The GTFS feed to read, a zip file or a folder, as a path relative to this settings file or a URL
+# inputSource:
+# The area to read, as a box (west, east, south and north) or a polygon (as WKT), in degrees of longitude and latitude;
+# without it, the extent of the network the services are added to
+# boundingArea:
+# The country of the feed, by its full English name, such as Australia, which tells the side of the road its stops are
+# on
+country: global
+# The GTFS route types read, replacing the defaults, such as [BUS, RAIL]; by default every route type the route type
+# choice maps to a PLANit mode
+# Values: TRAM_LIGHTRAIL, SUBWAY_METRO, RAIL, BUS, FERRY, CABLE_TRAM, AERIAL, FUNICULAR, TROLLEY_BUS, MONO_RAIL,
+# RAILWAY_SERVICE, HIGH_SPEED_RAIL_SERVICE, LONG_DISTANCE_TRAINS, INTER_REGIONAL_RAIL_SERVICE,
+# CAR_TRANSPORT_RAIL_SERVICE, SLEEPER_RAIL_SERVICE, REGIONAL_RAIL_SERVICE, TOURIST_RAILWAY_SERVICE,
+# RAIL_SHUTTLE_IN_COMPLEX, SUBURBAN_RAILWAY, REPLACEMENT_RAIL_SERVICE, SPECIAL_RAIL_SERVICE,
+# LORRY_TRANSPORT_RAIL_SERVICE, ALL_RAIL_SERVICES, CROSS_COUNTRY_RAIL_SERVICE, VEHICLE_TRANSPORT_RAIL_SERVICE,
+# RACK_AND_PINION_RAILWAY, ADDITIONAL_RAIL_SERVICE, COACH_SERVICE, INTERNATIONAL_COACH_SERVICE, NATIONAL_COACH_SERVICE,
+# SHUTTLE_COACH_SERVICE, REGIONAL_COACH_SERVICE, SPECIAL_COACH_SERVICE, SIGHTSEEING_COACH_SERVICE,
+# TOURIST_COACH_SERVICE, COMMUTER_COACH_SERVICE, ALL_COACH_SERVICES, URBAN_RAILWAY_SERVICE, METRO_SERVICE,
+# UNDERGROUND_SERVICE, URBAN_RAILWAY_SERVICE_ALT, ALL_URBAN_RAILWAY_SERVICES, MONORAIL, BUS_SERVICE,
+# REGIONAL_BUS_SERVICE, EXPRESS_BUS_SERVICE, STOPPING_BUS_SERVICE, LOCAL_BUS_SERVICE, NIGHT_BUS_SERVICE,
+# POST_BUS_SERVICE, SPECIAL_NEEDS_BUS, MOBILITY_BUS_SERVICE, MOBILITY_BUS_FOR_REGISTERED_DISABLED, SIGHTSEEING_BUS,
+# SHUTTLE_BUS, SCHOOL_BUS, SCHOOL_AND_PUBLIC_SERVICE_BUS, RAIL_REPLACEMENT_BUS_SERVICE, DEMAND_AND_RESPONSE_BUS_SERVICE,
+# ALL_BUS_SERVICES, TROLLEYBUS_SERVICE, TRAM_SERVICE, CITY_TRAM_SERVICE, LOCAL_TRAM_SERVICE, REGIONAL_TRAM_SERVICE,
+# SIGHTSEEING_TRAM_SERVICE, SHUTTLE_TRAM_SERVICE, ALL_TRAM_SERVICES, WATER_TRANSPORT_SERVICE, AIR_SERVICE,
+# FERRY_SERVICE, AERIAL_LIFT_SERVICE, FUNICULAR_SERVICE, TAXI_SERVICE, COMMUNAL_TAXI_SERVICE, WATER_TAXI_SERVICE,
+# RAIL_TAXI_SERVICE, BIKE_TAXI_SERVICE, LICENSED_TAXI_SERVICE, PRIVATE_HIRE_SERVICE_VEHICLE, ALL_TAXI_SERVICES,
+# MISCELLANEOUS_SERVICE, HORSE_DRAWN_CARRIAGE
+routeTypes: [TRAM_LIGHTRAIL, SUBWAY_METRO, RAIL, BUS, FERRY, CABLE_TRAM, FUNICULAR, TROLLEY_BUS, MONO_RAIL, RAILWAY_SERVICE, HIGH_SPEED_RAIL_SERVICE, LONG_DISTANCE_TRAINS, INTER_REGIONAL_RAIL_SERVICE, CAR_TRANSPORT_RAIL_SERVICE, SLEEPER_RAIL_SERVICE, REGIONAL_RAIL_SERVICE, TOURIST_RAILWAY_SERVICE, RAIL_SHUTTLE_IN_COMPLEX, SUBURBAN_RAILWAY, REPLACEMENT_RAIL_SERVICE, SPECIAL_RAIL_SERVICE, LORRY_TRANSPORT_RAIL_SERVICE, ALL_RAIL_SERVICES, CROSS_COUNTRY_RAIL_SERVICE, VEHICLE_TRANSPORT_RAIL_SERVICE, RACK_AND_PINION_RAILWAY, ADDITIONAL_RAIL_SERVICE, COACH_SERVICE, INTERNATIONAL_COACH_SERVICE, NATIONAL_COACH_SERVICE, SHUTTLE_COACH_SERVICE, REGIONAL_COACH_SERVICE, SPECIAL_COACH_SERVICE, SIGHTSEEING_COACH_SERVICE, TOURIST_COACH_SERVICE, COMMUTER_COACH_SERVICE, ALL_COACH_SERVICES, URBAN_RAILWAY_SERVICE, METRO_SERVICE, UNDERGROUND_SERVICE, URBAN_RAILWAY_SERVICE_ALT, ALL_URBAN_RAILWAY_SERVICES, MONORAIL, BUS_SERVICE, REGIONAL_BUS_SERVICE, EXPRESS_BUS_SERVICE, STOPPING_BUS_SERVICE, LOCAL_BUS_SERVICE, NIGHT_BUS_SERVICE, POST_BUS_SERVICE, SPECIAL_NEEDS_BUS, MOBILITY_BUS_SERVICE, MOBILITY_BUS_FOR_REGISTERED_DISABLED, SIGHTSEEING_BUS, SHUTTLE_BUS, SCHOOL_BUS, SCHOOL_AND_PUBLIC_SERVICE_BUS, RAIL_REPLACEMENT_BUS_SERVICE, DEMAND_AND_RESPONSE_BUS_SERVICE, ALL_BUS_SERVICES, TROLLEYBUS_SERVICE, TRAM_SERVICE, CITY_TRAM_SERVICE, LOCAL_TRAM_SERVICE, REGIONAL_TRAM_SERVICE, SIGHTSEEING_TRAM_SERVICE, SHUTTLE_TRAM_SERVICE, ALL_TRAM_SERVICES, WATER_TRANSPORT_SERVICE, FERRY_SERVICE, FUNICULAR_SERVICE, WATER_TAXI_SERVICE, RAIL_TAXI_SERVICE]
+# --- uncommon ---
+# The folder the diagnostics are written to, relative to this settings file; without it, gtfs_diagnostics in the working
+# folder
+# diagnosticsOutputDirectory:
+# Furthest outside the area a ferry stop is still read, with the ferry services calling at it, in metres, as the water a
+# ferry crosses is often outside the area
+maxFerryDistanceOutsideBoundingAreaMeters: 2000.0
+# Write the detail behind the logged summary of what became of the GTFS entities to files in the diagnostics folder
+persistDiagnostics: true
+# --- rare ---
+# How many occurrences of each issue are kept for the diagnostics, -1 for all
+diagnosticsRetentionLimit: 100
+# How many GTFS ids each issue lists in the log, the rest being in the diagnostics
+diagnosticsSampleSize: 5
+# List in the diagnostics, one by one, the GTFS entities left out as the settings ask, which on a large feed run to
+# millions; their totals are written either way
+persistByDesignIssues: false
+services:
+  # The settings of reading the services: the day, the time periods and the routes read, and what is logged
+  # --- standard ---
+  # The day of the week whose services are read; required
+  # Values: MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY
+  # dayOfWeek:
+  # The time periods whose departures are read, each start time with its end time, such as "06:00": "09:59:59"; without
+  # them, every departure of the day (adds or replaces by key)
+  timePeriodFilters: {}
+  # --- uncommon ---
+  # Read GTFS trips that differ only in their departure times as one trip with a departure each
+  groupIdenticalGtfsTrips: true
+  # GTFS routes not read, each by its shortName, longName or both, such as {shortName: "431", longName: City Martin
+  # Place to Glebe Point}; a name left out matches any, so {shortName: "431"} leaves out every route 431, each listed in
+  # the diagnostics with the entry that left it out when persistByDesignIssues is on; each with an optional reason (adds
+  # to the list)
+  gtfsRoutesExcluded: []
+  # The only GTFS routes read, each by its shortName, longName or both; a name left out matches any, so {shortName:
+  # "431"} reads every route 431; without them, every route (adds to the list)
+  gtfsRoutesIncludedOnly: []
+  # Read a trip departing outside the time periods from its first stop time departing within one; when false, such a
+  # trip is not read
+  includePartialGtfsTripsIfStopsInTimePeriod: true
+  # --- rare ---
+  # GTFS routes whose trips are logged as they are read, each by its shortName, longName or both; a name left out
+  # matches any, so {shortName: "431"} logs every route 431 (adds to the list)
+  logGtfsRoutes: []
+  # GTFS stops, by id, whose routes are logged once read (adds to the list)
+  logGtfsStopRoutes: []

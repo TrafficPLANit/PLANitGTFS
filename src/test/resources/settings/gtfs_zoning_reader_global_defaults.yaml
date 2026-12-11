@@ -1,0 +1,111 @@
+# The kind of these settings and the version of their keys
+planitGtfsReaderSettings: 1
+# Which GTFS route types are mapped to PLANit modes: ORIGINAL, the route types of the GTFS reference, or EXTENDED, those
+# and the extended route types
+routeTypeChoice: EXTENDED
+# --- standard ---
+# The GTFS feed to read, a zip file or a folder, as a path relative to this settings file or a URL
+# inputSource:
+# The area to read, as a box (west, east, south and north) or a polygon (as WKT), in degrees of longitude and latitude;
+# without it, the extent of the network the services are added to
+# boundingArea:
+# The country of the feed, by its full English name, such as Australia, which tells the side of the road its stops are
+# on
+country: global
+# The GTFS route types read, replacing the defaults, such as [BUS, RAIL]; by default every route type the route type
+# choice maps to a PLANit mode
+# Values: TRAM_LIGHTRAIL, SUBWAY_METRO, RAIL, BUS, FERRY, CABLE_TRAM, AERIAL, FUNICULAR, TROLLEY_BUS, MONO_RAIL,
+# RAILWAY_SERVICE, HIGH_SPEED_RAIL_SERVICE, LONG_DISTANCE_TRAINS, INTER_REGIONAL_RAIL_SERVICE,
+# CAR_TRANSPORT_RAIL_SERVICE, SLEEPER_RAIL_SERVICE, REGIONAL_RAIL_SERVICE, TOURIST_RAILWAY_SERVICE,
+# RAIL_SHUTTLE_IN_COMPLEX, SUBURBAN_RAILWAY, REPLACEMENT_RAIL_SERVICE, SPECIAL_RAIL_SERVICE,
+# LORRY_TRANSPORT_RAIL_SERVICE, ALL_RAIL_SERVICES, CROSS_COUNTRY_RAIL_SERVICE, VEHICLE_TRANSPORT_RAIL_SERVICE,
+# RACK_AND_PINION_RAILWAY, ADDITIONAL_RAIL_SERVICE, COACH_SERVICE, INTERNATIONAL_COACH_SERVICE, NATIONAL_COACH_SERVICE,
+# SHUTTLE_COACH_SERVICE, REGIONAL_COACH_SERVICE, SPECIAL_COACH_SERVICE, SIGHTSEEING_COACH_SERVICE,
+# TOURIST_COACH_SERVICE, COMMUTER_COACH_SERVICE, ALL_COACH_SERVICES, URBAN_RAILWAY_SERVICE, METRO_SERVICE,
+# UNDERGROUND_SERVICE, URBAN_RAILWAY_SERVICE_ALT, ALL_URBAN_RAILWAY_SERVICES, MONORAIL, BUS_SERVICE,
+# REGIONAL_BUS_SERVICE, EXPRESS_BUS_SERVICE, STOPPING_BUS_SERVICE, LOCAL_BUS_SERVICE, NIGHT_BUS_SERVICE,
+# POST_BUS_SERVICE, SPECIAL_NEEDS_BUS, MOBILITY_BUS_SERVICE, MOBILITY_BUS_FOR_REGISTERED_DISABLED, SIGHTSEEING_BUS,
+# SHUTTLE_BUS, SCHOOL_BUS, SCHOOL_AND_PUBLIC_SERVICE_BUS, RAIL_REPLACEMENT_BUS_SERVICE, DEMAND_AND_RESPONSE_BUS_SERVICE,
+# ALL_BUS_SERVICES, TROLLEYBUS_SERVICE, TRAM_SERVICE, CITY_TRAM_SERVICE, LOCAL_TRAM_SERVICE, REGIONAL_TRAM_SERVICE,
+# SIGHTSEEING_TRAM_SERVICE, SHUTTLE_TRAM_SERVICE, ALL_TRAM_SERVICES, WATER_TRANSPORT_SERVICE, AIR_SERVICE,
+# FERRY_SERVICE, AERIAL_LIFT_SERVICE, FUNICULAR_SERVICE, TAXI_SERVICE, COMMUNAL_TAXI_SERVICE, WATER_TAXI_SERVICE,
+# RAIL_TAXI_SERVICE, BIKE_TAXI_SERVICE, LICENSED_TAXI_SERVICE, PRIVATE_HIRE_SERVICE_VEHICLE, ALL_TAXI_SERVICES,
+# MISCELLANEOUS_SERVICE, HORSE_DRAWN_CARRIAGE
+routeTypes: [TRAM_LIGHTRAIL, SUBWAY_METRO, RAIL, BUS, FERRY, CABLE_TRAM, FUNICULAR, TROLLEY_BUS, MONO_RAIL, RAILWAY_SERVICE, HIGH_SPEED_RAIL_SERVICE, LONG_DISTANCE_TRAINS, INTER_REGIONAL_RAIL_SERVICE, CAR_TRANSPORT_RAIL_SERVICE, SLEEPER_RAIL_SERVICE, REGIONAL_RAIL_SERVICE, TOURIST_RAILWAY_SERVICE, RAIL_SHUTTLE_IN_COMPLEX, SUBURBAN_RAILWAY, REPLACEMENT_RAIL_SERVICE, SPECIAL_RAIL_SERVICE, LORRY_TRANSPORT_RAIL_SERVICE, ALL_RAIL_SERVICES, CROSS_COUNTRY_RAIL_SERVICE, VEHICLE_TRANSPORT_RAIL_SERVICE, RACK_AND_PINION_RAILWAY, ADDITIONAL_RAIL_SERVICE, COACH_SERVICE, INTERNATIONAL_COACH_SERVICE, NATIONAL_COACH_SERVICE, SHUTTLE_COACH_SERVICE, REGIONAL_COACH_SERVICE, SPECIAL_COACH_SERVICE, SIGHTSEEING_COACH_SERVICE, TOURIST_COACH_SERVICE, COMMUTER_COACH_SERVICE, ALL_COACH_SERVICES, URBAN_RAILWAY_SERVICE, METRO_SERVICE, UNDERGROUND_SERVICE, URBAN_RAILWAY_SERVICE_ALT, ALL_URBAN_RAILWAY_SERVICES, MONORAIL, BUS_SERVICE, REGIONAL_BUS_SERVICE, EXPRESS_BUS_SERVICE, STOPPING_BUS_SERVICE, LOCAL_BUS_SERVICE, NIGHT_BUS_SERVICE, POST_BUS_SERVICE, SPECIAL_NEEDS_BUS, MOBILITY_BUS_SERVICE, MOBILITY_BUS_FOR_REGISTERED_DISABLED, SIGHTSEEING_BUS, SHUTTLE_BUS, SCHOOL_BUS, SCHOOL_AND_PUBLIC_SERVICE_BUS, RAIL_REPLACEMENT_BUS_SERVICE, DEMAND_AND_RESPONSE_BUS_SERVICE, ALL_BUS_SERVICES, TROLLEYBUS_SERVICE, TRAM_SERVICE, CITY_TRAM_SERVICE, LOCAL_TRAM_SERVICE, REGIONAL_TRAM_SERVICE, SIGHTSEEING_TRAM_SERVICE, SHUTTLE_TRAM_SERVICE, ALL_TRAM_SERVICES, WATER_TRANSPORT_SERVICE, FERRY_SERVICE, FUNICULAR_SERVICE, WATER_TAXI_SERVICE, RAIL_TAXI_SERVICE]
+# --- uncommon ---
+# The folder the diagnostics are written to, relative to this settings file; without it, gtfs_diagnostics in the working
+# folder
+# diagnosticsOutputDirectory:
+# Furthest outside the area a ferry stop is still read, with the ferry services calling at it, in metres, as the water a
+# ferry crosses is often outside the area
+maxFerryDistanceOutsideBoundingAreaMeters: 2000.0
+# Write the detail behind the logged summary of what became of the GTFS entities to files in the diagnostics folder
+persistDiagnostics: true
+# --- rare ---
+# How many occurrences of each issue are kept for the diagnostics, -1 for all
+diagnosticsRetentionLimit: 100
+# How many GTFS ids each issue lists in the log, the rest being in the diagnostics
+diagnosticsSampleSize: 5
+# List in the diagnostics, one by one, the GTFS entities left out as the settings ask, which on a large feed run to
+# millions; their totals are written either way
+persistByDesignIssues: false
+zoning:
+  # The settings of reading the stops as transfer zones: how they are matched and placed, corrections by GTFS stop id,
+  # and what is logged
+  # --- common ---
+  # Remove the transfer zones no service stops at once the services are read
+  removeUnusedTransferZones: true
+  # --- uncommon ---
+  accessEgressInjection:
+    # Linking stops to the nearby network so passengers can reach them, such as ferry stops to the land network
+    # --- common ---
+    # Connect a bus stop off the road network to the nearest road its passengers can walk on
+    connectBusBasedStopsToPassengerNetwork: true
+    # Connect a ferry stop off the land network to the nearest road its passengers can use
+    connectFerryStopsToNearbyLandNetwork: true
+    # Connect a rail-based stop off the road network to the nearest road its passengers can walk or cycle on
+    connectRailBasedStopsToPassengerNetwork: true
+    # --- uncommon ---
+    # Furthest the road network may be from a bus stop connected to it, in metres
+    busBasedStopToPassengerNetworkSearchRadiusMeters: 25.0
+    # Connect stops by the road modes when no walking or cycling mode is modelled
+    fallbackOnRoadModesWithoutActiveModes: true
+    # Furthest the land network may be from a ferry stop connected to it, in metres
+    ferryStopToLandNetworkSearchRadiusMeters: 500.0
+    # Furthest the road network may be from a rail-based stop connected to it, in metres
+    railBasedStopToPassengerNetworkSearchRadiusMeters: 200.0
+  # Furthest a link may be from a GTFS stop to be the link the stop is placed on, in metres
+  gtfsStopToLinkSearchRadiusMeters: 40.0
+  # Furthest an existing transfer zone may be from a GTFS stop to be matched to it, in metres
+  gtfsStopToTransferZoneSearchRadiusMeters: 40.0
+  # GTFS stops not read, by id, each with an optional reason (adds to the list)
+  gtfsStopsExcludedFromParsing: []
+  # GTFS stops always given a transfer zone of their own, never matched to an existing one, by id, each with an optional
+  # reason (adds to the list)
+  gtfsStopsWithNewTransferZone: []
+  # GTFS stops never matched to a transfer zone together with another GTFS stop, by id, each with an optional reason
+  # (adds to the list)
+  gtfsStopsWithoutJointTransferZoneMapping: []
+  # The link each GTFS stop is placed on, by stop id, under the kind of id given for the link: XML, EXTERNAL_ID or ID
+  # (adds or replaces by key)
+  linkOfGtfsStopOverrides: {}
+  # The location of GTFS stops, by stop id, by their latitude and longitude in degrees (adds or replaces by key)
+  locationOfGtfsStopOverrides: {}
+  # Distance from its ideal stop point within which an end node of the link chosen for a GTFS stop is used, rather than
+  # breaking the link, in metres
+  maxEndNodeToIdealStopPointMeters: 10.0
+  # Distance from its ideal stop point within which a shape point of the link chosen for a GTFS stop is used to break
+  # the link, in metres
+  maxShapePointToIdealStopPointMeters: 5.0
+  # The transfer zones each GTFS stop is matched to, by stop id, under the kind of id given for the transfer zones: XML,
+  # EXTERNAL_ID or ID (adds or replaces by key)
+  transferZonesOfGtfsStopOverrides: {}
+  # --- rare ---
+  # GTFS stops, by id, whose matching to a transfer zone is logged step by step (adds to the list)
+  extendedLoggingForGtfsStops: []
+  # Log each transfer zone made for a GTFS stop
+  logCreatedGtfsZones: false
+  # GTFS stops, by id, whose link is logged (adds to the list)
+  logGtfsStopToLinkMapping: []
+  # Log each GTFS stop matched to an existing transfer zone
+  logMappedGtfsZones: false

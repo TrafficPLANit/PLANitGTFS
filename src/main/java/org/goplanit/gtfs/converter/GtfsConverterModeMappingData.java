@@ -1,45 +1,41 @@
 package org.goplanit.gtfs.converter;
 
-import org.goplanit.gtfs.entity.GtfsStop;
 import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.network.ServiceNetwork;
 import org.goplanit.utils.containers.ContainerUtils;
 import org.goplanit.utils.containers.ListUtils;
-import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.mode.Mode;
 
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import static org.goplanit.gtfs.util.GtfsConverterReaderHelper.createCombinedActivatedPlanitModes;
 
 /**
  * Base class with shared data used by all derived classes
  */
-public class GtfsConverterHandlerData {
+public class GtfsConverterModeMappingData {
 
-  /** based on the settings create a single consolidated set of activated PLANit modes combining the predefined mode mappings
-   * that materialise as actual mode instances */
+  /** based on the settings create a single consolidated set of activated PLANit modes combining the predefined mode
+   * mappings that materialise as actual mode instances */
   private HashMap<RouteType, List<Mode>> activatedPlanitModesByGtfsMode;
 
   /** the unique set based on the {@link #activatedPlanitModesByGtfsMode} to avoid having to recreate this on the fly */
   private Set<Mode> activatedPlanitModes;
 
-  /** track the found secondary mode mappings in terms of PLANit modes, i.e., when for some GTFS modes, multiple PLANit modes
-   * are mapped, e.g. lightrail and train, then this secondary mapping contains two entries (lightrail,tram) and (tram,lightrail)
-   * to allow the algorithm to use this as fallback options when for example no physical path between connectoids can be found based
-   * on the primary mapped mode, in which case we can try the other modes, as the infrastructure (stops) might be sourced from elsewhere
-   * with a slightly different mode mapping
+  /** the secondary mode mappings found, in PLANit modes. When several PLANit modes are mapped for a GTFS mode, e.g.
+   * lightrail and train, this holds two entries (lightrail,tram) and (tram,lightrail). These are fallback options, for
+   * example when no physical path between connectoids can be found for the primary mapped mode: the other modes are
+   * then tried, as the infrastructure (stops) might come from elsewhere with a slightly different mode mapping
    */
   private Map<Mode,SortedSet<Mode>> secondaryModeCompatibility;
 
   /** service network to utilise */
-  final ServiceNetwork serviceNetwork;
+  private final ServiceNetwork serviceNetwork;
 
   /* settings with mode mapping */
-  final GtfsConverterReaderSettingsWithModeMapping settings;
+  private final GtfsReaderSettings settings;
 
   /**
    * Constructor
@@ -47,10 +43,12 @@ public class GtfsConverterHandlerData {
    * @param serviceNetwork to use
    * @param settings to use
    */
-  public GtfsConverterHandlerData(final ServiceNetwork serviceNetwork, GtfsConverterReaderSettingsWithModeMapping settings){
+  public GtfsConverterModeMappingData(final ServiceNetwork serviceNetwork, GtfsReaderSettings settings){
     this.serviceNetwork = serviceNetwork;
-    this.activatedPlanitModesByGtfsMode = createCombinedActivatedPlanitModes(settings, getServiceNetwork().getParentNetwork().getModes());
-    this.activatedPlanitModes = activatedPlanitModesByGtfsMode.values().stream().flatMap(e -> e.stream()).collect(Collectors.toSet());
+    this.activatedPlanitModesByGtfsMode =
+        createCombinedActivatedPlanitModes(settings, getServiceNetwork().getParentNetwork().getModes());
+    this.activatedPlanitModes =
+        activatedPlanitModesByGtfsMode.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
     this.settings = settings;
 
 
@@ -62,9 +60,9 @@ public class GtfsConverterHandlerData {
         if(planitModesForGtfsMode.size()<=1){
           continue;
         }
-        /* if the permutations exist for any gtfs mode, then we allow it for all (assuming this is done consistently, but
-         * avoiding being too strict, e.g., if one gtfs mode maps to planit mode 2 and 3, and another to 3 and 4, we assume 2,3, and 4
-         * are all compatible */
+        /* if the permutations exist for any gtfs mode, then we allow it for all (assuming this is done consistently,
+         * but avoiding being too strict, e.g., if one gtfs mode maps to planit mode 2 and 3, and another to 3 and 4, we
+         * assume 2,3, and 4 are all compatible */
         var currModePairPermutations = ListUtils.getPairPermutations(planitModesForGtfsMode, false);
         for(var entry : currModePairPermutations){
           var result = secondaryModeCompatibility.getOrDefault(entry.first(), new TreeSet<>());
@@ -85,7 +83,7 @@ public class GtfsConverterHandlerData {
   /** activated planit modes, note that initialise should have been called before this is populated
    * @return activated planit mode instances including predefined mode versions
    */
-  public Set<Mode> getActivatedPlanitModesByGtfsMode(){
+  public Set<Mode> getActivatedPlanitModes(){
     return Collections.unmodifiableSet(activatedPlanitModes);
   }
 
@@ -107,15 +105,16 @@ public class GtfsConverterHandlerData {
    * Collect PLANit modes if it is known as being activated and compatible (unmodifiable), otherwise return null
    *
    * @param gtfsMode to check for
-   * @return all compatible PLANit modes in order from primary compatible to alternatives that one might consider, null if not present
+   * @return all compatible PLANit modes in order from primary compatible to alternatives that one might consider, null
+   *     if not present
    */
   public List<Mode> getCompatiblePlanitModesIfActivated(RouteType gtfsMode){
     return ContainerUtils.wrapInUnmodifiableListUnlessNull(activatedPlanitModesByGtfsMode.get(gtfsMode));
   }
 
   /**
-   * Collect compatible PLANit modes from a given PLANit mode (if any). These only exist if a GTFS mode listed more than one
-   * mapped PLANit mode, e.g. lightrail and tram, in which case lightrail would return tram and vice versa.
+   * Collect compatible PLANit modes from a given PLANit mode (if any). These only exist if a GTFS mode listed more than
+   * one mapped PLANit mode, e.g. lightrail and tram, in which case lightrail would return tram and vice versa.
    *
    * @param planitMode to check for
    * @return all compatible PLANit modes (unmodifiable)
@@ -145,7 +144,7 @@ public class GtfsConverterHandlerData {
    *
    * @return user configuration settings
    */
-  public GtfsConverterReaderSettingsWithModeMapping getSettings() {
+  public GtfsReaderSettings getSettings() {
     return this.settings;
   }
 

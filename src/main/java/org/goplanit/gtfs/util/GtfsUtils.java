@@ -34,7 +34,8 @@ public class GtfsUtils {
   /** the logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsUtils.class.getCanonicalName());
 
-  /** process a situation where a GTFS file is not found , i.e., the logging of it, on a GTFS file based on filePResence condition provided
+  /** process a situation where a GTFS file is not found , i.e., the logging of it, on a GTFS file based on filePResence
+   * condition provided
    * 
    * @param fileLocation file not found exception to process
    * @param filePresenceCondition to base logging on
@@ -45,9 +46,11 @@ public class GtfsUtils {
       if(filePresenceCondition.isConditionallyRequired()) {
         GtfsFileType otherFile = filePresenceCondition.getOtherFileDependency();
         if(filePresenceCondition.isRequiredWhenOtherFileAbsent()) {
-          LOGGER.info(String.format("Conditionally required file %s absent, ok as long as %s is present", fileLocation, otherFile.value()));  
+          LOGGER.info(String.format("Conditionally required file %s absent, ok as long as %s is present",
+              fileLocation, otherFile.value()));
         }else {
-          LOGGER.info(String.format("Conditionally required file %s absent, ok as long as %s is absent", fileLocation, otherFile.value()));
+          LOGGER.info(String.format("Conditionally required file %s absent, ok as long as %s is absent",
+              fileLocation, otherFile.value()));
         }
       }else {
         LOGGER.warning(String.format("Required file %s absent", fileLocation));
@@ -55,7 +58,8 @@ public class GtfsUtils {
     }
   }
 
-  /** A GTFS location URL is valid when it is either a directory or a zip file from which we can source the various GTFS files
+  /** A GTFS location URL is valid when it is either a directory or a zip file from which we can source the various GTFS
+   * files
    * 
    * @param gtfsLocation to verify
    * @return true when valid, false otherwise
@@ -64,7 +68,8 @@ public class GtfsUtils {
     return UrlUtils.isLocalDirectory(gtfsLocation) || UrlUtils.isLocalZipFile(gtfsLocation);
   }
 
-  /** Based on passed in location and the file scheme create an input stream to the appropriate file, log warnings if not present but conditions
+  /** Based on passed in location and the file scheme create an input stream to the appropriate file, log warnings if
+   * not present but conditions
    * require otherwise.
    *
    * @param gtfsLocation to use (dir or zip)
@@ -87,20 +92,25 @@ public class GtfsUtils {
         return null;
       }else if(UrlUtils.isLocalDirectory(gtfsLocation)) {
         URL gtfsFileUrl = UrlUtils.appendRelativePathToURL(gtfsLocation, fileScheme.getFileType().value());
-        if(logInfo) LOGGER.info(String.format("Creating input stream for local directory: %s, as URL: %s", gtfsLocation, gtfsFileUrl.toString()));
+        if(logInfo) LOGGER.info(String.format("Creating input stream for local directory: %s, as URL: %s",
+            gtfsLocation, gtfsFileUrl.toString()));
         return createFileInputStream(new File(gtfsFileUrl.toURI()), filePresenceCondition);
       }else if(UrlUtils.isLocalZipFile(gtfsLocation)) {
-        if(logInfo) LOGGER.info(String.format("Creating input stream for local zip file: %s, for internal file: %s", gtfsLocation, fileScheme.getFileType().value()));
-        return createZipEntryInputStream(gtfsLocation,  fileScheme.getFileType().value(), filePresenceCondition, logInfo);
+        if(logInfo) LOGGER.info(String.format("Creating input stream for local zip file: %s, for internal file: %s",
+            gtfsLocation, fileScheme.getFileType().value()));
+        return createZipEntryInputStream(
+            gtfsLocation,  fileScheme.getFileType().value(), filePresenceCondition, logInfo);
       }
     } catch (URISyntaxException e) {
-      LOGGER.warning(String.format("Invalid URL/file scheme provided (%s - %s) to create GTFS input stream for",gtfsLocation.toString(), fileScheme.getFileType().value()));
+      LOGGER.warning(String.format("Invalid URL/file scheme provided (%s - %s) to create GTFS input stream",
+          gtfsLocation.toString(), fileScheme.getFileType().value()));
     }
 
     return null;
   }
 
-  /** Based on passed in location and the file scheme create an input stream to the appropriate file, log warnings if not present but conditions
+  /** Based on passed in location and the file scheme create an input stream to the appropriate file, log warnings if
+   * not present but conditions
    * require otherwise.
    * 
    * @param gtfsLocation to use (dir or zip)
@@ -113,7 +123,8 @@ public class GtfsUtils {
     return createInputStream(gtfsLocation, fileScheme, filePresenceCondition, false);
   }
 
-  /** Create a zip based input stream for given zip internal file location and issue warnings dependent on the  presence conditions imposed if it is not present
+  /** Create a zip based input stream for given zip internal file location and issue warnings dependent on the presence
+   * conditions imposed if it is not present
    * 
    * @param gtfsLocation zip file to create input stream for
    * @param zipInternalFileName file internal to zip file to create stream for
@@ -123,7 +134,10 @@ public class GtfsUtils {
    * @throws URISyntaxException when URL cannot be converted to URI to append internal file name
    */  
   public static InputStream createZipEntryInputStream(
-      URL gtfsLocation, String zipInternalFileName, GtfsFileConditions filePresenceCondition, boolean logInfo) throws URISyntaxException {
+      URL gtfsLocation,
+      String zipInternalFileName,
+      GtfsFileConditions filePresenceCondition,
+      boolean logInfo) throws URISyntaxException {
     InputStream zis = null;
     try {
       zis = ZipUtils.createZipEntryInputStream(gtfsLocation, zipInternalFileName, logInfo);
@@ -131,7 +145,8 @@ public class GtfsUtils {
       LOGGER.warning(String.format("Zip file %s not found",gtfsLocation.toString()));
       return null;
     } catch( IOException ioe) {
-      LOGGER.warning(String.format("IO exception upon creating zip file input stream for %s (message: %s)",gtfsLocation.toString(), ioe.getMessage()));
+      LOGGER.warning(String.format("IO exception upon creating zip file input stream for %s (message: %s)",
+          gtfsLocation.toString(), ioe.getMessage()));
       return null;
     }
     
@@ -142,7 +157,8 @@ public class GtfsUtils {
     return zis;        
   }
 
-  /** Create a file based input stream for given file and issue warnings dependent on the  presence conditions imposed if it is not present
+  /** Create a file based input stream for given file and issue warnings dependent on the presence conditions imposed if
+   * it is not present
    * 
    * @param gtfsFileLocation to create input stream for
    * @param filePresenceCondition for this file
@@ -158,8 +174,10 @@ public class GtfsUtils {
     return fis;
   }
 
-  /** Collect the supported keys via reflection where it is assumed the object type's class has a default constructor. If so the supported keys
-   * are collected via a temporary instance that is created to access the abstract method providing the type specific supported keys
+  /** Collect the supported keys via reflection where it is assumed the object type's class has a default constructor.
+   * If so the supported keys
+   * are collected via a temporary instance that is created to access the abstract method providing the type specific
+   * supported keys
    * 
    * @param objectType to use
    * @return supported keys
@@ -176,7 +194,8 @@ public class GtfsUtils {
    */
   public static ExtendedLocalTime parseGtfsTime(String gtfsTime) {
     if(StringUtils.isNullOrBlank(gtfsTime)){
-      LOGGER.severe(String.format("GTFS time null or blank, ignored"));
+      LOGGER.severe("GTFS time null or blank, ignored");
+      return null;
     }
     return ExtendedLocalTime.of(gtfsTime);
   }
