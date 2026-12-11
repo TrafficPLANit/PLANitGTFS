@@ -1,6 +1,10 @@
 package org.goplanit.gtfs.test;
 
+import org.goplanit.gtfs.converter.GtfsCleanUpDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsCoverageCsvColumn;
+import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
+import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
+import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsEntityScope;
@@ -14,6 +18,10 @@ import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.logging.Logging;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
+import org.goplanit.utils.id.IdGroupingToken;
+import org.goplanit.utils.zoning.TransferZone;
+import org.goplanit.utils.zoning.TransferZoneType;
+import org.goplanit.zoning.Zoning;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -24,8 +32,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -348,6 +360,43 @@ public class GtfsEntityDiagnosticsTest {
   /**
    * The discards, the retained issues and the coverage summary are written, with each detail composed by its issue
    */
+  /**
+   * The entities a clean-up step removes are registered in id order, whatever order the collections they come in
+   * iterate in, so the entities an issue keeps for its listing, the first ones registered, are the same every run. The
+   * zones stand in for any entity, both ways of registering a removal taking identity based collections
+   *
+   * @throws IOException when the listing cannot be read
+   */
+  @Test
+  public void cleanUpRegistersRemovedEntitiesInIdOrder() throws IOException {
+    var token = IdGroupingToken.collectGlobalToken();
+    var zoning = new Zoning(token, token);
+    Set<TransferZone> before = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (int index = 0; index < 50; ++index) {
+      before.add(zoning.getTransferZones().getFactory().registerNew(TransferZoneType.POLE, true));
+    }
+    var diagnostics = GtfsPlanitEntityDiagnostics.create();
+    var cleanUp = new GtfsCleanUpDiagnostics(diagnostics);
+
+    cleanUp.registerRemovedById(GtfsPlanitEntityType.TRANSFER_ZONE,
+        GtfsPlanitEntityIssue.TRANSFER_ZONE_DANGLING_AFTER_CLEAN_UP, before, Set.of());
+    cleanUp.registerRemoved(GtfsPlanitEntityType.CONNECTOID,
+        GtfsPlanitEntityIssue.CONNECTOID_UNUSED_AFTER_CLEAN_UP, before, Set.of());
+    diagnostics.persist(tempDir, true);
+
+    var rows = Files.readAllLines(tempDir.resolve("gtfs_planit_entity_issues.csv"), StandardCharsets.UTF_8);
+    for (var issue : List.of(GtfsPlanitEntityIssue.TRANSFER_ZONE_DANGLING_AFTER_CLEAN_UP,
+        GtfsPlanitEntityIssue.CONNECTOID_UNUSED_AFTER_CLEAN_UP)) {
+      var ids = rows.stream()
+          .map(row -> row.split(","))
+          .filter(columns -> columns[2].equals(issue.name()))
+          .map(columns -> Long.parseLong(columns[4]))
+          .collect(Collectors.toList());
+      assertEquals(50, ids.size());
+      assertEquals(ids.stream().sorted().collect(Collectors.toList()), ids);
+    }
+  }
+
   @Test
   public void persistTest() throws IOException {
     var diagnostics = GtfsEntityDiagnostics.create();

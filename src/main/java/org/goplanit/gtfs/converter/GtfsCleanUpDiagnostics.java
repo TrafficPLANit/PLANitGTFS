@@ -12,6 +12,7 @@ import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.network.ServiceNetwork;
 import org.goplanit.service.routed.RoutedServices;
 import org.goplanit.utils.id.ExternalIdAble;
+import org.goplanit.utils.id.IdAbleUtils;
 import org.goplanit.utils.misc.CharacterUtils;
 import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.network.layer.service.ServiceLegSegments;
@@ -539,9 +540,12 @@ public class GtfsCleanUpDiagnostics {
         entityType,
         before.size() - diagnostics.getPreExisting(entityType) - diagnostics.getDesired(entityType));
     diagnostics.registerCreated(entityType, after.size());
-    before.stream().filter(entity -> !after.contains(entity)).forEach(
-        entity -> diagnostics.registerIssue(
-            issue, String.valueOf(entity.getId()), entity.getIdsAsString()));
+    /* in id order, as the collections iterate by identity, so the entities the issue keeps for its listing are the
+     * same every run */
+    before.stream()
+        .filter(entity -> !after.contains(entity))
+        .sorted(IdAbleUtils.byId())
+        .forEach(entity -> diagnostics.registerIssue(issue, String.valueOf(entity.getId()), entity.getIdsAsString()));
   }
 
   /**
@@ -578,10 +582,15 @@ public class GtfsCleanUpDiagnostics {
       final GtfsPlanitEntityType entityType, final GtfsPlanitEntityIssue issue,
       final Map<E, String> before, final Map<E, String> after) {
     notePresence(entityType, before, after);
-    before.keySet().stream().filter(entity -> !after.containsKey(entity)).forEach(entity -> {
-      registerLostWhereNotKnockOn(entityType, issue, before.get(entity));
-      diagnostics.registerIssue(issue, String.valueOf(entity.getId()), entity.getIdsAsString());
-    });
+    /* in id order, as the maps iterate by identity, so the entities the issue keeps for its listing are the same every
+     * run */
+    before.keySet().stream()
+        .filter(entity -> !after.containsKey(entity))
+        .sorted(IdAbleUtils.byId())
+        .forEach(entity -> {
+          registerLostWhereNotKnockOn(entityType, issue, before.get(entity));
+          diagnostics.registerIssue(issue, String.valueOf(entity.getId()), entity.getIdsAsString());
+        });
   }
 
   /**
