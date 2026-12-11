@@ -55,8 +55,43 @@ public class GtfsTransferZoneHelper {
     transferZone.addTransferZonePlatformName(gtfsStop.getPlatformCode());
 
     data.getProfiler().registerCreatedTransferZone();
+    data.registerCreatedTransferZone(transferZone);
 
     return  transferZone;
+  }
+
+  /**
+   * Attach a GTFS stop to a transfer zone, the zone's side of mapping the stop to it: the stop's id added to the zone's
+   * external ids unless held, the stop's name given to a zone without platform names that has no name or a shorter one,
+   * and the stop's platform code added to the zone's platform names
+   * <p>
+   * Why: a stop the reader matches to an existing zone, and a stop moved to the zone whose connectoid its routes take,
+   * mark the zone the same way, so the zone tells which stops it serves and what they are called. Recording the
+   * mapping itself is the caller's.
+   * </p>
+   *
+   * @param gtfsStop to attach
+   * @param transferZone to attach it to
+   */
+  public static void attachGtfsStopToTransferZone(GtfsStop gtfsStop, TransferZone transferZone) {
+    /* augment external id with GTFS stop id */
+    if(!transferZone.getExternalId().contains(gtfsStop.getStopId())) {
+      transferZone.appendExternalId(gtfsStop.getStopId());
+    }
+
+    // set transfer zone name to GTFS stop name if it has no name yet, or GTFS name is longer which is assumed
+    // to be more descriptive than PLANit (except when there exist platform names because
+    // in that case it is more likely that the existing data is already sufficiently detailed and GTFS stop
+    // description might only partially describe the (multi-platform) stop.
+    if(!transferZone.hasPlatformNames() && (!transferZone.hasName() ||
+        gtfsStop.hasStopName() &&  transferZone.getName().length() < gtfsStop.getStopName().length())){
+      transferZone.setName(gtfsStop.getStopName());
+    }
+
+    /* supplement platform information if any is present on GTFS but not on transfer zone so far */
+    if(gtfsStop.hasPlatformCode()){
+      transferZone.addTransferZonePlatformName(gtfsStop.getPlatformCode());
+    }
   }
 
   /** extract last entry from Transfer zone external id based on comma separation
@@ -187,9 +222,7 @@ public class GtfsTransferZoneHelper {
    */
   public static Collection<TransferZone> findNearbyTransferZones(
           Point locationInPlanitCrs, double pointSearchRadiusMeters, GtfsZoningHandlerData data) {
-
-    var searchEnvelope = data.getGeoToolsInPlanitCrs().createBoundingBox(
-        locationInPlanitCrs.getX(),locationInPlanitCrs.getY(),pointSearchRadiusMeters);
-    return GeoContainerUtils.queryZoneQuadtree(data.getGeoIndexedPreExistingTransferZones(), searchEnvelope);
+    return GeoContainerUtils.queryZoneQuadtree(data.getGeoIndexedPreExistingTransferZones(), locationInPlanitCrs,
+        pointSearchRadiusMeters, data.getGeoToolsInPlanitCrs());
   }
 }

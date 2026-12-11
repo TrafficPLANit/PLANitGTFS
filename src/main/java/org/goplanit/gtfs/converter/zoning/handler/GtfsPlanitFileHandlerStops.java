@@ -24,18 +24,21 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.geo.*;
 import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.mode.Mode;
+import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLink;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
 import org.goplanit.utils.network.layer.physical.Link;
 import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.network.layer.physical.Node;
 import org.goplanit.utils.zoning.*;
+import org.goplanit.utils.zoning.connectoid.ConnectoidUtils;
 import org.goplanit.utils.zoning.connectoid.DirectedConnectoidAccessZoneEntry;
 import org.goplanit.utils.zoning.connectoid.TransferConnectoid;
 import org.goplanit.utils.zoning.connectoid.ZoneConnectoidType;
 import org.locationtech.jts.geom.Point;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
@@ -299,8 +302,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
    * to GTFS stop zone, and importance of the link segment. In case of track based modes either direction link segment
    * is acceptable, otherwise the correctly facing link segment is chosen
    * <p>
-   *   Based on set of eligible links, not link segments, for placing a new stop: a link is judged by where the stop
-   *   would go on it, see
+   *   Based on set of eligible links, not link segments, for a new stop: a link is judged by where the stop's
+   *   connectoid would go on it, see
    *   {@link ZoningConverterUtils#findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation} and
    *   {@link #findVehicleStopConnectoidLocationOnLinkSegment}, and the highest capacity is preferred for road modes,
    *   dropping lower capacity access segments
@@ -321,11 +324,35 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     final Point projectedGtfsStopLocation =
             (Point) PlanitJtsUtils.transformGeometry(gtfsStop.getLocationAsPoint(), data.getCrsTransformGtfsToPlanit());
 
+    return ZoningConverterUtils.findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation(
+        findAccessLinkSegmentsForGtfsStopOnLinks(
+            gtfsStop, projectedGtfsStopLocation, eligibleAccessModes, eligibleLinks),
+        eligibleAccessModes,
+        findVehicleStopConnectoidLocationOnLinkSegmentFor(gtfsStop, projectedGtfsStopLocation, eligibleAccessModes),
+        GtfsZoningReaderSettings.DEFAULT_CLOSEST_LINK_SEARCH_BUFFER_DISTANCE_M);
+  }
+
+  /**
+   * The access link segments of the given links for a new GTFS stop, see
+   * {@link ZoningConverterUtils#findAccessLinkSegmentsForWaitingAreaOnLinks}, honouring the access link the user
+   * nominated for the stop
+   *
+   * @param gtfsStop under consideration
+   * @param projectedGtfsStopLocation the GTFS stop's location in the network's coordinate reference system
+   * @param eligibleAccessModes access modes considered eligible to use
+   * @param eligibleLinks to find access link segments on
+   * @return the access link segments found, in id order
+   */
+  private SortedSet<MacroscopicLinkSegment> findAccessLinkSegmentsForGtfsStopOnLinks(
+      final GtfsStop gtfsStop,
+      final Point projectedGtfsStopLocation,
+      final Collection<Mode> eligibleAccessModes,
+      final Collection<MacroscopicLink> eligibleLinks) {
     var linkToSourceId =
-            createAccessLinkToSourceIdFunctionByGtfsStop(gtfsStop, DEFAULT_LINK_TO_SOURCE_ID_MAPPING_FUNCTION);
+        createAccessLinkToSourceIdFunctionByGtfsStop(gtfsStop, DEFAULT_LINK_TO_SOURCE_ID_MAPPING_FUNCTION);
     var overwrittenAccessLinkToSourceIdByMode =
         createOverwrittenAccessLinkToSourceIdFunctionByMode(gtfsStop, eligibleAccessModes);
-    var accessLinkSegments = ZoningConverterUtils.findAccessLinkSegmentsForWaitingAreaOnLinks(
+    return ZoningConverterUtils.findAccessLinkSegmentsForWaitingAreaOnLinks(
         gtfsStop.getStopId(),
         projectedGtfsStopLocation,
         eligibleLinks,
@@ -335,21 +362,35 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         null,
         data.getSettings().getCountryName(),
         data.getGeoToolsInPlanitCrs());
-
-    return ZoningConverterUtils.findMostAppropriateVehicleStopConnectoidLinkByDistanceToConnectoidLocation(
-        accessLinkSegments,
-        eligibleAccessModes,
-        (accessLinkSegment, accessMode) -> findVehicleStopConnectoidLocationOnLinkSegment(
-            gtfsStop, projectedGtfsStopLocation, accessLinkSegment, linkToSourceId.apply(accessLinkSegment.getParent()),
-            accessMode, overwrittenAccessLinkToSourceIdByMode.get(accessMode)),
-        GtfsZoningReaderSettings.DEFAULT_CLOSEST_LINK_SEARCH_BUFFER_DISTANCE_M);
   }
 
   /**
-   * Find where a new GTFS stop goes on an access link segment, see
+   * Where a new GTFS stop's connectoid would go on an access link segment, as the rule that chooses a stop's access
+   * link judges a link, see
+   * {@link #findVehicleStopConnectoidLocationOnLinkSegment}, honouring the access link the user nominated for the stop
+   *
+   * @param gtfsStop under consideration
+   * @param projectedGtfsStopLocation the GTFS stop's location in the network's coordinate reference system
+   * @param eligibleAccessModes access modes considered eligible to use
+   * @return the connectoid location on an access link segment for an access mode, null when it has none
+   */
+  private BiFunction<MacroscopicLinkSegment, Mode, VehicleStopConnectoidLocationOnLinkSegment>
+      findVehicleStopConnectoidLocationOnLinkSegmentFor(
+          final GtfsStop gtfsStop, final Point projectedGtfsStopLocation, final Collection<Mode> eligibleAccessModes) {
+    var linkToSourceId =
+        createAccessLinkToSourceIdFunctionByGtfsStop(gtfsStop, DEFAULT_LINK_TO_SOURCE_ID_MAPPING_FUNCTION);
+    var overwrittenAccessLinkToSourceIdByMode =
+        createOverwrittenAccessLinkToSourceIdFunctionByMode(gtfsStop, eligibleAccessModes);
+    return (accessLinkSegment, accessMode) -> findVehicleStopConnectoidLocationOnLinkSegment(
+        gtfsStop, projectedGtfsStopLocation, accessLinkSegment, linkToSourceId.apply(accessLinkSegment.getParent()),
+        accessMode, overwrittenAccessLinkToSourceIdByMode.get(accessMode));
+  }
+
+  /**
+   * Find where a new GTFS stop's connectoid goes on an access link segment, see
    * {@link ZoningConverterUtils#findVehicleStopConnectoidLocationForWaitingAreaOnLinkSegment}
    *
-   * @param gtfsStop to place
+   * @param gtfsStop whose connectoid location to find
    * @param projectedGtfsStopLocation the GTFS stop's location in the network's coordinate reference system
    * @param accessLinkSegment to find the connectoid location on
    * @param accessLinkSourceId the source id of the segment's link
@@ -919,43 +960,12 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
         chosenNonClosestLink = true; // postpone warning until we know
       }
 
-      var linkToSourceId =
-          createAccessLinkToSourceIdFunctionByGtfsStop(gtfsStop, DEFAULT_LINK_TO_SOURCE_ID_MAPPING_FUNCTION);
       final var linkWithIdMapper = data.getSettings().getOverwrittenGtfsStopToLinkMapping(gtfsStop.getStopId());
       boolean linkOverrideActive = linkWithIdMapper != null && linkWithIdMapper.bothNotNull();
 
-      /* find connectoid location for first acceptable stop-mode combination, chosen among all candidate access
-       * segments, see GtfsDirectedConnectoidHelper#chooseVehicleStopConnectoidLocation */
-      Point connectoidLocation = null;
-      Function<String, String> overwrittenAccessLinkToSourceId = null;
-      final String accessLinkSourceId = linkToSourceId.apply(accessResult.first());
-
-      for(var currEligibleMode : allEligibleModes) {
-
-        /* if there is an override for this GTFS stop -> construct the function mapping needed on-the-fly */
-        final Function<String, String> overwrittenForMode = linkOverrideActive ?
-            createOverwrittenAccessLinkToSourceIdFunction(gtfsStop, currEligibleMode) : null;
-        overwrittenAccessLinkToSourceId = overwrittenForMode;
-
-        connectoidLocation = GtfsDirectedConnectoidHelper.chooseVehicleStopConnectoidLocation(
-            projectedGtfsStopLocation,
-            accessResult.second(),
-            accessLinkSegment -> {
-              var locationOnSegment = findVehicleStopConnectoidLocationOnLinkSegment(
-                  gtfsStop, projectedGtfsStopLocation, accessLinkSegment, accessLinkSourceId, currEligibleMode,
-                  overwrittenForMode);
-              return locationOnSegment == null ? null : locationOnSegment.getLocation();
-            },
-            currEligibleMode,
-            data.getSettings().getMaxEndNodeToIdealStopPointMeters(),
-            data.getGeoToolsInPlanitCrs());
-
-        if (connectoidLocation != null) {
-          break;
-        }
-      }
-
-      if(connectoidLocation == null || connectoidLocation.isEmpty()){
+      Node accessNode = extractConnectoidAccessNode(
+          gtfsStop, projectedGtfsStopLocation, accessResult, gtfsStopMode, allEligibleModes, linkOverrideActive);
+      if(accessNode == null){
         issueByFailedMode.put(gtfsStopMode, GtfsEntityIssue.STOP_MODE_WITHOUT_CONNECTOID_LOCATION);
         continue;
       }
@@ -971,39 +981,9 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
                 accessResult.first().getName(),
                 closestOfNearbyLinks.getIdsAsString()));
       }
-
-      /* create access node and break links if needed */
       var networkLayer = data.getServiceNetwork().getParentNetwork().getLayerByMode(gtfsStopMode);
-      var accessNodeResult = GtfsLinkHelper.extractNodeByLinkGeometryLocation(
-              connectoidLocation, accessResult.first() /* access link */, networkLayer, data);
-      Node accessNode = accessNodeResult.first();
-
-      /* with access node known, now find all access segments that are eligible: entry segments of any link at the
-      node, on the stop's side of the road when the mode must avoid crossing traffic. When the access node is the start
-      of the access link segment, these are the segments of other links that lead onto it */
-      Collection<LinkSegment> accessLinkSegments = null;
-      boolean mustAvoidCrossingTraffic = ZoningConverterUtils.isAvoidCrossTrafficForAccessMode(gtfsStopMode);
-      for(MacroscopicLink link : accessNode.<MacroscopicLink>getLinks()) {
-        Collection<LinkSegment> linkAccessLinkSegments = ZoningConverterUtils.findAccessEntryLinkSegmentsForWaitingArea(
-            gtfsStop.getStopId(),
-            projectedGtfsStopLocation,
-            link,
-            link.getExternalId(),
-            accessNode,
-            gtfsStopMode,
-            data.getSettings().getCountryName(),
-            mustAvoidCrossingTraffic,
-            overwrittenAccessLinkToSourceId,
-            null,
-            data.getGeoToolsInPlanitCrs());
-        if(linkAccessLinkSegments != null && !linkAccessLinkSegments.isEmpty()) {
-          if(accessLinkSegments == null) {
-            accessLinkSegments = linkAccessLinkSegments;
-          }else {
-            accessLinkSegments.addAll(linkAccessLinkSegments);
-          }
-        }
-      }
+      Collection<LinkSegment> accessLinkSegments = findConnectoidAccessLinkSegments(
+          gtfsStop, projectedGtfsStopLocation, accessNode, gtfsStopMode, linkOverrideActive);
 
       /* the matched transfer zone, or else a new one, once an access link segment is known */
       if(transferZone == null && accessLinkSegments !=null && matchedTransferZone != null) {
@@ -1021,18 +1001,8 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
 
       /* register connectoid for each stop-mode combinations selected access link segment on PLANit network/zoning */
       if(accessLinkSegments != null) {
-        final var finalAccessLinkSegments = accessLinkSegments;
-        // only retain those that also are supported on the found access link segment
-        allEligibleModes.removeIf(
-                m -> finalAccessLinkSegments.stream().anyMatch(ls -> !ls.isModeAllowed(m)));
-        var results = GtfsDirectedConnectoidHelper.createAndRegisterDirectedConnectoids(
-                transferZone,
-                networkLayer,
-                ZoneConnectoidType.PT_VEHICLE_STOP,
-                accessNode,
-                accessLinkSegments,
-                allEligibleModes,
-                data);
+        var results = createAndRegisterStopConnectoids(
+            transferZone, networkLayer, accessNode, accessLinkSegments, allEligibleModes);
         connectoidsCreated = connectoidsCreated || !results.isEmpty();
       }
     }
@@ -1070,6 +1040,208 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     }
 
     return transferZone;
+  }
+
+  /**
+   * Extract the access node of a GTFS stop's vehicle stop connectoid on its chosen access link: the connectoid location
+   * on the link's access link segments, see {@link GtfsDirectedConnectoidHelper#chooseVehicleStopConnectoidLocation},
+   * for the first eligible mode that has one, then the access node there, the link's end node or else a new node with
+   * the link broken at it. The caller attaches the stop's transfer zone to the network by a connectoid on this node and
+   * the access link segments at it, see {@link #findConnectoidAccessLinkSegments}
+   * <p>
+   * Why: finding the access node on a link already chosen is the same work whether the link is a new stop's, or the
+   * link of the other direction a stop connected in one direction only gains, see {@link #connectInOtherDirection}, so
+   * both extract it here. For example, a stop beside one-way track 3 m from the end node of its link reuses that node,
+   * while one beside the middle of a long link breaks the link there.
+   * </p>
+   *
+   * @param gtfsStop whose connectoid access node to extract
+   * @param projectedGtfsStopLocation the GTFS stop's location in the network's coordinate reference system
+   * @param accessResult the chosen access link with its access link segments
+   * @param gtfsStopMode the mode the connectoid is for
+   * @param allEligibleModes the modes compatible with it, tried in turn for a connectoid location
+   * @param linkOverrideActive whether the user nominated the stop's access link
+   * @return the access node, null when no connectoid location is found
+   */
+  private Node extractConnectoidAccessNode(
+      GtfsStop gtfsStop,
+      Point projectedGtfsStopLocation,
+      Pair<MacroscopicLink, SortedSet<MacroscopicLinkSegment>> accessResult,
+      Mode gtfsStopMode,
+      SortedSet<Mode> allEligibleModes,
+      boolean linkOverrideActive) {
+
+    var linkToSourceId =
+        createAccessLinkToSourceIdFunctionByGtfsStop(gtfsStop, DEFAULT_LINK_TO_SOURCE_ID_MAPPING_FUNCTION);
+
+    /* find connectoid location for first acceptable stop-mode combination, chosen among all candidate access
+     * segments, see GtfsDirectedConnectoidHelper#chooseVehicleStopConnectoidLocation */
+    Point connectoidLocation = null;
+    final String accessLinkSourceId = linkToSourceId.apply(accessResult.first());
+
+    for(var currEligibleMode : allEligibleModes) {
+
+      /* if there is an override for this GTFS stop -> construct the function mapping needed on-the-fly */
+      final Function<String, String> overwrittenForMode = linkOverrideActive ?
+          createOverwrittenAccessLinkToSourceIdFunction(gtfsStop, currEligibleMode) : null;
+
+      connectoidLocation = GtfsDirectedConnectoidHelper.chooseVehicleStopConnectoidLocation(
+          projectedGtfsStopLocation,
+          accessResult.second(),
+          accessLinkSegment -> {
+            var locationOnSegment = findVehicleStopConnectoidLocationOnLinkSegment(
+                gtfsStop, projectedGtfsStopLocation, accessLinkSegment, accessLinkSourceId, currEligibleMode,
+                overwrittenForMode);
+            return locationOnSegment == null ? null : locationOnSegment.getLocation();
+          },
+          currEligibleMode,
+          data.getSettings().getMaxEndNodeToIdealStopPointMeters(),
+          data.getGeoToolsInPlanitCrs());
+
+      if (connectoidLocation != null) {
+        break;
+      }
+    }
+    if(connectoidLocation == null || connectoidLocation.isEmpty()){
+      return null;
+    }
+
+    /* create access node and break links if needed */
+    var networkLayer = data.getServiceNetwork().getParentNetwork().getLayerByMode(gtfsStopMode);
+    return GtfsLinkHelper.extractNodeByLinkGeometryLocation(
+        connectoidLocation, accessResult.first() /* access link */, networkLayer, data).first();
+  }
+
+  /**
+   * Find the access link segments of a GTFS stop's vehicle stop connectoid at its access node: the entry segments of
+   * any link at the node, on the stop's side of the road when the mode must avoid crossing traffic, see
+   * {@link ZoningConverterUtils#findAccessEntryLinkSegmentsForWaitingAreaAtNode}. When the access node is the start of
+   * the access link segment, these are the segments of other links that lead onto it. The link the user nominated for
+   * the stop is looked up in the mode's network layer, the layer of the access node
+   *
+   * @param gtfsStop whose connectoid access link segments to find
+   * @param projectedGtfsStopLocation the GTFS stop's location in the network's coordinate reference system
+   * @param accessNode of the connectoid, see {@link #extractConnectoidAccessNode}
+   * @param gtfsStopMode the mode the connectoid is for
+   * @param linkOverrideActive whether the user nominated the stop's access link
+   * @return the access link segments, null when none qualify
+   */
+  private Collection<LinkSegment> findConnectoidAccessLinkSegments(
+      GtfsStop gtfsStop,
+      Point projectedGtfsStopLocation,
+      Node accessNode,
+      Mode gtfsStopMode,
+      boolean linkOverrideActive) {
+    return ZoningConverterUtils.findAccessEntryLinkSegmentsForWaitingAreaAtNode(
+        gtfsStop.getStopId(),
+        projectedGtfsStopLocation,
+        accessNode,
+        link -> true,
+        gtfsStopMode,
+        data.getSettings().getCountryName(),
+        ZoningConverterUtils.isAvoidCrossTrafficForAccessMode(gtfsStopMode),
+        linkOverrideActive ? createOverwrittenAccessLinkToSourceIdFunction(gtfsStop, gtfsStopMode) : null,
+        null,
+        data.getGeoToolsInPlanitCrs());
+  }
+
+  /**
+   * Create and register the vehicle stop connectoids of a transfer zone at an access node, for the eligible modes every
+   * one of its access link segments allows, see
+   * {@link GtfsDirectedConnectoidHelper#createAndRegisterDirectedConnectoids}
+   *
+   * @param transferZone the connectoids serve
+   * @param networkLayer of the access node
+   * @param accessNode the connectoids are at
+   * @param accessLinkSegments arriving at the access node
+   * @param allEligibleModes the modes to allow, of which those not every access link segment allows are removed
+   * @return the connectoids created
+   */
+  private Collection<TransferConnectoid> createAndRegisterStopConnectoids(
+      TransferZone transferZone,
+      MacroscopicNetworkLayer networkLayer,
+      Node accessNode,
+      Collection<LinkSegment> accessLinkSegments,
+      SortedSet<Mode> allEligibleModes) {
+    // only retain those that also are supported on the found access link segment
+    allEligibleModes.removeIf(m -> accessLinkSegments.stream().anyMatch(ls -> !ls.isModeAllowed(m)));
+    return GtfsDirectedConnectoidHelper.createAndRegisterDirectedConnectoids(
+        transferZone,
+        networkLayer,
+        ZoneConnectoidType.PT_VEHICLE_STOP,
+        accessNode,
+        accessLinkSegments,
+        allEligibleModes,
+        data);
+  }
+
+  /**
+   * Connect a GTFS stop's transfer zone in the other direction too when it is connected in one direction only for the
+   * given mode: with the directions it is connected in, see
+   * {@link ZoningConverterUtils#findDirectionsIfConnectedOneWayOnly}, the rule that chooses a stop's access link looks
+   * for track running opposite near the GTFS stop, see
+   * {@link ZoningConverterUtils#findVehicleStopConnectoidLinkOppositeTo}, and the zone gains a connectoid on the link
+   * it finds as a new GTFS stop's zone does, keeping its connectoids. The candidates are the access link segments of
+   * the links within the GTFS stop to link search radius
+   * <p>
+   * Why: on one-way track one connectoid serves one direction only, so vehicles of the other direction would go round
+   * to reach the stop.
+   * </p>
+   *
+   * @param gtfsStop whose transfer zone is known
+   * @param transferZone the GTFS stop is attached to, matched or created
+   * @param gtfsStopMode the primary mode to connect
+   */
+  private void connectInOtherDirection(GtfsStop gtfsStop, TransferZone transferZone, Mode gtfsStopMode) {
+    var connectoids = data.getTransferZoneConnectoids(transferZone);
+    if(connectoids == null || connectoids.isEmpty()) {
+      return;
+    }
+    var connected = ConnectoidUtils.findAccessLinkSegmentsAllowing(
+        connectoids, transferZone, ZoneConnectoidType.PT_VEHICLE_STOP, gtfsStopMode);
+    var geoUtils = data.getGeoToolsInPlanitCrs();
+    var directions = ZoningConverterUtils.findDirectionsIfConnectedOneWayOnly(connected, gtfsStopMode, geoUtils);
+    if(directions == null) {
+      return;
+    }
+
+    var projectedGtfsStopLocation = (Point) PlanitJtsUtils.transformGeometry(
+        gtfsStop.getLocationAsPoint(), data.getCrsTransformGtfsToPlanit());
+    var eligibleModes = data.expandWithCompatibleModes(gtfsStopMode);
+    double buffer = GtfsZoningReaderSettings.DEFAULT_CLOSEST_LINK_SEARCH_BUFFER_DISTANCE_M;
+    double maxMeters = ZoningConverterUtils.findMetersFromWaitingAreaCentreToNearestAccessNode(
+        projectedGtfsStopLocation, connected, geoUtils) + buffer;
+    var otherDirection = ZoningConverterUtils.findVehicleStopConnectoidLinkOppositeTo(
+        directions,
+        findAccessLinkSegmentsForGtfsStopOnLinks(gtfsStop, projectedGtfsStopLocation, eligibleModes,
+            GtfsLinkHelper.findNearbyLinks(
+                projectedGtfsStopLocation, data.getSettings().getGtfsStopToLinkSearchRadiusMeters(), data)),
+        gtfsStopMode,
+        findVehicleStopConnectoidLocationOnLinkSegmentFor(gtfsStop, projectedGtfsStopLocation, eligibleModes),
+        buffer,
+        maxMeters,
+        geoUtils);
+    if(otherDirection == null) {
+      return;
+    }
+
+    var accessNode = extractConnectoidAccessNode(
+        gtfsStop, projectedGtfsStopLocation, otherDirection, gtfsStopMode, eligibleModes, false);
+    if(accessNode == null) {
+      return;
+    }
+    var accessLinkSegments = findConnectoidAccessLinkSegments(
+        gtfsStop, projectedGtfsStopLocation, accessNode, gtfsStopMode, false);
+    if(accessLinkSegments == null) {
+      return;
+    }
+    var created = createAndRegisterStopConnectoids(
+        transferZone, data.getServiceNetwork().getParentNetwork().getLayerByMode(gtfsStopMode),
+        accessNode, accessLinkSegments, eligibleModes);
+    if(!created.isEmpty()) {
+      registerStopIssue(GtfsEntityIssue.STOP_CONNECTED_IN_OTHER_DIRECTION, gtfsStop, transferZone.getIdsAsString(),
+          otherDirection.first().getIdsAsString());
+    }
   }
 
   /* Update connectoid mode support to secondary modes for the GTFS stop's primary modes that we matched to
@@ -1177,24 +1349,7 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
    */
   private void attachToTransferZone(
       GtfsStop gtfsStop, TransferZone transferZone, boolean reportDisplacedTransferZone) {
-    /* augment external id with GTFS stop id + index by this id in separate map */
-    if(!transferZone.getExternalId().contains(gtfsStop.getStopId())) {
-      transferZone.appendExternalId(gtfsStop.getStopId());
-    }
-
-    // set transfer zone name to GTFS stop name if it has no name yet, or GTFS name is longer which is assumed
-    // to be more descriptive than PLANit (except when there exist platform names because
-    // in that case it is more likely that the existing data is already sufficiently detailed and GTFS stop
-    // description might only partially describe the (multi-platform) stop.
-    if(!transferZone.hasPlatformNames() && (!transferZone.hasName() ||
-        gtfsStop.hasStopName() &&  transferZone.getName().length() < gtfsStop.getStopName().length())){
-      transferZone.setName(gtfsStop.getStopName());
-    }
-
-    /* supplement platform information if any is present on GTFS but not on transfer zone so far */
-    if(gtfsStop.hasPlatformCode()){
-      transferZone.addTransferZonePlatformName(gtfsStop.getPlatformCode());
-    }
+    GtfsTransferZoneHelper.attachGtfsStopToTransferZone(gtfsStop, transferZone);
 
     /* update tracking data. A stop is boarded from a single zone, so mapping it to another leaves the one it held
      * with the stop's identity and modes but without the services calling at it */
@@ -1261,6 +1416,16 @@ public class GtfsPlanitFileHandlerStops extends GtfsFileHandlerStops {
     }
 
     if(theTransferZone!= null){
+
+      /* a train or subway stop connected in one direction only gains the other, unless the user nominated its access
+       * link */
+      if(!data.getSettings().hasOverwrittenGtfsStopToLinkMapping(gtfsStop.getStopId())) {
+        for(var primaryMode : primaryGtfsStopModes) {
+          if(primaryMode.isTrainOrSubwayMode()) {
+            connectInOtherDirection(gtfsStop, theTransferZone, primaryMode);
+          }
+        }
+      }
 
       if(data.getSettings().isExtendedLoggingForGtfsZoneActivated(gtfsStop.getStopId())){
         String accessLinkIds = "unknown";

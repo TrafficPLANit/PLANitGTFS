@@ -441,6 +441,16 @@ public enum GtfsEntityIssue implements GtfsIssue {
       "stop %1$s at (%2$s, %3$s), transfer zone (%4$s), %5$s, mode(s) %6$s"),
 
   /**
+   * Stop of a train or metro mode was connected in one direction only, so a connectoid was added in the other
+   * direction, found by the same rule as its location: on one-way track one connectoid serves one direction only
+   */
+  STOP_CONNECTED_IN_OTHER_DIRECTION(
+      GtfsParseStage.STOP, GtfsObjectType.STOP, GtfsIssueDisposition.PROBLEM, false,
+      GtfsIssueLogPolicy.COLLATED, "Stop connected in one direction only, connectoid added in the other direction",
+      "transfer zone (%4$s), link (%5$s)",
+      "stop %1$s at (%2$s, %3$s), transfer zone (%4$s), connectoid added on link (%5$s)"),
+
+  /**
    * Stop was matched to a transfer zone another stop already maps to. Kept, since joined mapping is legitimate for a
    * multi platform stop, but worth verifying for a road mode where a single mapping is expected
    */

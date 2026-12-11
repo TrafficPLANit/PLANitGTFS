@@ -88,4 +88,14 @@ public class GtfsStopTime extends GtfsObject {
    */
   public String getStopSequence() { return get(GtfsKeyType.STOP_SEQUENCE); }
 
+  /**
+   * Distance travelled along the trip's shape from its first stop to this one, in the unit the feed uses. GTFS states
+   * no unit for it: each feed picks its own without saying which, so where the unit matters it is inferred from where
+   * the stops are, see
+   * {@link org.goplanit.gtfs.util.GtfsShapeDistTraveledUtils#findShapeDistTraveledUnit(java.util.Collection)}
+   *
+   * @return shape distance traveled, null or blank when the feed does not give it
+   */
+  public String getShapeDistTraveled() { return get(GtfsKeyType.SHAPE_DIST_TRAVELED); }
+
 }

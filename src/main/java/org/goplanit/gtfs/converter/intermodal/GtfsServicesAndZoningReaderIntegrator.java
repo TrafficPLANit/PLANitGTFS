@@ -12,11 +12,16 @@ import org.goplanit.network.ServiceNetwork;
 import org.goplanit.utils.geo.PlanitCrsUtils;
 import org.goplanit.service.routed.RoutedServices;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
+import org.goplanit.utils.mode.Mode;
+import org.goplanit.utils.network.layer.service.ServiceLegSegment;
 import org.goplanit.utils.network.layer.service.ServiceNode;
 import org.goplanit.utils.zoning.TransferZone;
 import org.goplanit.zoning.Zoning;
+import org.locationtech.jts.geom.Point;
 
+import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
@@ -39,6 +44,9 @@ public class GtfsServicesAndZoningReaderIntegrator {
 
   private final Function<String, TransferZone> gtfsStopIdToTransferZoneMapping;
 
+  /** the location of each GTFS stop in WGS84, null where unknown, to find the transfer zones near it */
+  private final Function<String, Point> gtfsStopIdToLocationMapping;
+
   /**
    * what a GTFS stop was discarded for by the stages preceding this integration, null where it survived them.
    * <p>
@@ -47,6 +55,28 @@ public class GtfsServicesAndZoningReaderIntegrator {
    * </p>
    */
   private final Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping;
+
+  /** test of whether the zoning reader created a transfer zone, for a GTFS stop no existing zone matched */
+  private final Predicate<TransferZone> isCreatedTransferZone;
+
+  /**
+   * attaches a GTFS stop, by its id, to another transfer zone, as the zoning reader attaches a stop to a zone it
+   * matches, the mapping from GTFS stop to transfer zone following.
+   * <p>
+   * A rail stop on a zone the zoning reader created moves this way to the zone whose connectoid its routes take, so no
+   * two zones serve one platform
+   * </p>
+   */
+  private final BiConsumer<String, TransferZone> attachGtfsStopToTransferZone;
+
+  /**
+   * the distance a leg segment covers between its stops in meters, as the feed gives it, null where it gives none.
+   * <p>
+   * Where a vehicle would turn back at the stop a leg segment leaves, it tells a vehicle driving round a block from one
+   * turning there
+   * </p>
+   */
+  private final Function<ServiceLegSegment, Double> legSegmentToShapeDistTraveledMetersMapping;
 
   /** profiler tracking what became of each service leg segment during integration */
   private final GtfsIntegrationProfiler profiler;
@@ -83,7 +113,10 @@ public class GtfsServicesAndZoningReaderIntegrator {
             modeMappingData,
             serviceNodeToGtfsStopIdMapping,
             gtfsStopIdToTransferZoneMapping,
+            gtfsStopIdToLocationMapping,
+            settings.getZoningSettings().getGtfsStopToTransferZoneSearchRadiusMeters(),
             gtfsStopIdToDiscardIssueMapping,
+            legSegmentToShapeDistTraveledMetersMapping,
             profiler,
             physicalCostApproach,
             eligibleServiceModes);
@@ -100,6 +133,8 @@ public class GtfsServicesAndZoningReaderIntegrator {
             "gtfsStopIdToTransferZoneMapping is null");
     PlanItRunTimeException.throwIfNull(this.gtfsStopIdToDiscardIssueMapping,
             "gtfsStopIdToDiscardIssueMapping is null");
+    PlanItRunTimeException.throwIfNull(this.isCreatedTransferZone, "isCreatedTransferZone is null");
+    PlanItRunTimeException.throwIfNull(this.attachGtfsStopToTransferZone, "attachGtfsStopToTransferZone is null");
     PlanItRunTimeException.throwIfNull(this.serviceNetwork, "serviceNetwork is null");
     PlanItRunTimeException.throwIfNull(this.settings, "GTFS Intermodal reader settings is null");
     PlanItRunTimeException.throwIfNull(this.zoning, "zoning is null");
@@ -180,13 +215,20 @@ public class GtfsServicesAndZoningReaderIntegrator {
       Function<String, TransferZone> gtfsStopIdToTransferZoneMapping) {
     this(settings, zoning, serviceNetwork, routedServices, serviceNodeToGtfsStopIdMapping,
         gtfsStopIdToTransferZoneMapping,
+        /* nor of where the GTFS stops are, so no transfer zone near one gives it candidate access nodes */
+        gtfsStopId -> null,
         /* nothing is known of what the preceding stages discarded, so no endpoint failure can be attributed to it */
-        gtfsStopId -> null);
+        gtfsStopId -> null,
+        /* nor of which zones a reader created, while no zone near a stop is a candidate to move a stop to anyway */
+        transferZone -> false,
+        (gtfsStopId, transferZone) -> {},
+        /* nor of the distances between stops, so a vehicle that would turn back at a stop drives round */
+        legSegment -> null);
   }
 
   /**
    * Constructor allowing the caller to supply what the preceding stages discarded, so an endpoint that cannot be
-   * reached can be told apart from one that was never meant to be
+   * reached can be told apart from one that was never meant to be, and the distances the feed gives between stops
    *
    * @param settings of the parent reader used
    * @param zoning to integrate
@@ -194,7 +236,13 @@ public class GtfsServicesAndZoningReaderIntegrator {
    * @param serviceNetwork to integrate
    * @param serviceNodeToGtfsStopIdMapping mapping from PLANit service nodes to GTFS stop ids
    * @param gtfsStopIdToTransferZoneMapping mapping from GTFS stop id to PLANit transfer zone
+   * @param gtfsStopIdToLocationMapping the location of each GTFS stop in WGS84, null where unknown
    * @param gtfsStopIdToDiscardIssueMapping what a GTFS stop was discarded for by the preceding stages, if anything
+   * @param isCreatedTransferZone true for a transfer zone the zoning reader created
+   * @param attachGtfsStopToTransferZone attaches a GTFS stop, by its id, to another transfer zone, as the zoning
+   *                                     reader attaches a stop to a zone it matches
+   * @param legSegmentToShapeDistTraveledMetersMapping the distance a leg segment covers between its stops in meters,
+   *                                                   as the feed gives it, null where it gives none
    */
   public GtfsServicesAndZoningReaderIntegrator(
       GtfsIntermodalReaderSettings settings,
@@ -203,9 +251,14 @@ public class GtfsServicesAndZoningReaderIntegrator {
       RoutedServices routedServices,
       Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
       Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
-      Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping) {
+      Function<String, Point> gtfsStopIdToLocationMapping,
+      Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping,
+      Predicate<TransferZone> isCreatedTransferZone,
+      BiConsumer<String, TransferZone> attachGtfsStopToTransferZone,
+      Function<ServiceLegSegment, Double> legSegmentToShapeDistTraveledMetersMapping) {
     this(settings, zoning, serviceNetwork, routedServices, serviceNodeToGtfsStopIdMapping,
-        gtfsStopIdToTransferZoneMapping, gtfsStopIdToDiscardIssueMapping,
+        gtfsStopIdToTransferZoneMapping, gtfsStopIdToLocationMapping, gtfsStopIdToDiscardIssueMapping,
+        isCreatedTransferZone, attachGtfsStopToTransferZone, legSegmentToShapeDistTraveledMetersMapping,
         new GtfsIntegrationProfiler(
             settings.getDiagnosticsRetentionLimit(), settings.getDiagnosticsSampleSize()));
   }
@@ -220,7 +273,13 @@ public class GtfsServicesAndZoningReaderIntegrator {
    * @param serviceNetwork to integrate
    * @param serviceNodeToGtfsStopIdMapping mapping from PLANit service nodes to GTFS stop ids
    * @param gtfsStopIdToTransferZoneMapping mapping from GTFS stop id to PLANit transfer zone
+   * @param gtfsStopIdToLocationMapping the location of each GTFS stop in WGS84, null where unknown
    * @param gtfsStopIdToDiscardIssueMapping what a GTFS stop was discarded for by the preceding stages, if anything
+   * @param isCreatedTransferZone true for a transfer zone the zoning reader created
+   * @param attachGtfsStopToTransferZone attaches a GTFS stop, by its id, to another transfer zone, as the zoning
+   *                                     reader attaches a stop to a zone it matches
+   * @param legSegmentToShapeDistTraveledMetersMapping the distance a leg segment covers between its stops in meters,
+   *                                                   as the feed gives it, null where it gives none
    * @param profiler to record into
    */
   public GtfsServicesAndZoningReaderIntegrator(
@@ -230,14 +289,22 @@ public class GtfsServicesAndZoningReaderIntegrator {
       RoutedServices routedServices,
       Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
       Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
+      Function<String, Point> gtfsStopIdToLocationMapping,
       Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping,
+      Predicate<TransferZone> isCreatedTransferZone,
+      BiConsumer<String, TransferZone> attachGtfsStopToTransferZone,
+      Function<ServiceLegSegment, Double> legSegmentToShapeDistTraveledMetersMapping,
       GtfsIntegrationProfiler profiler) {
 
     this.profiler = profiler;
 
     this.serviceNodeToGtfsStopIdMapping = serviceNodeToGtfsStopIdMapping;
     this.gtfsStopIdToTransferZoneMapping = gtfsStopIdToTransferZoneMapping;
+    this.gtfsStopIdToLocationMapping = gtfsStopIdToLocationMapping;
     this.gtfsStopIdToDiscardIssueMapping = gtfsStopIdToDiscardIssueMapping;
+    this.isCreatedTransferZone = isCreatedTransferZone;
+    this.attachGtfsStopToTransferZone = attachGtfsStopToTransferZone;
+    this.legSegmentToShapeDistTraveledMetersMapping = legSegmentToShapeDistTraveledMetersMapping;
 
     this.settings = settings;
     this.zoning = zoning;
@@ -270,9 +337,13 @@ public class GtfsServicesAndZoningReaderIntegrator {
 
     // To further speed this up, we run this in parallel. To do so, we create batches of shortest path calcs each
     // dispatched to the first available thread all encapsulated within the below executor service
-    var executor = AStarPtLegSegmentBatchExecutorService.create(createBatchData());
+    // the stops of rail modes take their access node from the routes through them, as a platform may have track on
+    // either side or a terminus be left both ways; a bus stop has access from its own side of the road only
+    var aStarExecutor = AStarPtLegSegmentBatchExecutorService.create(createBatchData(), Mode::isRailMode);
     try{
-      executor.execute();
+      aStarExecutor.execute();
+      // their access node chosen by the routes through them, the rail stops' leg segments are applied afterwards
+      AcyclicPtLegSegmentExecutor.create(aStarExecutor, isCreatedTransferZone, attachGtfsStopToTransferZone).execute();
     }catch (Exception e){
       LOGGER.severe("Something went wrong in creating shortest paths between service leg segments");
       LOGGER.severe(e.getMessage());

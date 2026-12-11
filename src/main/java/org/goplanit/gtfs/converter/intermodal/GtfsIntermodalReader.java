@@ -9,10 +9,11 @@ import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityDiagnostics;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
 import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityType;
 import org.goplanit.gtfs.converter.service.GtfsServicesReader;
-import org.goplanit.gtfs.converter.service.GtfsServicesReaderFactory;
-import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderFactory;
+
 import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.util.GtfsRoutedServicesModifierUtils;
+import org.goplanit.gtfs.util.GtfsShapeDistTraveledUtils;
+import org.goplanit.utils.geo.PlanitJtsCrsUtils;
 import org.goplanit.network.MacroscopicNetwork;
 import org.goplanit.network.ServiceNetwork;
 import org.goplanit.service.routed.RoutedServices;
@@ -219,22 +220,26 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
     this.planitEntityDiagnostics = GtfsPlanitEntityDiagnostics.create();
     var cleanUpDiagnostics = new GtfsCleanUpDiagnostics(this.planitEntityDiagnostics);
 
-    GtfsServicesReader servicesReader =
-            GtfsServicesReaderFactory.createWithoutCoverageReport(
-                parentNetwork, getSettings().getServiceSettings());
     /* the services this reader builds are cleaned up here as well as there, so both are accounted for as one */
-    servicesReader.recordCleanUpInto(cleanUpDiagnostics);
+    var servicesReader = new GtfsIntermodalServicesReader(
+        parentNetwork, getSettings().getServiceSettings(), cleanUpDiagnostics);
     Pair<ServiceNetwork,RoutedServices> servicesResult = servicesReader.read();
 
     /* ZONING (PT stops as transfer zones) this parses GTFS stops and their locations, parsed GTFS stops are
      * constrained to bounding box of underlying physical network */
-    final var zoningReader = GtfsZoningReaderFactory.createWithoutCoverageReport(
-        getSettings().getZoningSettings(),
-        parentZoning,
-        servicesResult.first(),
-        servicesResult.second(),
-        servicesReader.getServiceNodeToGtfsStopIdMapping());
+    final var zoningReader = new GtfsIntermodalZoningReader(
+        getSettings().getZoningSettings(), parentZoning, servicesResult.first(), servicesResult.second());
     var zoning = zoningReader.read();
+
+    /* the distances the feed gives between stops, in meters: GTFS states no unit for them, so the feed's unit is
+     * inferred from where the stops are */
+    var legSegmentToShapeDistTraveledMetersMapping =
+        GtfsShapeDistTraveledUtils.createLegSegmentToShapeDistTraveledMetersMapping(
+            servicesResult.first(),
+            servicesReader.getLegSegmentToShapeDistTraveledMapping(),
+            servicesReader.getServiceNodeToGtfsStopIdMapping(),
+            zoningReader.getGtfsStopIdToTransferZoneMapping(),
+            new PlanitJtsCrsUtils(zoning.getCoordinateReferenceSystem()));
 
     /* INTEGRATE: integrate the zoning, service network and network by finding paths between the identified stops
     for all given services, for now, we generate the paths based on simple Dijkstra shortest paths, in the future
@@ -246,8 +251,12 @@ public class GtfsIntermodalReader implements IntermodalReader<ServiceNetwork, Ro
         servicesResult.second(),
         servicesReader.getServiceNodeToGtfsStopIdMapping(),
         zoningReader.getGtfsStopIdToTransferZoneMapping(),
+        zoningReader.getGtfsStopIdToLocationMapping(),
         /* the stops were read by the zoning stage, so what became of each of them is recorded in its account */
-        gtfsStopId -> zoningReader.getRawGtfsEntityDiagnostics().getDiscardIssue(GtfsObjectType.STOP, gtfsStopId));
+        gtfsStopId -> zoningReader.getRawGtfsEntityDiagnostics().getDiscardIssue(GtfsObjectType.STOP, gtfsStopId),
+        zoningReader.getCreatedTransferZonePredicate(),
+        zoningReader.getAttachGtfsStopToTransferZoneFunction(),
+        legSegmentToShapeDistTraveledMetersMapping);
     integrator.execute();
 
     /* DIAGNOSTICS: each stage recorded its own account, none of which says much on its own. Bring them together here,

@@ -30,7 +30,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -122,21 +121,6 @@ public class GtfsCleanUpDiagnostics {
    */
   private static <E> Set<E> createIdentitySet() {
     return Collections.newSetFromMap(new IdentityHashMap<>());
-  }
-
-  /**
-   * Apply the given action to every routed service across all layers and modes
-   *
-   * @param routedServices to traverse
-   * @param action to apply
-   */
-  private static void forEachRoutedService(
-      final RoutedServices routedServices, final Consumer<RoutedService> action) {
-    for (var layer : routedServices.getLayers()) {
-      for (var modeServices : layer) {
-        modeServices.forEach(action);
-      }
-    }
   }
 
   /**
@@ -408,7 +392,7 @@ public class GtfsCleanUpDiagnostics {
    */
   public static Map<RoutedService, String> collectRoutedServices(final RoutedServices routedServices) {
     Map<RoutedService, String> services = new IdentityHashMap<>();
-    forEachRoutedService(routedServices, service -> services.put(service, modeOf(service)));
+    routedServices.getLayers().streamServices().forEach(service -> services.put(service, modeOf(service)));
     return services;
   }
 
@@ -420,8 +404,9 @@ public class GtfsCleanUpDiagnostics {
    */
   public static Map<RoutedTripSchedule, String> collectTripSchedules(final RoutedServices routedServices) {
     Map<RoutedTripSchedule, String> tripSchedules = new IdentityHashMap<>();
-    forEachRoutedService(routedServices, service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-        tripSchedule -> tripSchedules.put(tripSchedule, modeOf(service))));
+    routedServices.getLayers().streamServices().forEach(
+        service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+            tripSchedule -> tripSchedules.put(tripSchedule, modeOf(service))));
     return tripSchedules;
   }
 
@@ -434,9 +419,10 @@ public class GtfsCleanUpDiagnostics {
    */
   public static Map<RoutedTripDeparture, String> collectDepartures(final RoutedServices routedServices) {
     Map<RoutedTripDeparture, String> departures = new IdentityHashMap<>();
-    forEachRoutedService(routedServices, service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-        tripSchedule -> tripSchedule.getDepartures().forEach(
-            departure -> departures.put(departure, modeOf(service)))));
+    routedServices.getLayers().streamServices().forEach(
+        service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+            tripSchedule -> tripSchedule.getDepartures().forEach(
+                departure -> departures.put(departure, modeOf(service)))));
     return departures;
   }
 
@@ -469,9 +455,10 @@ public class GtfsCleanUpDiagnostics {
   public static Map<RoutedTripSchedule, List<Pair<String, String>>> captureGtfsStopIdsBySchedule(
       final RoutedServices routedServices, final Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping) {
     Map<RoutedTripSchedule, List<Pair<String, String>>> gtfsStopIdsBySchedule = new IdentityHashMap<>();
-    forEachRoutedService(routedServices, service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-        schedule -> gtfsStopIdsBySchedule.put(
-            schedule, collectGtfsStopIds(schedule, serviceNodeToGtfsStopIdMapping))));
+    routedServices.getLayers().streamServices().forEach(
+        service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+            schedule -> gtfsStopIdsBySchedule.put(
+                schedule, collectGtfsStopIds(schedule, serviceNodeToGtfsStopIdMapping))));
     return gtfsStopIdsBySchedule;
   }
 
@@ -500,13 +487,11 @@ public class GtfsCleanUpDiagnostics {
     for (var layer : routedServices.getLayers()) {
       var serviceNodes = layer.getParentLayer().getServiceNodes();
       var legSegments = layer.getParentLayer().getLegSegments();
-      for (var modeServices : layer) {
-        modeServices.forEach(service -> service.getTripInfo().getScheduleBasedTrips().forEach(
-            schedule -> outcomes.put(
-                schedule, classifyTruncationOutcome(
-                    schedule, legSegments, serviceNodes, gtfsDiagnostics,
-                    gtfsStopIdsBySchedule.get(schedule)))));
-      }
+      layer.streamServices().forEach(service -> service.getTripInfo().getScheduleBasedTrips().forEach(
+          schedule -> outcomes.put(
+              schedule, classifyTruncationOutcome(
+                  schedule, legSegments, serviceNodes, gtfsDiagnostics,
+                  gtfsStopIdsBySchedule.get(schedule)))));
     }
     return outcomes;
   }

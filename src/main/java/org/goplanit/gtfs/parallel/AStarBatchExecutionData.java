@@ -10,14 +10,21 @@ import org.goplanit.gtfs.enums.RouteType;
 import org.goplanit.network.ServiceNetwork;
 import org.goplanit.network.transport.TransportModelNetworkUtils;
 import org.goplanit.service.routed.RoutedServices;
+import org.goplanit.utils.geo.GeoContainerUtils;
+import org.goplanit.utils.geo.PlanitJtsCrsUtils;
+import org.goplanit.utils.geo.PlanitJtsUtils;
 import org.goplanit.utils.graph.directed.DirectedVertex;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.service.ServiceLeg;
+import org.goplanit.utils.network.layer.service.ServiceLegSegment;
 import org.goplanit.utils.network.layer.service.ServiceNode;
 import org.goplanit.utils.zoning.connectoid.TransferConnectoid;
 import org.goplanit.utils.zoning.TransferZone;
 import org.goplanit.utils.zoning.Zone;
 import org.goplanit.zoning.Zoning;
+import org.geotools.api.referencing.operation.MathTransform;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.index.quadtree.Quadtree;
 
 import java.util.*;
 import java.util.function.Function;
@@ -33,6 +40,9 @@ public class AStarBatchExecutionData {
   private static final Logger LOGGER = Logger.getLogger(AStarBatchExecutionData.class.getCanonicalName());
 
   private final ServiceNetwork serviceNetwork;
+
+  /** the routed services whose trips run over the service network's leg segments */
+  private final RoutedServices routedServices;
 
   private final GtfsConverterModeMappingData modeMappingData;
 
@@ -52,6 +62,21 @@ public class AStarBatchExecutionData {
 
   private final Function<String, TransferZone> gtfsStopIdToTransferZoneMapping;
 
+  /** the location of each GTFS stop in WGS84, null where unknown */
+  private final Function<String, Point> gtfsStopIdToLocationMapping;
+
+  /** the radius around a GTFS stop within which the zoning reader looks for transfer zones to match it to */
+  private final double gtfsStopToTransferZoneSearchRadiusMeters;
+
+  /** the transfer zones, spatially indexed, in the network's coordinate reference system */
+  private final Quadtree geoIndexedTransferZones;
+
+  /** geo tools of the network's coordinate reference system */
+  private final PlanitJtsCrsUtils geoTools;
+
+  /** the transform of a GTFS location, in WGS84, to the network's coordinate reference system */
+  private final MathTransform crsTransformGtfsToPlanit;
+
   /**
    * what a GTFS stop was discarded for during the preceding stages, null where it survived them or was never seen.
    * <p>
@@ -61,6 +86,9 @@ public class AStarBatchExecutionData {
    * </p>
    */
   private final Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping;
+
+  /** the distance each leg segment covers between its stops in meters, as the feed gives it, null where none */
+  private final Function<ServiceLegSegment, Double> legSegmentToShapeDistTraveledMetersMapping;
 
   /** shortest path algorithm used specific to each mode (and its link segment costs). We make it thread local so
    * it can be used in multi-threaded setup as it is not thread safe to use across threads */
@@ -97,7 +125,12 @@ public class AStarBatchExecutionData {
    * @param modeMappingData functionality and utils on mode mapping between GTFS and PLANit modes
    * @param serviceNodeToGtfsStopIdMapping mapping to use
    * @param gtfsStopIdToTransferZoneMapping mapping to use
+   * @param gtfsStopIdToLocationMapping the location of each GTFS stop in WGS84, null where unknown
+   * @param gtfsStopToTransferZoneSearchRadiusMeters the radius around a GTFS stop within which the zoning reader
+   *                                                 looks for transfer zones to match it to
    * @param gtfsStopIdToDiscardIssueMapping what a GTFS stop was discarded for by the preceding stages, if anything
+   * @param legSegmentToShapeDistTraveledMetersMapping the distance a leg segment covers between its stops in meters,
+   *                                                   as the feed gives it, null where it gives none
    * @param profiler             to track integration statistics and diagnostics into
    * @param physicalCost         to use for cost provision
    * @param eligibleServiceModes to use for creation of link segment costs per mode
@@ -109,16 +142,27 @@ public class AStarBatchExecutionData {
           GtfsConverterModeMappingData modeMappingData,
           Function<ServiceNode, String> serviceNodeToGtfsStopIdMapping,
           Function<String, TransferZone> gtfsStopIdToTransferZoneMapping,
+          Function<String, Point> gtfsStopIdToLocationMapping,
+          double gtfsStopToTransferZoneSearchRadiusMeters,
           Function<String, GtfsEntityIssue> gtfsStopIdToDiscardIssueMapping,
+          Function<ServiceLegSegment, Double> legSegmentToShapeDistTraveledMetersMapping,
           GtfsIntegrationProfiler profiler,
           AbstractPhysicalCost physicalCost,
           Collection<Mode> eligibleServiceModes){
 
     this.serviceNetwork = serviceNetwork;
+    this.routedServices = routedServices;
     this.modeMappingData = modeMappingData;
     this.serviceNodeToGtfsStopIdMapping = serviceNodeToGtfsStopIdMapping;
     this.gtfsStopIdToTransferZoneMapping = gtfsStopIdToTransferZoneMapping;
+    this.gtfsStopIdToLocationMapping = gtfsStopIdToLocationMapping;
+    this.gtfsStopToTransferZoneSearchRadiusMeters = gtfsStopToTransferZoneSearchRadiusMeters;
+    this.geoIndexedTransferZones = GeoContainerUtils.toGeoIndexed(zoning.getTransferZones());
+    this.geoTools = new PlanitJtsCrsUtils(serviceNetwork.getParentNetwork().getCoordinateReferenceSystem());
+    this.crsTransformGtfsToPlanit = PlanitJtsUtils.findMathTransform(
+        PlanitJtsCrsUtils.DEFAULT_GEOGRAPHIC_CRS, geoTools.getCoordinateReferenceSystem());
     this.gtfsStopIdToDiscardIssueMapping = gtfsStopIdToDiscardIssueMapping;
+    this.legSegmentToShapeDistTraveledMetersMapping = legSegmentToShapeDistTraveledMetersMapping;
     this.profiler = profiler;
 
 
@@ -152,9 +196,35 @@ public class AStarBatchExecutionData {
        * and leg segments when they would use different physical routes between service nodes */
       this.serviceLegToModeMapping = new HashMap<>();
       routedServices.getLayers().forEach(l -> l.forEach(rs -> rs.forEach(
-              s -> s.getTripInfo().getLegSegmentsStream().forEach(
+              s -> s.getTripInfo().streamLegSegments().forEach(
                       ls -> serviceLegToModeMapping.put(ls.getParent(), s.getMode())))));
     }
+  }
+
+  /**
+   * The transfer zones near a GTFS stop, found as the zoning reader finds the zones it may match the stop to: those
+   * within or touching the square of the GTFS stop to transfer zone search radius around the stop's location
+   *
+   * @param gtfsStopId of the stop
+   * @return the transfer zones near it, none when its location is not known
+   */
+  public Collection<TransferZone> findTransferZonesNearGtfsStop(String gtfsStopId) {
+    var location = gtfsStopIdToLocationMapping.apply(gtfsStopId);
+    if (location == null) {
+      return List.of();
+    }
+    var projectedLocation = (Point) PlanitJtsUtils.transformGeometry(location, crsTransformGtfsToPlanit);
+    return GeoContainerUtils.queryZoneQuadtree(
+        geoIndexedTransferZones, projectedLocation, gtfsStopToTransferZoneSearchRadiusMeters, geoTools);
+  }
+
+  /**
+   * Collect the routed services whose leg segments are searched
+   *
+   * @return routed services
+   */
+  public RoutedServices getRoutedServices() {
+    return routedServices;
   }
 
   /**
@@ -210,6 +280,16 @@ public class AStarBatchExecutionData {
    */
   public Mode getExpectedModeForServiceLeg(ServiceLeg serviceLeg){
     return serviceLegToModeMapping.get(serviceLeg);
+  }
+
+  /**
+   * The distance the feed gives between the two stops of a leg segment
+   *
+   * @param legSegment to find the distance for
+   * @return distance in meters, null where the feed gives none
+   */
+  public Double getShapeDistTraveledMeters(ServiceLegSegment legSegment){
+    return legSegmentToShapeDistTraveledMetersMapping.apply(legSegment);
   }
 
 

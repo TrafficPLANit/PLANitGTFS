@@ -2,19 +2,17 @@ package org.goplanit.gtfs.parallel;
 
 import org.goplanit.algorithms.shortest.ShortestPathAStar;
 import org.goplanit.algorithms.shortest.ShortestPathResult;
-import org.goplanit.gtfs.converter.diagnostics.GtfsEntityIssue;
-import org.goplanit.gtfs.converter.diagnostics.GtfsIssueDisposition;
-import org.goplanit.gtfs.converter.diagnostics.GtfsPlanitEntityIssue;
+import org.goplanit.algorithms.shortest.ShortestPathBreadthFirstUtils;
+import org.goplanit.gtfs.converter.intermodal.AcyclicPtLegSegmentExecutionData;
+import org.goplanit.gtfs.converter.intermodal.AcyclicPtLegSegmentExecutor;
 import org.goplanit.network.layer.service.ServiceLegSegmentImpl;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.graph.directed.DirectedVertex;
 import org.goplanit.utils.graph.directed.EdgeSegment;
-import org.goplanit.utils.misc.IterableUtils;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.ServiceNetworkLayer;
 import org.goplanit.utils.network.layer.macroscopic.MacroscopicLinkSegment;
-import org.goplanit.utils.network.layer.physical.Node;
-import org.goplanit.utils.network.layer.service.ServiceNode;
+import org.goplanit.utils.network.layer.physical.LinkSegment;
 import org.goplanit.utils.path.SimpleDirectedPath;
 import org.goplanit.utils.path.SimpleDirectedPathFactoryImpl;
 import org.goplanit.utils.path.SimpleDirectedPathImpl;
@@ -23,6 +21,8 @@ import org.goplanit.utils.zoning.TransferZone;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -35,8 +35,10 @@ import static org.goplanit.utils.zoning.connectoid.ZoneConnectoidType.PT_VEHICLE
  * The work runs in two parts. The batches run in parallel and find, for each leg segment, the shortest paths between
  * every pair of access nodes of its two GTFS stops, reading nothing another leg segment changes. One thread then takes
  * the batches in the order they were submitted and, leg segment by leg segment, chooses the path and sets it. The
- * choice depends on earlier choices: a GTFS stop already mapped to a physical node by an earlier leg segment limits
- * the access nodes of the later ones to that node.
+ * choice depends on earlier choices: a GTFS stop already mapped to a physical node by an earlier leg segment limits the
+ * access nodes of the later ones to that node. The leg segments of the modes the caller gives are not applied here:
+ * their path options are kept, in submission order, for {@link AcyclicPtLegSegmentExecutor}, whose GTFS stops take
+ * their access node from the routes through them before their paths are chosen and set the same way.
  * </p>
  * <p>
  * It exists in this form so that a run gives the same result every time, whatever order the threads finish in, while
@@ -71,59 +73,6 @@ public final class AStarPtLegSegmentBatchExecutorService {
 
   }
 
-  /**
-   * What the parallel search found for one service leg segment, before any choice depending on another leg segment:
-   * its mode and GTFS stops, the connectoids of each stop's transfer zone by access node, and the shortest paths
-   * between each pair of access nodes. Applying it in submission order chooses the path
-   */
-  private static final class LegSegmentPathOptions {
-    final ServiceNetworkLayer layer;
-    final ServiceLegSegmentImpl legSegment;
-    final Mode mode;
-    final String gtfsStopIdUpstream;
-    final String gtfsStopIdDownstream;
-    final TransferZone transferZoneUpstream;
-    final TransferZone transferZoneDownstream;
-
-    /** the connectoids of the upstream transfer zone by access node, in the order of the access nodes */
-    final SortedMap<DirectedVertex, List<TransferConnectoid>> upstreamConnectoidsByAccessNode = new TreeMap<>();
-
-    /** the connectoids of the downstream transfer zone by access node, in the order of the access nodes */
-    final SortedMap<DirectedVertex, List<TransferConnectoid>> downstreamConnectoidsByAccessNode = new TreeMap<>();
-
-    /** the paths found by upstream access node, then downstream access node; none when no path is searched */
-    final Map<DirectedVertex, Map<DirectedVertex, Collection<SimpleDirectedPath>>> pathsByAccessNodes =
-        new HashMap<>();
-
-    /**
-     * Constructor
-     *
-     * @param layer the leg segment belongs to
-     * @param legSegment to find a path for
-     * @param mode the leg segment is carried by
-     * @param gtfsStopIdUpstream GTFS stop the leg segment departs from
-     * @param gtfsStopIdDownstream GTFS stop the leg segment arrives at
-     * @param transferZoneUpstream of the upstream GTFS stop, null when it has none
-     * @param transferZoneDownstream of the downstream GTFS stop, null when it has none
-     */
-    LegSegmentPathOptions(
-        ServiceNetworkLayer layer,
-        ServiceLegSegmentImpl legSegment,
-        Mode mode,
-        String gtfsStopIdUpstream,
-        String gtfsStopIdDownstream,
-        TransferZone transferZoneUpstream,
-        TransferZone transferZoneDownstream) {
-      this.layer = layer;
-      this.legSegment = legSegment;
-      this.mode = mode;
-      this.gtfsStopIdUpstream = gtfsStopIdUpstream;
-      this.gtfsStopIdDownstream = gtfsStopIdDownstream;
-      this.transferZoneUpstream = transferZoneUpstream;
-      this.transferZoneDownstream = transferZoneDownstream;
-    }
-  }
-
   private static final Logger LOGGER = Logger.getLogger(AStarPtLegSegmentBatchExecutorService.class.getCanonicalName());
 
   /* default batch size set to 1024 */
@@ -133,73 +82,52 @@ public final class AStarPtLegSegmentBatchExecutorService {
   private static final int DEFAULT_NUM_THREADS = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
 
   /**
-   * subtype an unreachable endpoint is reported within when the stop behind it was one the run kept, this being the
-   * only such subtype not named after the issue the stop was let go for, there being none
-   */
-  private static final String ENDPOINT_STOP_RETAINED_SUBTYPE = "STOP_RETAINED";
-
-  /**
-   * Collect whichever of the two issues sits nearest to being by design, absent issues not competing
+   * The path of a leg that would turn back at the stop it leaves: the U-turn found, or the way round, whichever is
+   * closer in length to the distance the feed gives between the two stops, see
+   * {@link ShortestPathBreadthFirstUtils#replaceByShortestConnectionForModeIfCloserToTarget}
+   * <p>
+   * The search bans turning back at the stop for a mode that may not, yet where the next stop's access link segment
+   * leaves the stop's node, the search ends where it starts and the banned link segment is appended after it. Only the
+   * feed can tell whether the vehicle turns there or drives round: buses do both, driving round a block more often than
+   * turning at the stop. Without a distance the way round is taken, as most such trips drive round; at a dead end
+   * there is no way round and the U-turn stays. The way round runs from the stop's access link segment without turning
+   * back anywhere, as it often comes back along the road the stop is on.
+   * </p>
    *
-   * @param current best so far, may be null
-   * @param candidate to weigh against it, may be null
-   * @return the nearer of the two, null only when both are
+   * @param uTurnPath the path found, the next stop's access link segment alone
+   * @param stopAccessSegment the access link segment of the stop the leg leaves
+   * @param nextStopAccessSegment the next stop's access link segment, leaving the stop's node
+   * @param mode of the leg
+   * @param shapeDistTraveledMeters the distance the feed gives between the two stops, null where it gives none
+   * @return the path to keep
    */
-  private static GtfsEntityIssue nearestToByDesign(final GtfsEntityIssue current, final GtfsEntityIssue candidate) {
-    if (candidate == null) {
-      return current;
-    }
-    if (current == null) {
-      return candidate;
-    }
-    /* dispositions are declared from the most deliberate to the least, so the earlier of the two decides */
-    return candidate.getDisposition().ordinal() < current.getDisposition().ordinal() ? candidate : current;
-  }
-
-  /**
-   * Find the access nodes a GTFS stop may still use, in their order: when an earlier leg segment mapped the GTFS
-   * stop's service node to a physical node, only the access nodes matching that node, otherwise all of them. Only the
-   * thread applying the choices calls it, as it reads what earlier choices set
-   *
-   * @param connectoidsByAccessNode of the GTFS stop's transfer zone
-   * @param gtfsStopServiceNode the GTFS stop is represented by
-   * @return the access nodes left, none when the leg segment is lost, which the caller registers as it knows the leg
-   * segment and both its GTFS stops
-   */
-  private static List<DirectedVertex> findAccessNodesMatchingMapping(
-          SortedMap<DirectedVertex, List<TransferConnectoid>> connectoidsByAccessNode,
-          ServiceNode gtfsStopServiceNode) {
-    if (!gtfsStopServiceNode.hasPhysicalParentNodes()) {
-      return new ArrayList<>(connectoidsByAccessNode.keySet());
-    }
-    return connectoidsByAccessNode.keySet().stream()
-        .filter(accessNode -> gtfsStopServiceNode.isMappedToPhysicalParentNode((Node) accessNode))
-        .collect(Collectors.toList());
-  }
-
-  /**
-   * Verify whether a connectoid of the given access nodes lets the mode stop at the transfer zone
-   *
-   * @param connectoidsByAccessNode of the transfer zone
-   * @param accessNodes to consider
-   * @param transferZone the connectoids give access to
-   * @param mode to stop
-   * @return true when one does
-   */
-  private static boolean hasConnectoidAllowingModeToStop(
-          Map<DirectedVertex, List<TransferConnectoid>> connectoidsByAccessNode, List<DirectedVertex> accessNodes,
-          TransferZone transferZone, Mode mode) {
-    boolean defaultModeAllowedIfZoneTypeAbsent = false;
-    return accessNodes.stream()
-        .flatMap(accessNode -> connectoidsByAccessNode.get(accessNode).stream())
-        .anyMatch(connectoid ->
-            connectoid.isModeAllowed(transferZone, PT_VEHICLE_STOP, mode, defaultModeAllowedIfZoneTypeAbsent));
+  private static SimpleDirectedPath findUTurnOrWayRound(
+      final SimpleDirectedPath uTurnPath,
+      final EdgeSegment stopAccessSegment,
+      final EdgeSegment nextStopAccessSegment,
+      final Mode mode,
+      final Double shapeDistTraveledMeters) {
+    return ShortestPathBreadthFirstUtils.replaceByShortestConnectionForModeIfCloserToTarget(
+        uTurnPath, (LinkSegment) stopAccessSegment, (LinkSegment) nextStopAccessSegment, mode,
+        shapeDistTraveledMeters);
   }
 
   /**
    * contains data shared between threads
    */
   private final AStarBatchExecutionData sharedData;
+
+  /**
+   * the modes whose GTFS stops take their access node from the routes through them, see
+   * {@link AcyclicPtLegSegmentExecutor}; the leg segments of other modes are applied as their batches come in
+   */
+  private final Predicate<Mode> accessNodeChosenByRoutes;
+
+  /**
+   * the path options of the leg segments whose GTFS stops take their access node from the routes through them, in
+   * submission order, not applied here but by {@link AcyclicPtLegSegmentExecutor}
+   */
+  private final List<LegSegmentPathOptions> pathOptionsWithAccessNodeChosenByRoutes = new ArrayList<>();
 
   /**
    * Construct batches and submit them, in the order of the layers, their legs and their leg segments, while tracking
@@ -250,8 +178,22 @@ public final class AStarPtLegSegmentBatchExecutorService {
   }
 
   /**
+   * Whether a leg segment's GTFS stops take their access node from the routes through them, see
+   * {@link AcyclicPtLegSegmentExecutor}: a leg segment of a mode the caller gave for it, with paths found
+   *
+   * @param pathOptions found for the leg segment by the parallel search
+   * @return true when so
+   */
+  private boolean isAccessNodeChosenByRoutes(LegSegmentPathOptions pathOptions) {
+    return pathOptions.mode != null && accessNodeChosenByRoutes.test(pathOptions.mode) &&
+        !pathOptions.pathsByAccessNodes.isEmpty();
+  }
+
+  /**
    * Take the batches in the order they were submitted, each once its search is done, and choose and set the path of
-   * each of its leg segments in turn, on this thread only, so the choices are made in the same order every run
+   * each of its leg segments in turn, on this thread only, so the choices are made in the same order every run. The
+   * path options of the leg segments whose GTFS stops take their access node from the routes through them are kept
+   * instead, in submission order, for {@link AcyclicPtLegSegmentExecutor}
    *
    * @param submittedBatches in the order they were submitted
    * @param totalLegSegments scheduled across those batches, against which progress is reported
@@ -267,14 +209,21 @@ public final class AStarPtLegSegmentBatchExecutorService {
     for (var submittedBatch : submittedBatches) {
       // blocks until this batch is done, the later ones carrying on meanwhile [3]
       var batchPathOptions = submittedBatch.get();
+      long applied = 0;
       long validPathsFound = 0;
       for (var pathOptions : batchPathOptions) {
-        applyPathOptions(pathOptions);
+        if (isAccessNodeChosenByRoutes(pathOptions)) {
+          pathOptionsWithAccessNodeChosenByRoutes.add(pathOptions);
+          continue;
+        }
+        pathOptions.apply(
+            profiler, sharedData::getConnectoidsByAccessZone, sharedData.getGtfsStopIdToDiscardIssueMapping());
+        ++applied;
         if (pathOptions.legSegment.hasPhysicalParentSegments()) {
           validPathsFound++;
         }
       }
-      profiler.registerProcessedLegSegments(batchPathOptions.size(), validPathsFound);
+      profiler.registerProcessedLegSegments(applied, validPathsFound);
 
       if (profiler.getProcessedLegSegments() >= nextLogAt) {
         profiler.logProgress(totalLegSegments);
@@ -299,28 +248,59 @@ public final class AStarPtLegSegmentBatchExecutorService {
    *
    * @param transferZone to use
    * @param connectoidsByAccessNode to add the connectoids to
+   * @param entryZoneOf to record the transfer zone as the zone whose access entry each connectoid gives
    */
   private void groupConnectoidsByAccessNode(
-          TransferZone transferZone, SortedMap<DirectedVertex, List<TransferConnectoid>> connectoidsByAccessNode) {
-    sharedData.getConnectoidsByAccessZone(transferZone).forEach(connectoid ->
-        connectoidsByAccessNode.computeIfAbsent(connectoid.getReferenceVertex(), node -> new ArrayList<>())
-            .add(connectoid));
+          TransferZone transferZone, SortedMap<DirectedVertex, List<TransferConnectoid>> connectoidsByAccessNode,
+          Map<TransferConnectoid, TransferZone> entryZoneOf) {
+    sharedData.getConnectoidsByAccessZone(transferZone).forEach(connectoid -> {
+      connectoidsByAccessNode.computeIfAbsent(connectoid.getReferenceVertex(), node -> new ArrayList<>())
+          .add(connectoid);
+      entryZoneOf.put(connectoid, transferZone);
+    });
   }
 
   /**
-   * Verify whether no transfer zone access nodes are available because the GTFS stop was mapped to a physical access
-   * node that none of its transfer zone's connectoids provide access at, rather than because the transfer zone has no
-   * connectoids at all
-   *
-   * @param transferZone of the GTFS stop
-   * @param gtfsStopServiceNode the GTFS stop is represented by
-   * @param accessNodes left for the GTFS stop
-   * @return true when the transfer zone has connectoids, just not at the mapped physical access node
+   * Add to the connectoids of a GTFS stop's transfer zone, by access node, the vehicle stop connectoids allowing the
+   * mode of the other transfer zones near the stop, found as the zoning reader finds the zones it may match the stop
+   * to, see {@link AStarBatchExecutionData#findTransferZonesNearGtfsStop(String)}, each with its own zone's access
+   * entry, in the order of the zones' ids
+   * <p>
+   * Why: the zoning reader matches a stop to one transfer zone, by platform code, link or distance, and the zone may
+   * have no connectoid on the track its trains use, while an OSM platform beside it does. For example, a GTFS platform
+   * matched to an island platform whose two connectoids are on the tracks of other lines can take the connectoid of
+   * the platform across, the routes through the stop then choosing the one their trains run on.
+   * </p>
+
+   * @param gtfsStopId of the stop
+   * @param transferZone of the stop
+   * @param mode of the leg segment
+   * @param connectoidsByAccessNode to add the connectoids to
+   * @param entryZoneOf to record each added connectoid's zone, a connectoid of the stop's own zone keeping it
    */
-  private boolean isAccessNodeMismatch(
-          TransferZone transferZone, ServiceNode gtfsStopServiceNode, List<DirectedVertex> accessNodes) {
-    return accessNodes.isEmpty() && gtfsStopServiceNode.hasPhysicalParentNodes()
-            && !sharedData.getConnectoidsByAccessZone(transferZone).isEmpty();
+  private void groupNearbyConnectoidsByAccessNode(
+      String gtfsStopId,
+      TransferZone transferZone,
+      Mode mode,
+      SortedMap<DirectedVertex, List<TransferConnectoid>> connectoidsByAccessNode,
+      Map<TransferConnectoid, TransferZone> entryZoneOf) {
+    boolean defaultModeAllowedIfZoneTypeAbsent = false;
+    var nearbyZones = new ArrayList<>(sharedData.findTransferZonesNearGtfsStop(gtfsStopId));
+    nearbyZones.sort(Comparator.comparingLong(TransferZone::getId));
+    for (var nearbyZone : nearbyZones) {
+      if (nearbyZone.equals(transferZone)) {
+        continue;
+      }
+      for (var connectoid : sharedData.getConnectoidsByAccessZone(nearbyZone)) {
+        if (entryZoneOf.containsKey(connectoid) ||
+            !connectoid.isModeAllowed(nearbyZone, PT_VEHICLE_STOP, mode, defaultModeAllowedIfZoneTypeAbsent)) {
+          continue;
+        }
+        connectoidsByAccessNode.computeIfAbsent(connectoid.getReferenceVertex(), node -> new ArrayList<>())
+            .add(connectoid);
+        entryZoneOf.put(connectoid, nearbyZone);
+      }
+    }
   }
 
   /**
@@ -354,8 +334,16 @@ public final class AStarPtLegSegmentBatchExecutorService {
       return pathOptions;
     }
 
-    groupConnectoidsByAccessNode(pathOptions.transferZoneUpstream, pathOptions.upstreamConnectoidsByAccessNode);
-    groupConnectoidsByAccessNode(pathOptions.transferZoneDownstream, pathOptions.downstreamConnectoidsByAccessNode);
+    groupConnectoidsByAccessNode(pathOptions.transferZoneUpstream, pathOptions.upstreamConnectoidsByAccessNode,
+        pathOptions.upstreamEntryZoneOf);
+    groupConnectoidsByAccessNode(pathOptions.transferZoneDownstream, pathOptions.downstreamConnectoidsByAccessNode,
+        pathOptions.downstreamEntryZoneOf);
+    if (pathOptions.mode != null && accessNodeChosenByRoutes.test(pathOptions.mode)) {
+      groupNearbyConnectoidsByAccessNode(gtfsStopIdUpstream, pathOptions.transferZoneUpstream, pathOptions.mode,
+          pathOptions.upstreamConnectoidsByAccessNode, pathOptions.upstreamEntryZoneOf);
+      groupNearbyConnectoidsByAccessNode(gtfsStopIdDownstream, pathOptions.transferZoneDownstream, pathOptions.mode,
+          pathOptions.downstreamConnectoidsByAccessNode, pathOptions.downstreamEntryZoneOf);
+    }
     if (pathOptions.upstreamConnectoidsByAccessNode.isEmpty() ||
         pathOptions.downstreamConnectoidsByAccessNode.isEmpty() || !input.layer.supports(pathOptions.mode)) {
       return pathOptions;
@@ -363,6 +351,7 @@ public final class AStarPtLegSegmentBatchExecutorService {
 
     // thread safe access
     var shortestPathAlgo = sharedData.getShortestPathAlgoForCurrentThread(pathOptions.mode);
+    var shapeDistTraveledMeters = sharedData.getShapeDistTraveledMeters(legSegment);
     pathOptions.upstreamConnectoidsByAccessNode.forEach((upstreamAccessNode, upstreamConnectoids) ->
         pathOptions.downstreamConnectoidsByAccessNode.forEach((downstreamAccessNode, downstreamConnectoids) ->
             pathOptions.pathsByAccessNodes.computeIfAbsent(upstreamAccessNode, node -> new HashMap<>()).put(
@@ -370,196 +359,12 @@ public final class AStarPtLegSegmentBatchExecutorService {
                 createShortestPathsBetweenAccessNodes(
                     pathOptions.mode,
                     upstreamConnectoids,
-                    pathOptions.transferZoneUpstream,
+                    pathOptions.upstreamEntryZoneOf::get,
                     downstreamConnectoids,
-                    pathOptions.transferZoneDownstream,
+                    pathOptions.downstreamEntryZoneOf::get,
+                    shapeDistTraveledMeters,
                     shortestPathAlgo))));
     return pathOptions;
-  }
-
-  /**
-   * Register a reason a service leg segment could not be mapped to the physical network. The segment is recorded
-   * under the GTFS stops it runs between, as that identifies it on the GTFS side, not its own leg segment id. Mode and
-   * endpoints may be absent, as some of these issues record exactly that, in which case the absence is stated, not
-   * omitted
-   *
-   * @param issue to register
-   * @param gtfsStopIdUpstream GTFS stop the leg segment departs from
-   * @param gtfsStopIdDownstream GTFS stop the leg segment arrives at
-   * @param mode the leg segment was to be carried by, may be null
-   * @param transferZoneUpstream the upstream endpoint was to be reached through, may be null
-   * @param transferZoneDownstream the downstream endpoint was to be reached through, may be null
-   */
-  private void registerLegSegmentIssue(
-      final GtfsPlanitEntityIssue issue,
-      final String gtfsStopIdUpstream, final String gtfsStopIdDownstream,
-      final Mode mode,
-      final TransferZone transferZoneUpstream, final TransferZone transferZoneDownstream) {
-    registerLegSegmentIssue(
-            issue, null, null, gtfsStopIdUpstream, gtfsStopIdDownstream, mode,
-            transferZoneUpstream, transferZoneDownstream);
-  }
-
-  /**
-   * Register an issue that befell a service leg segment, within the subdivision it arose in
-   *
-   * @param issue encountered
-   * @param subType the occurrence arose within, may be null when it could not be established
-   * @param disposition the occurrence carries, may be null to fall back on what the issue declares
-   * @param gtfsStopIdUpstream GTFS stop id of the upstream endpoint
-   * @param gtfsStopIdDownstream GTFS stop id of the downstream endpoint
-   * @param mode the leg segment was to be carried by, may be null
-   * @param transferZoneUpstream the upstream endpoint was to be reached through, may be null
-   * @param transferZoneDownstream the downstream endpoint was to be reached through, may be null
-   */
-  private void registerLegSegmentIssue(
-      final GtfsPlanitEntityIssue issue, final String subType, final GtfsIssueDisposition disposition,
-      final String gtfsStopIdUpstream, final String gtfsStopIdDownstream,
-      final Mode mode,
-      final TransferZone transferZoneUpstream, final TransferZone transferZoneDownstream) {
-    sharedData.getProfiler().getPlanitEntityDiagnostics().registerIssueWithSubType(
-            issue,
-            String.format("%s->%s", gtfsStopIdUpstream, gtfsStopIdDownstream),
-            subType,
-            disposition != null ? disposition : issue.getDisposition(),
-            mode != null ? mode.getName() : "none",
-            transferZoneUpstream != null ? transferZoneUpstream.getIdsAsString() : "none",
-            transferZoneDownstream != null ? transferZoneDownstream.getIdsAsString() : "none");
-  }
-
-  /**
-   * Determine what to attribute an unreachable endpoint to: what the stop behind it was already discarded for, if it
-   * was, and otherwise the fact that it was not.
-   * <p>
-   * Both endpoints can be unreachable at once and for different reasons, yet the segment is lost only once and so
-   * stands in one subdivision. The reason nearest to the run's own choosing decides: a segment with an endpoint rightly
-   * outside what was asked for would have been unreachable whatever the parser did, so counting it against the parser
-   * because of its other endpoint would overstate what is left to fix
-   * </p>
-   *
-   * @param gtfsStopIdUpstream GTFS stop id of the upstream endpoint
-   * @param transferZoneUpstream the upstream endpoint was to be reached through, may be null
-   * @param gtfsStopIdDownstream GTFS stop id of the downstream endpoint
-   * @param transferZoneDownstream the downstream endpoint was to be reached through, may be null
-   * @return issue the stop was discarded for, null where it was one the run kept
-   */
-  private GtfsEntityIssue determineUnreachableEndpointCause(
-      final String gtfsStopIdUpstream, final TransferZone transferZoneUpstream,
-      final String gtfsStopIdDownstream, final TransferZone transferZoneDownstream) {
-    var discardIssueOf = sharedData.getGtfsStopIdToDiscardIssueMapping();
-
-    GtfsEntityIssue determining = null;
-    if (transferZoneUpstream == null) {
-      determining = nearestToByDesign(determining, discardIssueOf.apply(gtfsStopIdUpstream));
-    }
-    if (transferZoneDownstream == null) {
-      determining = nearestToByDesign(determining, discardIssueOf.apply(gtfsStopIdDownstream));
-    }
-    return determining;
-  }
-
-  /**
-   * Choose the path of one service leg segment from the options the parallel search found and set it, or register why
-   * there is none. Only the thread applying the batches in submission order calls it, as the choice reads what the
-   * choices before it set.
-   * <p>
-   * A GTFS stop already mapped to a physical node by an earlier leg segment limits the access nodes considered to that
-   * node. Several paths can remain, as the transfer zone of a GTFS stop may represent several stops and service nodes,
-   * which happens for consecutive train stations with platforms having tracks on both sides, e.g., Redfern and Central,
-   * or platforms stacked on top of each other. The shortest is chosen, which most likely avoids crossing paths over
-   * switches; a wrong platform or track may still be chosen, which matters little. Between paths of equal length the
-   * first found wins, the access nodes taken in their order, so the choice is the same every run. A later leg segment
-   * generating the same paths is then matched to the remaining one through the limit on access nodes.
-   * </p>
-   *
-   * @param pathOptions found for the leg segment by the parallel search
-   */
-  private void applyPathOptions(LegSegmentPathOptions pathOptions) {
-    var mode = pathOptions.mode;
-    var gtfsStopIdUpstream = pathOptions.gtfsStopIdUpstream;
-    var gtfsStopIdDownstream = pathOptions.gtfsStopIdDownstream;
-    var transferZoneUpstream = pathOptions.transferZoneUpstream;
-    var transferZoneDownstream = pathOptions.transferZoneDownstream;
-    if(transferZoneUpstream==null || transferZoneDownstream == null){
-      /* likely no mapping found for stops due to physical network not being close enough, i.e.,
-       * routes/legs/nodes fall outside bounding box of physical network we are mapping to */
-      var endpointCause = determineUnreachableEndpointCause(
-              gtfsStopIdUpstream, transferZoneUpstream, gtfsStopIdDownstream, transferZoneDownstream);
-      registerLegSegmentIssue(GtfsPlanitEntityIssue.LEG_SEGMENT_STOP_WITHOUT_TRANSFER_ZONE,
-              endpointCause != null ? endpointCause.name() : ENDPOINT_STOP_RETAINED_SUBTYPE,
-              /* the loss belongs to whatever befell the stop, so it says of the parser exactly what that did */
-              endpointCause != null ? endpointCause.getDisposition() : null,
-              gtfsStopIdUpstream, gtfsStopIdDownstream, mode, transferZoneUpstream, transferZoneDownstream);
-      return;
-    }
-
-    /* link service node to transfer zone access nodes (which are physical nodes) */
-    var upstreamServiceNode = pathOptions.legSegment.getUpstreamServiceNode();
-    var downstreamServiceNode = pathOptions.legSegment.getDownstreamServiceNode();
-    var upstreamAccessNodes =
-        findAccessNodesMatchingMapping(pathOptions.upstreamConnectoidsByAccessNode, upstreamServiceNode);
-    var downstreamAccessNodes =
-        findAccessNodesMatchingMapping(pathOptions.downstreamConnectoidsByAccessNode, downstreamServiceNode);
-    if(upstreamAccessNodes.isEmpty() || downstreamAccessNodes.isEmpty()){
-      /* distinguish a GTFS stop that was mapped to an incorrect physical access node upon an earlier path search from
-       * an endpoint that has no access connectoid at all */
-      boolean accessNodeMismatch =
-              isAccessNodeMismatch(transferZoneUpstream, upstreamServiceNode, upstreamAccessNodes) ||
-              isAccessNodeMismatch(transferZoneDownstream, downstreamServiceNode, downstreamAccessNodes);
-      registerLegSegmentIssue(
-              accessNodeMismatch
-                      ? GtfsPlanitEntityIssue.LEG_SEGMENT_ENDPOINT_ACCESS_NODE_MISMATCH
-                      : GtfsPlanitEntityIssue.LEG_SEGMENT_ENDPOINT_WITHOUT_ACCESS_CONNECTOID,
-              gtfsStopIdUpstream, gtfsStopIdDownstream, mode, transferZoneUpstream, transferZoneDownstream);
-      return;
-    }
-
-    if (!pathOptions.layer.supports(mode)) {
-      registerLegSegmentIssue(
-          GtfsPlanitEntityIssue.LEG_SEGMENT_MODE_NOT_ON_LAYER,
-          gtfsStopIdUpstream, gtfsStopIdDownstream, mode, transferZoneUpstream, transferZoneDownstream);
-      return;
-    }
-
-    /* both endpoints must retain a mode compatible connectoid, a single unreachable endpoint leaving no path to find */
-    if (!hasConnectoidAllowingModeToStop(
-            pathOptions.upstreamConnectoidsByAccessNode, upstreamAccessNodes, transferZoneUpstream, mode) ||
-        !hasConnectoidAllowingModeToStop(
-            pathOptions.downstreamConnectoidsByAccessNode, downstreamAccessNodes, transferZoneDownstream, mode)) {
-      registerLegSegmentIssue(GtfsPlanitEntityIssue.LEG_SEGMENT_ENDPOINT_WITHOUT_ACCESS_CONNECTOID,
-              gtfsStopIdUpstream, gtfsStopIdDownstream, mode, transferZoneUpstream, transferZoneDownstream);
-      return;
-    }
-
-    /* the paths of the access nodes left, in the order of the access nodes */
-    final List<SimpleDirectedPath> allLegSegmentPathOptions = new ArrayList<>();
-    for (var upstreamAccessNode : upstreamAccessNodes) {
-      var pathsByDownstreamAccessNode = pathOptions.pathsByAccessNodes.getOrDefault(upstreamAccessNode, Map.of());
-      for (var downstreamAccessNode : downstreamAccessNodes) {
-        allLegSegmentPathOptions.addAll(pathsByDownstreamAccessNode.getOrDefault(downstreamAccessNode, List.of()));
-      }
-    }
-
-    // when no options are found but connectoids support current mode, issue a warning
-    if (allLegSegmentPathOptions.isEmpty()) {
-      registerLegSegmentIssue(GtfsPlanitEntityIssue.LEG_SEGMENT_NO_ELIGIBLE_PHYSICAL_PATH,
-              gtfsStopIdUpstream, gtfsStopIdDownstream, mode, transferZoneUpstream, transferZoneDownstream);
-      return;
-    }
-
-    if (allLegSegmentPathOptions.size() > 1) {
-      LOGGER.fine(String.format("Multiple paths possible between two GTFS stops (%s, %s) for mode %s, due to GTFS " +
-                      "stop having multiple possible access points to physical network, e.g.," +
-                      " train platform, choosing the shortest",
-              gtfsStopIdUpstream, gtfsStopIdDownstream, mode.getName()));
-    }
-    /* the first of equally short paths, as Stream#min keeps the first of equals */
-    var chosenPath = allLegSegmentPathOptions.stream()
-        .min(Comparator.comparingDouble(SimpleDirectedPath::computeLengthKm))
-        .get();
-
-    /* now attach the link segments to the service leg segment based on the found path */
-    pathOptions.legSegment.setPhysicalParentSegments(IterableUtils.toTypeCastList(chosenPath));
   }
 
   /**
@@ -569,39 +374,45 @@ public final class AStarPtLegSegmentBatchExecutorService {
    *
    * @param mode to consider
    * @param upstreamAccessNodeConnectoids origin connectoids
-   * @param tzUpstream origin transfer zone
+   * @param upstreamEntryZoneOf the zone whose access entry each origin connectoid gives
    * @param downstreamAccessNodeConnectoids destination connectoids
-   * @param tzDownstream destination transfer zone
+   * @param downstreamEntryZoneOf the zone whose access entry each destination connectoid gives
+   * @param shapeDistTraveledMeters the distance the feed gives between the two stops, null where it gives none
    * @param shortestPathAlgo algo to use
    * @return found paths
    */
   private Collection<SimpleDirectedPath> createShortestPathsBetweenAccessNodes(
           Mode mode,
           List<TransferConnectoid> upstreamAccessNodeConnectoids,
-          TransferZone tzUpstream,
+          Function<TransferConnectoid, TransferZone> upstreamEntryZoneOf,
           List<TransferConnectoid> downstreamAccessNodeConnectoids,
-          TransferZone tzDownstream,
+          Function<TransferConnectoid, TransferZone> downstreamEntryZoneOf,
+          Double shapeDistTraveledMeters,
           ShortestPathAStar shortestPathAlgo) {
 
     List<SimpleDirectedPath> createdPaths = new LinkedList<>();
     boolean defaultModeAllowedIfZoneTypeAbsent = false;
     for(var upstreamConnectoid : upstreamAccessNodeConnectoids) {
-      if (!upstreamConnectoid.isModeAllowed(tzUpstream, PT_VEHICLE_STOP, mode, defaultModeAllowedIfZoneTypeAbsent)) {
+      var upstreamEntryZone = upstreamEntryZoneOf.apply(upstreamConnectoid);
+      if (!upstreamConnectoid.isModeAllowed(
+          upstreamEntryZone, PT_VEHICLE_STOP, mode, defaultModeAllowedIfZoneTypeAbsent)) {
         continue;
       }
       var upstreamAccessEntry =
-          upstreamConnectoid.getAsDirectedAccessZoneEntry(tzUpstream, PT_VEHICLE_STOP);
+          upstreamConnectoid.getAsDirectedAccessZoneEntry(upstreamEntryZone, PT_VEHICLE_STOP);
       for(var upstreamAccessSegment : upstreamAccessEntry.getAccessLinkSegments()) {
         if (!((MacroscopicLinkSegment)upstreamAccessSegment).isModeAllowed(mode)) {
           continue;
         }
         for(var downstreamConnectoid : downstreamAccessNodeConnectoids) {
           if (!downstreamConnectoid.isModeAllowed(
-              tzDownstream, PT_VEHICLE_STOP, mode, defaultModeAllowedIfZoneTypeAbsent)) {
+              downstreamEntryZoneOf.apply(downstreamConnectoid), PT_VEHICLE_STOP, mode,
+              defaultModeAllowedIfZoneTypeAbsent)) {
             continue;
           }
           var downstreamAccessEntry =
-              downstreamConnectoid.getAsDirectedAccessZoneEntry(tzDownstream, PT_VEHICLE_STOP);
+              downstreamConnectoid.getAsDirectedAccessZoneEntry(
+                  downstreamEntryZoneOf.apply(downstreamConnectoid), PT_VEHICLE_STOP);
           for (var downstreamAccessSegment : downstreamAccessEntry.getAccessLinkSegments()) {
             if (!((MacroscopicLinkSegment) downstreamAccessSegment).isModeAllowed(mode)) {
               continue;
@@ -614,7 +425,7 @@ public final class AStarPtLegSegmentBatchExecutorService {
 
               /* ban direct u-turn around access link segments, unless it is a water/rail mode where this can be
               acceptable */
-              boolean banInitialUTurn = !(mode.hasPhysicalFeatures() && !mode.isRoadMode());
+              boolean banInitialUTurn = !mode.isRailOrWaterMode();
 
               // todo if ever we support turn bans, then we must make the below more sophisticated
               Set<EdgeSegment> bannedLinkSegments = new HashSet<>();
@@ -636,7 +447,13 @@ public final class AStarPtLegSegmentBatchExecutorService {
                   downstreamAccessSegment.getUpstreamVertex());
 
               foundPath.append(downstreamAccessSegment);
-              createdPaths.add(foundPath);
+              if (bannedLinkSegments.contains(downstreamAccessSegment)) {
+                /* the next stop's access link segment leaves this stop's node the way the vehicle came */
+                createdPaths.add(findUTurnOrWayRound(
+                    foundPath, upstreamAccessSegment, downstreamAccessSegment, mode, shapeDistTraveledMeters));
+              } else {
+                createdPaths.add(foundPath);
+              }
               //LOGGER.info(StreamSupport.stream(foundPath.spliterator(), false).map(
               //    e -> e.getParent().getExternalId()).collect(Collectors.joining(", ")));
             } catch (PlanItRunTimeException e) {
@@ -674,18 +491,42 @@ public final class AStarPtLegSegmentBatchExecutorService {
   /**
    * Constructor
    * @param sharedData to use
+   * @param accessNodeChosenByRoutes the modes whose GTFS stops take their access node from the routes through them
    */
-  private AStarPtLegSegmentBatchExecutorService(AStarBatchExecutionData sharedData){
+  private AStarPtLegSegmentBatchExecutorService(
+      AStarBatchExecutionData sharedData, Predicate<Mode> accessNodeChosenByRoutes){
     this.sharedData = sharedData;
+    this.accessNodeChosenByRoutes = accessNodeChosenByRoutes;
   }
 
   /** factory method
    *
    * @param sharedData to use
+   * @param accessNodeChosenByRoutes the modes whose GTFS stops take their access node from the routes through them,
+   *                                 their leg segments applied by {@link AcyclicPtLegSegmentExecutor}; the stops of
+   *                                 other modes take the access node of their first leg segment
    * @return created instance
    */
-  public static AStarPtLegSegmentBatchExecutorService create(AStarBatchExecutionData sharedData){
-    return new AStarPtLegSegmentBatchExecutorService(sharedData);
+  public static AStarPtLegSegmentBatchExecutorService create(
+      AStarBatchExecutionData sharedData, Predicate<Mode> accessNodeChosenByRoutes){
+    return new AStarPtLegSegmentBatchExecutorService(sharedData, accessNodeChosenByRoutes);
+  }
+
+  /**
+   * Create the data {@link AcyclicPtLegSegmentExecutor} works on, from what this executor kept once it has run: the
+   * path options of the leg segments whose GTFS stops take their access node from the routes through them, the routes'
+   * leg segment sequences of the same modes, and what applying a path needs
+   *
+   * @return the data
+   */
+  public AcyclicPtLegSegmentExecutionData createAcyclicPtLegSegmentExecutionData() {
+    return new AcyclicPtLegSegmentExecutionData(
+        pathOptionsWithAccessNodeChosenByRoutes,
+        sharedData.getRoutedServices().getLayers().findDistinctLegSegmentSequences(accessNodeChosenByRoutes),
+        sharedData.getProfiler(),
+        sharedData::getConnectoidsByAccessZone,
+        sharedData.getGtfsStopIdToDiscardIssueMapping(),
+        sharedData.getGtfsStopIdToTransferZoneMapping());
   }
 
   /**

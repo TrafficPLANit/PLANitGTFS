@@ -11,6 +11,7 @@ import org.goplanit.network.ServiceNetwork;
 import org.goplanit.utils.misc.CustomIndexTracker;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.network.layer.service.ServiceLeg;
+import org.goplanit.utils.network.layer.service.ServiceLegSegment;
 import org.goplanit.utils.network.layer.service.ServiceNode;
 import org.goplanit.utils.service.routed.RoutedService;
 import org.goplanit.service.routed.RoutedServices;
@@ -58,6 +59,13 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
    * split legs between adjacent stops serving several modes (each needing a different physical mapping)
    */
   private Map<ServiceLeg, Mode> serviceLegMapMapping;
+
+  /**
+   * the distance each leg segment covers between its two stops, in the unit of the feed's {@code shape_dist_traveled},
+   * from the first trip giving it. Kept so the search for the leg segment's path can tell a vehicle driving round a
+   * block from one turning at a stop
+   */
+  private final Map<ServiceLegSegment, Double> shapeDistTraveledByLegSegment = new HashMap<>();
 
   /**
    * GTFS ids of the stops within the area the run covers, established by the stop scope pre-pass.
@@ -257,6 +265,28 @@ public class GtfsServicesHandlerData extends GtfsConverterModeMappingData {
    */
   public Mode getServiceLegMode(ServiceLeg serviceLeg) {
     return serviceLegMapMapping.get(serviceLeg);
+  }
+
+  /**
+   * Register the distance a leg segment covers between its two stops, unless one was registered for it before
+   *
+   * @param legSegment to register for
+   * @param shapeDistTraveled between its stops, in the unit of the feed's {@code shape_dist_traveled}
+   */
+  public void registerLegSegmentShapeDistTraveled(ServiceLegSegment legSegment, double shapeDistTraveled) {
+    shapeDistTraveledByLegSegment.putIfAbsent(legSegment, shapeDistTraveled);
+  }
+
+  /**
+   * The distance each leg segment covers between its two stops, as registered, holding on to the distances only. GTFS
+   * states no unit for {@code shape_dist_traveled}, so these are in a unit yet to be inferred, see
+   * {@link org.goplanit.gtfs.util.GtfsShapeDistTraveledUtils#findShapeDistTraveledUnit(java.util.Collection)}
+   *
+   * @return mapping from leg segment to its distance in the unit of the feed's {@code shape_dist_traveled}, null when
+   *         none was registered
+   */
+  public Function<ServiceLegSegment, Double> getLegSegmentToShapeDistTraveledMapping() {
+    return shapeDistTraveledByLegSegment::get;
   }
 
   /**

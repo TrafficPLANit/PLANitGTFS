@@ -8,6 +8,7 @@ import org.goplanit.gtfs.entity.GtfsStopTime;
 import org.goplanit.gtfs.entity.GtfsTrip;
 import org.goplanit.gtfs.enums.GtfsObjectType;
 import org.goplanit.gtfs.handler.GtfsFileHandlerStopTimes;
+import org.goplanit.gtfs.util.GtfsShapeDistTraveledUtils;
 import org.goplanit.gtfs.util.GtfsUtils;
 import org.goplanit.utils.mode.Mode;
 import org.goplanit.utils.service.routed.RoutedService;
@@ -223,6 +224,23 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       data.registerServiceLegMode(parentLeg, serviceModeForStop);
     }
     return serviceNetworkSegment;
+  }
+
+  /**
+   * Register the distance a leg segment covers from the previous stop time of the trip to this one, when the feed gives
+   * the shape distance traveled of both
+   *
+   * @param legSegment from the previous stop time's stop to this one's
+   * @param gtfsStopTime at the downstream stop of the leg segment
+   */
+  private void registerLegSegmentShapeDistTraveled(ServiceLegSegment legSegment, GtfsStopTime gtfsStopTime) {
+    var upstreamShapeDistTraveled =
+        GtfsShapeDistTraveledUtils.parseShapeDistTraveled(prevSameTripStopTime.getShapeDistTraveled());
+    var downstreamShapeDistTraveled =
+        GtfsShapeDistTraveledUtils.parseShapeDistTraveled(gtfsStopTime.getShapeDistTraveled());
+    if (upstreamShapeDistTraveled != null && downstreamShapeDistTraveled != null) {
+      data.registerLegSegmentShapeDistTraveled(legSegment, downstreamShapeDistTraveled - upstreamShapeDistTraveled);
+    }
   }
 
   /**
@@ -542,6 +560,7 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       }
       planitTrip.addRelativeLegSegmentTiming(
           serviceNetworkSegment, duration.asLocalTimeBeforeMidnight(), dwellTime.asLocalTimeBeforeMidnight());
+      registerLegSegmentShapeDistTraveled(serviceNetworkSegment, gtfsStopTime);
     }
 
     if(logTrackedRoute){

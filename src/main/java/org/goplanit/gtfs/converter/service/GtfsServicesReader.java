@@ -26,7 +26,6 @@ import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.id.IdGroupingToken;
 import org.goplanit.utils.misc.Pair;
 import org.goplanit.utils.misc.StringUtils;
-import org.goplanit.utils.network.layer.service.ServiceNode;
 import org.goplanit.service.routed.RoutedServices;
 import org.goplanit.utils.service.routed.RoutedService;
 import org.goplanit.utils.service.routed.RoutedTripDeparture;
@@ -37,7 +36,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashSet;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -66,9 +64,8 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
    */
   private static Set<String> collectGtfsRouteIds(final RoutedServices routedServices) {
     Set<String> gtfsRouteIds = new HashSet<>();
-    routedServices.getLayers().forEach(layer -> layer.getSupportedModes().forEach(
-        mode -> layer.getServicesByMode(mode).forEach(
-            routedService -> gtfsRouteIds.add(String.valueOf(routedService.getExternalId())))));
+    routedServices.getLayers().streamServices().forEach(
+        routedService -> gtfsRouteIds.add(String.valueOf(routedService.getExternalId())));
     return gtfsRouteIds;
   }
 
@@ -80,10 +77,9 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
    */
   private static Set<String> collectGtfsTripIds(final RoutedServices routedServices) {
     Set<String> gtfsTripIds = new HashSet<>();
-    routedServices.getLayers().forEach(layer -> layer.getSupportedModes().forEach(
-        mode -> layer.getServicesByMode(mode).forEach(
-            routedService -> routedService.getTripInfo().getScheduleBasedTrips().forEach(
-                tripSchedule -> gtfsTripIds.add(String.valueOf(tripSchedule.getExternalId()))))));
+    routedServices.getLayers().streamServices().forEach(
+        routedService -> routedService.getTripInfo().getScheduleBasedTrips().forEach(
+            tripSchedule -> gtfsTripIds.add(String.valueOf(tripSchedule.getExternalId()))));
     return gtfsTripIds;
   }
 
@@ -526,6 +522,17 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
   }
 
   /**
+   * Record what the clean-up steps applied here take away into the given account rather than one of this reader's
+   * own, so that a stage that continues where this reader leaves off can report the whole of what was built and
+   * what became of it as one
+   *
+   * @param cleanUpDiagnostics to record into
+   */
+  protected void recordCleanUpInto(final GtfsCleanUpDiagnostics cleanUpDiagnostics) {
+    this.cleanUpDiagnostics = cleanUpDiagnostics;
+  }
+
+  /**
    * {@inheritDoc}
    */
   @Override
@@ -571,32 +578,6 @@ public class GtfsServicesReader implements PairConverterReader<ServiceNetwork, R
 
     /* return parsed GTFS services in PLANit memory model form*/
     return Pair.of(fileHandlerData.getServiceNetwork(), fileHandlerData.getRoutedServices());
-  }
-
-  /**
-   * Reading GTFS services creates PLANit service nodes based on GTFS stop ids. When these service nodes are later
-   * linked to PLANit transfer zones (which in turn are associated with a GTFS stop), the mapping from service node to
-   * its underlying GTFS stop must still be available. This function provides that mapping.
-   * <p>
-   *   For now the mapping is purely based on the external id. If that changes, this explicit function means the
-   *   process flow itself need not change
-   * </p>
-   *
-   * @return mapping from PLANit service node to underlying source GTFS stop id
-   */
-  public Function<ServiceNode, String> getServiceNodeToGtfsStopIdMapping(){
-    return GtfsServicesHandlerData.getServiceNodeToGtfsStopIdMapping();
-  }
-
-  /**
-   * Record what the clean-up steps applied here take away into the given account rather than one of this reader's
-   * own, so that a stage that continues where this reader leaves off can report the whole of what was built and
-   * what became of it as one
-   *
-   * @param cleanUpDiagnostics to record into
-   */
-  public void recordCleanUpInto(final GtfsCleanUpDiagnostics cleanUpDiagnostics) {
-    this.cleanUpDiagnostics = cleanUpDiagnostics;
   }
 
   /**

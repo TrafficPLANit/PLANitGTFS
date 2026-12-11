@@ -24,12 +24,10 @@ import org.goplanit.service.routed.RoutedServices;
 import org.goplanit.utils.exceptions.PlanItRunTimeException;
 import org.goplanit.utils.misc.StringUtils;
 import org.goplanit.utils.network.layer.MacroscopicNetworkLayer;
-import org.goplanit.utils.zoning.TransferZone;
 import org.goplanit.zoning.Zoning;
 import org.goplanit.zoning.ZoningModifierUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.function.Function;
 import java.util.function.ObjLongConsumer;
 import java.util.logging.Logger;
 
@@ -57,13 +55,6 @@ public class GtfsZoningReader implements ZoningReader {
 
   /** routed services to use to improve matching of GTFS stops (optional) */
   private final RoutedServices routedServices;
-
-  /** function that allows user to map a GTFS stop id to the underlying transfer zone
-   * (after {@link #read()} has been invoked) */
-  private Function<String, TransferZone> gtfsStopIdToTransferZoneMapping;
-
-  /** flag whether {@link #read()} has been invoked, false after {@link #reset()}  */
-  private boolean readInvoked;
 
   /** what became of the GTFS entities read, available once reading completed */
   private GtfsEntityDiagnostics rawGtfsEntityDiagnostics;
@@ -137,7 +128,6 @@ public class GtfsZoningReader implements ZoningReader {
     zoning.attachTo(this.serviceNetwork.getParentNetwork());
 
     // initialise data
-    readInvoked = false;
     syncIdsAndinitialiseEventListeners();
 
     /* profiler to use, recording into diagnostics sized as configured before any entity reaches them */
@@ -236,24 +226,23 @@ public class GtfsZoningReader implements ZoningReader {
     registration.accept(GtfsPlanitEntityType.LINK_SEGMENT, linkSegments);
   }
 
-
-    /**
-     * Conduct main processing step of zoning reader given the information available from pre-processing
-     *
-     * @param zoningHandlerData to use
-     */
-  private void doMainProcessing(GtfsZoningHandlerData zoningHandlerData) {
-    LOGGER.info("Processing: Identifying GTFS Stops, supplementing PLANit transfer zones memory model...");
-    processGtfsStops(zoningHandlerData);
-    LOGGER.info("Processing: GTFS stops Done");
-  }
-
   /**
    * Stop this reader reporting what became of the feed when it completes, for a caller that drives it as one stage of
    * a wider parse and reports on all of them itself once they have run
    */
   protected void suppressCoverageReport() {
     this.reportCoverage = false;
+  }
+
+  /**
+   * Conduct main processing step of zoning reader given the information available from pre-processing
+   *
+   * @param zoningHandlerData to use
+   */
+  protected void doMainProcessing(GtfsZoningHandlerData zoningHandlerData) {
+    LOGGER.info("Processing: Identifying GTFS Stops, supplementing PLANit transfer zones memory model...");
+    processGtfsStops(zoningHandlerData);
+    LOGGER.info("Processing: GTFS stops Done");
   }
 
   /**
@@ -325,10 +314,6 @@ public class GtfsZoningReader implements ZoningReader {
           getSettings().isPersistByDesignIssues(), getSettings().getDiagnosticsOutputDirectoryOrDefault());
     }
 
-    /* generate mapping function now that mapping is known, for third parties to use if needed */
-    gtfsStopIdToTransferZoneMapping = zoningHandlerData.createGtfsStopToTransferZoneMappingFunction();
-    readInvoked = true;
-
     /* return parsed/augmented zoning */
     return this.zoning;    
   }
@@ -340,8 +325,6 @@ public class GtfsZoningReader implements ZoningReader {
   @Override
   public void reset() {
     /* reset state */
-    readInvoked = false;
-    gtfsStopIdToTransferZoneMapping = null;
     rawGtfsEntityDiagnostics = null;
     planitEntityDiagnostics = null;
   }
@@ -371,20 +354,6 @@ public class GtfsZoningReader implements ZoningReader {
    */
   public GtfsPlanitEntityDiagnostics getPlanitEntityDiagnostics() {
     return planitEntityDiagnostics;
-  }
-
-  /**
-   * Provide mapping between GTFS Stop id and its found/created PLANit transfer zone (if any)
-   *
-   * @return function that takes a GTFS stop id (String) and produces the PLANit transfer zone that goes with it if any)
-   */
-  public Function<String, TransferZone> getGtfsStopIdToTransferZoneMapping() {
-    if(!readInvoked){
-      LOGGER.warning(
-          "Unable to provide GTFS Stop id to transfer zone mapping before read() has been invoked on reader, ignored");
-      return null;
-    }
-    return gtfsStopIdToTransferZoneMapping;
   }
 
   /**

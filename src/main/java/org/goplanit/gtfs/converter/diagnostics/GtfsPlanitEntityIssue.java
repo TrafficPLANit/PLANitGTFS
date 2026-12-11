@@ -56,6 +56,18 @@ public enum GtfsPlanitEntityIssue implements GtfsIssue {
       GtfsIssueOrigin.PLANIT_CONSTRUCTION, true, GtfsIssueLogPolicy.COLLATED,
       "Connectoid removed, no longer used by any service", null, Templates.REMOVED_ENTITY_IDS),
 
+  /**
+   * the routes through a stop on a transfer zone the reader created take a connectoid of another zone the reader
+   * created near it, so the two stops are closely linked, their stops misplaced or connected to the network wrongly or
+   * in part. Both zones gain each other's vehicle stop connectoids for the mode and keep their stops, so the pair is
+   * there to inspect
+   */
+  TRANSFER_ZONE_SHARES_CONNECTOIDS_WITH_CREATED_ZONE(
+      GtfsPlanitEntityType.TRANSFER_ZONE, GtfsIssueDisposition.PROBLEM,
+      GtfsIssueOrigin.PLANIT_CONSTRUCTION, false, GtfsIssueLogPolicy.COLLATED,
+      "Transfer zones created for stops near each other share their connectoids, one's routes taking the other's",
+      null, "transfer zone %1$s, transfer zone near it %2$s, mode %3$s", GtfsIssueEffect.MODIFICATION),
+
   /** an endpoint stop of the leg segment has no transfer zone, so the network cannot be reached from it */
   LEG_SEGMENT_STOP_WITHOUT_TRANSFER_ZONE(
       GtfsPlanitEntityType.SERVICE_LEG_SEGMENT, GtfsIssueDisposition.PROBLEM,

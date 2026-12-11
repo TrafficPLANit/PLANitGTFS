@@ -105,32 +105,28 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
 
     /* index: MODE -> (pre-existing) SERVICE NODE */
     var emptyRoutedServices = new ArrayList<RoutedService>();
-    for(var routedServiceLayer : getRoutedServices().getLayers()){
-      for(var routedModeServices : routedServiceLayer) {
-        for(var routedService : routedModeServices){
-          if(!routedService.getTripInfo().hasAnyTrips()){
-            emptyRoutedServices.add(routedService);
-            continue;
-          }
+    getRoutedServices().getLayers().streamServices().forEach(routedService -> {
+      if(!routedService.getTripInfo().hasAnyTrips()){
+        emptyRoutedServices.add(routedService);
+        return;
+      }
 
-          var usedServiceNodes = routedService.getTripInfo().getScheduleBasedTrips().determineUsedServiceNodes();
-          usedServiceNodes.addAll(routedService.getTripInfo().getFrequencyBasedTrips().determineUsedServiceNodes());
-          /* mode specific service nodes */
-          for(var serviceNode :  usedServiceNodes) {
-            var gtfsStopId = getSettings().getServiceNodeToGtfsStopIdFunction().apply(serviceNode);
-            var entry = this.serviceNodeModesByGtfsStopId.get(gtfsStopId);
-            if(entry == null) {
-              entry = Pair.of(serviceNode, new ArrayList<>(1));
-              this.serviceNodeModesByGtfsStopId.put(gtfsStopId, entry);
-            }
-            var supportedModes = entry.second();
-            if(!supportedModes.contains(routedService.getMode())){
-              supportedModes.add(routedService.getMode());
-            }
-          }
+      var usedServiceNodes = routedService.getTripInfo().getScheduleBasedTrips().determineUsedServiceNodes();
+      usedServiceNodes.addAll(routedService.getTripInfo().getFrequencyBasedTrips().determineUsedServiceNodes());
+      /* mode specific service nodes */
+      for(var serviceNode :  usedServiceNodes) {
+        var gtfsStopId = getSettings().getServiceNodeToGtfsStopIdFunction().apply(serviceNode);
+        var entry = this.serviceNodeModesByGtfsStopId.get(gtfsStopId);
+        if(entry == null) {
+          entry = Pair.of(serviceNode, new ArrayList<>(1));
+          this.serviceNodeModesByGtfsStopId.put(gtfsStopId, entry);
+        }
+        var supportedModes = entry.second();
+        if(!supportedModes.contains(routedService.getMode())){
+          supportedModes.add(routedService.getMode());
         }
       }
-    }
+    });
     emptyRoutedServices.forEach(routedService -> getProfiler().getPlanitEntityDiagnostics().registerIssue(
         GtfsPlanitEntityIssue.ROUTED_SERVICE_WITHOUT_TRIPS_AT_ZONING,
         String.valueOf(routedService.getId()), routedService.getIdsAsString()));
@@ -390,6 +386,25 @@ public class GtfsZoningHandlerData extends GtfsConverterModeMappingData {
    */
   public Function<String, TransferZone> createGtfsStopToTransferZoneMappingFunction() {
     return transferZoneData.createGtfsStopToTransferZonesMappingFunction();
+  }
+
+  /**
+   * Register a transfer zone the reader created, for a GTFS stop no existing zone matched
+   *
+   * @param transferZone created
+   */
+  public void registerCreatedTransferZone(TransferZone transferZone) {
+    transferZoneData.registerCreatedTransferZone(transferZone);
+  }
+
+  /**
+   * Whether the reader created this transfer zone, for a GTFS stop no existing zone matched
+   *
+   * @param transferZone to check
+   * @return true for a zone the reader created
+   */
+  public boolean isCreatedTransferZone(TransferZone transferZone) {
+    return transferZoneData.isCreatedTransferZone(transferZone);
   }
 
   /**

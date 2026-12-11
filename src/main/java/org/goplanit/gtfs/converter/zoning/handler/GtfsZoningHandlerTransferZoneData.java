@@ -77,6 +77,9 @@ public class GtfsZoningHandlerTransferZoneData extends GtfsConverterModeMappingD
    */
   private Map<String, GtfsStop> mappedGtfsStops;
 
+  /** the transfer zones the reader created, for a GTFS stop no existing zone matched */
+  private Set<TransferZone> createdTransferZones;
+
   /** initialise data tracking containers
    *
    * @param settings to use
@@ -86,6 +89,7 @@ public class GtfsZoningHandlerTransferZoneData extends GtfsConverterModeMappingD
     this.mappedTransferZoneByGtfsStopId = new HashMap<>();
     this.transferZoneConnectoidIndex = new HashMap<>();
     this.mappedGtfsStops = new HashMap<>();
+    this.createdTransferZones = new HashSet<>();
 
     // geo indexed existing transfer zones
     this.geoIndexPreExistingTransferZones = GeoContainerUtils.toGeoIndexed(zoning.getTransferZones());
@@ -123,7 +127,10 @@ public class GtfsZoningHandlerTransferZoneData extends GtfsConverterModeMappingD
    * @param settings        to use
    * @param referenceZoning to use
    */
-  public GtfsZoningHandlerTransferZoneData(ServiceNetwork serviceNetwork, GtfsZoningReaderSettings settings, Zoning referenceZoning){
+  public GtfsZoningHandlerTransferZoneData(
+      ServiceNetwork serviceNetwork,
+      GtfsZoningReaderSettings settings,
+      Zoning referenceZoning){
     super(serviceNetwork, settings);
     initialise(settings, referenceZoning);
   }
@@ -136,6 +143,7 @@ public class GtfsZoningHandlerTransferZoneData extends GtfsConverterModeMappingD
     transferZoneConnectoidIndex.clear();
     geoIndexPreExistingTransferZones = null;
     preExistingTransferZonesByExternalId.clear();
+    createdTransferZones.clear();
   }
 
   /**
@@ -305,6 +313,25 @@ public class GtfsZoningHandlerTransferZoneData extends GtfsConverterModeMappingD
    */
   public Function<String, TransferZone> createGtfsStopToTransferZonesMappingFunction() {
     return new GtfsStopIdToTransferZone(this.mappedTransferZoneByGtfsStopId);
+  }
+
+  /**
+   * Register a transfer zone the reader created, for a GTFS stop no existing zone matched
+   *
+   * @param transferZone created
+   */
+  public void registerCreatedTransferZone(TransferZone transferZone) {
+    createdTransferZones.add(transferZone);
+  }
+
+  /**
+   * Whether the reader created this transfer zone, for a GTFS stop no existing zone matched
+   *
+   * @param transferZone to check
+   * @return true for a zone the reader created
+   */
+  public boolean isCreatedTransferZone(TransferZone transferZone) {
+    return createdTransferZones.contains(transferZone);
   }
 
 }
