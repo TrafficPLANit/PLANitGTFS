@@ -37,6 +37,10 @@ import java.util.Set;
  */
 public class RouteTypeExtendedToPredefinedPlanitModeMappingCreator extends RouteTypeToPlanitModeMappingCreator {
 
+  /** Default constructor */
+  public RouteTypeExtendedToPredefinedPlanitModeMappingCreator(){
+  }
+
   /**
    * Add the mapping of the extended route types to the mappings given
    *

@@ -246,6 +246,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Whether to remove the transfer zones no service stops at once the services are read
+   *
    * @return true when removing unused transfer zones, false otherwise
    */
   @SettingsRead(key = "removeUnusedTransferZones")
@@ -254,6 +256,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Set whether to remove the transfer zones no service stops at once the services are read
+   *
    * @param removeUnusedTransferZones when true, remove unused transfer zones, otherwise do not
    */
   @SettingsWrite(key = "removeUnusedTransferZones", level = SettingsKeyLevel.COMMON,
@@ -263,6 +267,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Whether to log each GTFS stop matched to an existing transfer zone
+   *
    * @return true when mapped GTFS stops logged, false otherwise
    */
   @SettingsRead(key = "logMappedGtfsZones")
@@ -271,6 +277,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Set whether to log each GTFS stop matched to an existing transfer zone
+   *
    * @param logMappedGtfsZones when true mapped GTFS stops are logged, otherwise not
    */
   @SettingsWrite(key = "logMappedGtfsZones", level = SettingsKeyLevel.RARE,
@@ -280,6 +288,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Whether to log each transfer zone made for a GTFS stop
+   *
    * @return true when newly created transfer zones based on GTFS stops logged, false otherwise
    */
   @SettingsRead(key = "logCreatedGtfsZones")
@@ -288,6 +298,8 @@ public abstract class GtfsZoningReaderYamlKeyedSettings extends GtfsReaderSettin
   }
 
   /**
+   * Set whether to log each transfer zone made for a GTFS stop
+   *
    * @param logCreatedGtfsZones when true, each newly created (unmapped) transfer zones based on GTFS stops are
    *                            logged, otherwise not
    */

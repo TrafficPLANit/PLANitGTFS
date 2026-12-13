@@ -21,6 +21,10 @@ import java.util.Collection;
  */
 public class GtfsLinkHelper {
 
+  /** Default constructor */
+  public GtfsLinkHelper(){
+  }
+
   /**
    * Record what breaking a link open to reach a stop adds to the physical network, being the node the stop is
    * reached from, the additional link the break leaves behind, and a segment per direction the link carries

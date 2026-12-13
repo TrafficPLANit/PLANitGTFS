@@ -15,6 +15,10 @@ public class GtfsFileSchemeFactory {
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsFileSchemeFactory.class.getCanonicalName());
 
+  /** Default constructor */
+  public GtfsFileSchemeFactory(){
+  }
+
   /** Create the Gtfs file scheme based on the desired file type
    * 
    * @param fileType to base scheme on

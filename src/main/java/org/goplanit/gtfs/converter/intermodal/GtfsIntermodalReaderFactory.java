@@ -17,6 +17,10 @@ import java.time.DayOfWeek;
  */
 public class GtfsIntermodalReaderFactory {
 
+  /** Default constructor */
+  public GtfsIntermodalReaderFactory(){
+  }
+
   /** Create a GtfsIntermodalReader sourced from given input directory, but without a zoning available yet, an
    * empty zoning based on global id token will be created.
    *

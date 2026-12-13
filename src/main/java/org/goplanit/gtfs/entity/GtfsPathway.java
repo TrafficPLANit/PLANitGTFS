@@ -28,6 +28,10 @@ public class GtfsPathway extends GtfsObject {
           GtfsKeyType.REVERSE_SIGNPOSTED_AS,
           GtfsKeyType.IS_BIDIRECTIONAL);
 
+  /** Create a GTFS pathway without any values set */
+  public GtfsPathway(){
+  }
+
   /**
    * {@inheritDoc}
    */

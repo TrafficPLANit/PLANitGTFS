@@ -28,6 +28,10 @@ public class GtfsConverterReaderHelper {
   /** the logger */
   private static final Logger LOGGER = Logger.getLogger(GtfsConverterReaderHelper.class.getCanonicalName());
 
+  /** Default constructor */
+  public GtfsConverterReaderHelper(){
+  }
+
   /**
    * Create the bounding area to restrict parsing to, based on the user defined polygon or, when none was set, on the
    * underlying network's "rough" bounding area. Either way GTFS entities falling outside it are discarded, the derived

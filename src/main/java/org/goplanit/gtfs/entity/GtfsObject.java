@@ -16,6 +16,10 @@ public abstract class GtfsObject {
   /** track key value pairs */
   EnumMap<GtfsKeyType, String> keyValueMap = new EnumMap<>(GtfsKeyType.class);
 
+  /** Create a GTFS object without any key value pairs */
+  public GtfsObject(){
+  }
+
   /**
    * Append values to provided string builder
    * @param sb to append to

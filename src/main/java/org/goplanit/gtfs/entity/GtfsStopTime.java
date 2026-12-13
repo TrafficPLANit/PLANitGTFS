@@ -28,6 +28,10 @@ public class GtfsStopTime extends GtfsObject {
           GtfsKeyType.SHAPE_DIST_TRAVELED,
           GtfsKeyType.TIMEPOINT);
 
+  /** Create a GTFS stop time without any values set */
+  public GtfsStopTime(){
+  }
+
   /**
    * {@inheritDoc}
    */

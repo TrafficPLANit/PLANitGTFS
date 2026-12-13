@@ -19,6 +19,10 @@ public class GtfsLevel extends GtfsObject {
           GtfsKeyType.LEVEL_INDEX,
           GtfsKeyType.LEVEL_NAME);
 
+  /** Create a GTFS level without any values set */
+  public GtfsLevel(){
+  }
+
   /**
    * {@inheritDoc}
    */

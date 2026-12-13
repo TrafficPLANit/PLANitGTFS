@@ -37,6 +37,10 @@ public class GtfsStop extends GtfsObject {
           GtfsKeyType.LEVEL_ID,
           GtfsKeyType.PLATFORM_CODE);
 
+  /** Create a GTFS stop without any values set */
+  public GtfsStop(){
+  }
+
   /**
    * {@inheritDoc}
    */
@@ -61,6 +65,8 @@ public class GtfsStop extends GtfsObject {
   public String getStopName(){ return get(GtfsKeyType.STOP_NAME); }
 
   /**
+   * Check for populated stop name
+   *
    * @return true when stop name is not null or blank, false otherwise
    */
   public boolean hasStopName(){ return !StringUtils.isNullOrBlank(getStopName()); }

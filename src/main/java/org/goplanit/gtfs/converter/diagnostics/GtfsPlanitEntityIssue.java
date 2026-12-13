@@ -51,6 +51,7 @@ public enum GtfsPlanitEntityIssue implements GtfsIssue {
       GtfsIssueOrigin.PLANIT_CONSTRUCTION, false, GtfsIssueLogPolicy.COLLATED,
       "Routed service holds no trips when the stops are read", null, Templates.REMOVED_ENTITY_IDS),
 
+  /** a connectoid was removed after clean up, because no service uses it any longer */
   CONNECTOID_UNUSED_AFTER_CLEAN_UP(
       GtfsPlanitEntityType.CONNECTOID, GtfsIssueDisposition.BY_DESIGN,
       GtfsIssueOrigin.PLANIT_CONSTRUCTION, true, GtfsIssueLogPolicy.COLLATED,

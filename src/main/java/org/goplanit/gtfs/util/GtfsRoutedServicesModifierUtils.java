@@ -17,6 +17,10 @@ import java.util.function.Consumer;
  */
 public class GtfsRoutedServicesModifierUtils {
 
+  /** Default constructor */
+  public GtfsRoutedServicesModifierUtils(){
+  }
+
   /**
    * Convenience method to register unregister listeners on each found layer and apply the consumer provided
    *

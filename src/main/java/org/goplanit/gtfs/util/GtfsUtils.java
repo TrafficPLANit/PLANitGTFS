@@ -34,6 +34,10 @@ public class GtfsUtils {
   /** the logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsUtils.class.getCanonicalName());
 
+  /** Default constructor */
+  public GtfsUtils(){
+  }
+
   /** process a situation where a GTFS file is not found , i.e., the logging of it, on a GTFS file based on filePResence
    * condition provided
    * 

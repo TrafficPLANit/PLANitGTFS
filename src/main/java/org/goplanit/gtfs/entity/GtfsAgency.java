@@ -24,6 +24,10 @@ public class GtfsAgency extends GtfsObject {
           GtfsKeyType.AGENCY_PHONE,
           GtfsKeyType.AGENCY_EMAIL);  
 
+  /** Create a GTFS agency without any values set */
+  public GtfsAgency(){
+  }
+
   /**
    * {@inheritDoc}
    */

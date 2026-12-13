@@ -27,6 +27,7 @@ import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Polygon;
 
 import java.net.URL;
+import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.util.List;
 import java.util.logging.Logger;
@@ -143,7 +144,7 @@ public class GtfsIntermodalReaderSettings implements ConverterReaderSettings, Ya
    */
   public GtfsIntermodalReaderSettings(
           String inputSource, String countryName, DayOfWeek dayOfWeek, RouteTypeChoice routeTypeChoice) {
-    this(inputSource==null ? null : UrlUtils.createFrom(inputSource),
+    this(inputSource==null ? null : UrlUtils.createFromLocalAbsoluteOrRelativePath(Path.of(inputSource)),
         countryName,
         dayOfWeek,
         routeTypeChoice);
@@ -383,7 +384,9 @@ public class GtfsIntermodalReaderSettings implements ConverterReaderSettings, Ya
   }
 
   /**
-   * {@inheritDoc}
+   * The country of the feed, as held by the services settings
+   *
+   * @return the country name
    */
   public String getCountryName() {
     return servicesReaderSettings.getCountryName();
@@ -400,7 +403,9 @@ public class GtfsIntermodalReaderSettings implements ConverterReaderSettings, Ya
   }
 
   /**
-   * {@inheritDoc}
+   * The input source of the GTFS feed, as held by the services settings
+   *
+   * @return the input source
    */
   public URL getInputSource() {
     return servicesReaderSettings.getInputSource();

@@ -19,6 +19,10 @@ public class GtfsCalendarDate extends GtfsObject {
           GtfsKeyType.DATE,
           GtfsKeyType.EXCEPTION_TYPE);
 
+  /** Create a GTFS calendar date without any values set */
+  public GtfsCalendarDate(){
+  }
+
   /**
    * {@inheritDoc}
    */
