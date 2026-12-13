@@ -20,6 +20,10 @@ import java.util.function.Function;
  */
 public class GtfsZoningReaderFactory {
 
+  /** Default constructor */
+  public GtfsZoningReaderFactory(){
+  }
+
   /**
    * Create a GTFS zoning reader that uses an already present service network and routed services to improve the
    * parsing of PT stops, i.e., transfer zones: the mode of the routed services, trips and their stops is used to match

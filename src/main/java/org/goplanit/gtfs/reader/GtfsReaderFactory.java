@@ -22,6 +22,10 @@ public class GtfsReaderFactory {
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsReaderFactory.class.getCanonicalName());
 
+  /** Default constructor */
+  public GtfsReaderFactory(){
+  }
+
   /** Factory method to create a GTFS reader supporting one or more file readers where  all columns will be parsed by default
    *
    * @param gtfsLocation to use to extract GTFS file(s) from (expected to be local file path or resource)

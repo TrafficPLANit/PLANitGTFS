@@ -9,6 +9,10 @@ import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderSettings;
 public class MelbourneGtfsZoningSettingsUtils {
 
 
+  /** Default constructor */
+  public MelbourneGtfsZoningSettingsUtils(){
+  }
+
   /**
    * When applied to the GTFs resources it suppresses and addresses warnings deemed issues that are NOT to be fixed in the parser
    * but would detract from assessing the logs.

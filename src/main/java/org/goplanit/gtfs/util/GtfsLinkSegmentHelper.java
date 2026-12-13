@@ -12,6 +12,10 @@ import org.locationtech.jts.geom.Coordinate;
  */
 public class GtfsLinkSegmentHelper {
 
+  /** Default constructor */
+  public GtfsLinkSegmentHelper(){
+  }
+
   /** Based on coordinate draw a virtual line to closest intersection point on link segment and identify the
    * azimuth (0-360 degrees) that goes with this virtual line
    *  from the intersection point on the link segment towards the coordinate provided

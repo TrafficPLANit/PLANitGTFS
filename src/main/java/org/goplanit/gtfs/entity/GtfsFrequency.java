@@ -21,6 +21,10 @@ public class GtfsFrequency extends GtfsObject {
           GtfsKeyType.HEADWAY_SECS,
           GtfsKeyType.EXACT_TIMES);
 
+  /** Create a GTFS frequency without any values set */
+  public GtfsFrequency(){
+  }
+
   /**
    * {@inheritDoc}
    */

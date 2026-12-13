@@ -383,7 +383,9 @@ public class GtfsIntermodalReaderSettings implements ConverterReaderSettings, Ya
   }
 
   /**
-   * {@inheritDoc}
+   * The country of the feed, as held by the services settings
+   *
+   * @return the country name
    */
   public String getCountryName() {
     return servicesReaderSettings.getCountryName();
@@ -400,7 +402,9 @@ public class GtfsIntermodalReaderSettings implements ConverterReaderSettings, Ya
   }
 
   /**
-   * {@inheritDoc}
+   * The input source of the GTFS feed, as held by the services settings
+   *
+   * @return the input source
    */
   public URL getInputSource() {
     return servicesReaderSettings.getInputSource();

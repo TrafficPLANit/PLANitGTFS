@@ -9,7 +9,10 @@ package org.goplanit.gtfs.enums;
  * </ul>
  */
 public enum GtfsColumnType {
+  /** Include all columns */
   ALL_COLUMNS,
+  /** Include the minimum columns to convert GTFS to the PLANit memory model */
   PLANIT_REQUIRED_COLUMNS,
+  /** Exclude all columns, the user enables columns explicitly afterwards */
   NO_COLUMNS
 }

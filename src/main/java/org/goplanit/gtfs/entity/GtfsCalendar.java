@@ -29,6 +29,10 @@ public class GtfsCalendar extends GtfsObject {
           GtfsKeyType.START_DATE,
           GtfsKeyType.END_DATE);
 
+  /** Create a GTFS calendar without any values set */
+  public GtfsCalendar(){
+  }
+
   /**
    * {@inheritDoc}
    */

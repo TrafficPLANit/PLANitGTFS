@@ -26,6 +26,10 @@ public class GtfsTrip extends GtfsObject {
           GtfsKeyType.BIKES_ALLOWED,
           GtfsKeyType.SHAPE_ID);
     
+  /** Create a GTFS trip without any values set */
+  public GtfsTrip(){
+  }
+
   /**
    * {@inheritDoc}
    */

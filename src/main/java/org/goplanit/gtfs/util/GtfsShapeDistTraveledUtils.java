@@ -44,6 +44,10 @@ public class GtfsShapeDistTraveledUtils {
   private static final List<UnitType> SHAPE_DIST_TRAVELED_UNIT_TYPES =
       List.of(UnitType.METER, UnitType.KM, UnitType.MILE, UnitType.FOOT);
 
+  /** Default constructor */
+  public GtfsShapeDistTraveledUtils(){
+  }
+
   /**
    * Parse a GTFS {@code shape_dist_traveled}, an optional number, as a number
    *

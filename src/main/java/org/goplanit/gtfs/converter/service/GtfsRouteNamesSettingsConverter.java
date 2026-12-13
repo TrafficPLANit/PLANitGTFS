@@ -37,6 +37,10 @@ public final class GtfsRouteNamesSettingsConverter implements SettingsValueConve
   /** what route names are called in the messages refusing them */
   private static final String ROUTE_NAMES = "A GTFS route";
 
+  /** Default constructor */
+  public GtfsRouteNamesSettingsConverter(){
+  }
+
   /**
    * {@inheritDoc}
    */

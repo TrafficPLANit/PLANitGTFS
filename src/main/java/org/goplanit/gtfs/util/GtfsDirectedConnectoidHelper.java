@@ -32,6 +32,10 @@ public class GtfsDirectedConnectoidHelper {
   /** no direct GTFS external id for connectoid, but signify source */
   public static final String GTFS_CONNECTOID_EXTERNAL_INFERRED_ID = "gtfs_inferred";
 
+  /** Default constructor */
+  public GtfsDirectedConnectoidHelper(){
+  }
+
   /**
    * Choose the connectoid location for a GTFS stop among its candidate access segments. Every candidate is considered:
    * the nearest location reusing its candidate's end node wins, so the link is not broken, otherwise the location

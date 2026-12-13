@@ -14,6 +14,10 @@ import java.time.DayOfWeek;
  */
 public class GtfsServicesReaderFactory {
 
+  /** Default constructor */
+  public GtfsServicesReaderFactory(){
+  }
+
   /** Create a GtfsRoutedServicesReader sourced from given input directory
    *
    * @param parentNetwork the network the routed services are assumed to be built upon

@@ -25,6 +25,10 @@ public class GtfsFeedInfo extends GtfsObject {
           GtfsKeyType.FEED_CONTACT_EMAIL,
           GtfsKeyType.FEED_CONTACT_URL);  
 
+  /** Create a GTFS feed info without any values set */
+  public GtfsFeedInfo(){
+  }
+
   /**
    * {@inheritDoc}
    */

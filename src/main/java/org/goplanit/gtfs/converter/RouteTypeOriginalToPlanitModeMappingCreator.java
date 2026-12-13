@@ -35,6 +35,10 @@ import java.util.Map;
  */
 public class RouteTypeOriginalToPlanitModeMappingCreator extends RouteTypeToPlanitModeMappingCreator {
 
+  /** Default constructor */
+  public RouteTypeOriginalToPlanitModeMappingCreator(){
+  }
+
   /**
    * Add the mapping of the original route types to the mappings given
    *

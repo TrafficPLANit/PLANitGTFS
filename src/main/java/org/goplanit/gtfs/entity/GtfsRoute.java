@@ -30,6 +30,10 @@ public class GtfsRoute extends GtfsObject {
           GtfsKeyType.CONTINUOUS_PICKUP,
           GtfsKeyType.CONTINUOUS_DROP_OFF);
     
+  /** Create a GTFS route without any values set */
+  public GtfsRoute(){
+  }
+
   /**
    * {@inheritDoc}
    */

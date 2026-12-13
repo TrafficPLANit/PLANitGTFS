@@ -21,6 +21,10 @@ public class GtfsFileReaderSettings {
   private boolean logFileInputStreamInformation = false;
 
   
+  /** Default constructor */
+  public GtfsFileReaderSettings(){
+  }
+
   /** Exclude one or more columns from in memory object to for example reduce the memory footprint
    * 
    * @param columnsToExclude the columns to actively exclude

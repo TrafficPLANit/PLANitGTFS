@@ -31,6 +31,10 @@ public class GtfsTransferZoneHelper {
   /** Logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsTransferZoneHelper.class.getCanonicalName());
 
+  /** Default constructor */
+  public GtfsTransferZoneHelper(){
+  }
+
   /**
    * Helper method to create and register a new transfer zone based on a GTFS stop
    *

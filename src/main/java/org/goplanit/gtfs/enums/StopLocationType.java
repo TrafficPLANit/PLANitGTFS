@@ -22,10 +22,15 @@ import org.goplanit.utils.misc.StringUtils;
  * @author markr
  */
 public enum StopLocationType implements EnumOf<StopLocationType, Short>, EnumValue<Short> {
+  /** Stop or platform (0 or blank): location where passengers board or disembark from a transit vehicle */
   STOP_PLATFORM ((short) 0),
+  /** Station (1): physical structure or area that contains one or more platforms */
   STATION ((short)1),
+  /** Entrance or exit (2): location where passengers can enter or exit a station from the street */
   ENTRANCE_EXIT ((short)2),
+  /** Generic node (3): location within a station used to link together pathways */
   GENERIC_NODE ((short)3),
+  /** Boarding area (4): specific location on a platform where passengers can board and/or alight vehicles */
   BOARDING_AREA ((short)4);
 
 

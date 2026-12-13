@@ -4,10 +4,17 @@ import java.util.logging.Logger;
 
 import org.goplanit.gtfs.enums.GtfsObjectType;
 
+/**
+ * Factory to create GTFS objects of a given object type
+ */
 public class GtfsObjectFactory {
   
   /** logger to use */
   private static final Logger LOGGER = Logger.getLogger(GtfsObjectFactory.class.getCanonicalName());
+
+  /** Default constructor */
+  public GtfsObjectFactory(){
+  }
 
   /** Create a GTFS object of a given type based on the provide object type
    * 

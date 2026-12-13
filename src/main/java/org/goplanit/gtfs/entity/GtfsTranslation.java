@@ -23,6 +23,10 @@ public class GtfsTranslation extends GtfsObject {
           GtfsKeyType.RECORD_SUB_ID,
           GtfsKeyType.FIELD_VALUE);
 
+  /** Create a GTFS translation without any values set */
+  public GtfsTranslation(){
+  }
+
   /**
    * {@inheritDoc}
    */

@@ -11,22 +11,39 @@ import org.goplanit.gtfs.entity.*;
  */
 public enum GtfsObjectType {
 
+  /** Transit agency, from agency.txt */
   AGENCY(GtfsAgency.class),
+  /** Attribution of the dataset to an organization, from attributions.txt */
   ATTRIBUTION(GtfsAttribution.class),
+  /** Service dates on a weekly schedule, from calendar.txt */
   CALENDAR(GtfsCalendar.class),
+  /** Exception to the service dates, from calendar_dates.txt */
   CALENDAR_DATE(GtfsCalendarDate.class),
+  /** Fare information, from fare_attributes.txt */
   FARE_ATTRIBUTE(GtfsFareAttribute.class),
+  /** Rule for applying a fare to an itinerary, from fare_rules.txt */
   FARE_RULE(GtfsFareRule.class),
+  /** Information about the dataset, from feed_info.txt */
   FEED_INFO(GtfsFeedInfo.class),
+  /** Headway for a trip with no fixed schedule, from frequencies.txt */
   FREQUENCY(GtfsFrequency.class),
+  /** Level in a station, from levels.txt */
   LEVEL(GtfsLevel.class),
+  /** Pathway linking locations within a station, from pathways.txt */
   PATHWAY(GtfsPathway.class),
+  /** Transit route, from routes.txt */
   ROUTE(GtfsRoute.class),
+  /** Shape point of the path a vehicle travels, from shapes.txt */
   SHAPE(GtfsShape.class),
+  /** Stop or other location, from stops.txt */
   STOP(GtfsStop.class),
+  /** Time a vehicle arrives at and departs from a stop for a trip, from stop_times.txt */
   STOP_TIME(GtfsStopTime.class),
+  /** Rule for making a connection between routes, from transfers.txt */
   TRANSFER(GtfsTransfer.class),
+  /** Translation of a public facing value, from translations.txt */
   TRANSLATION(GtfsTranslation.class),
+  /** Trip of a route, from trips.txt */
   TRIP(GtfsTrip.class); 
 
   /** value representing the class that goes with the object type enum */

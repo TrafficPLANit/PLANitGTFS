@@ -20,6 +20,10 @@ public class GtfsShape extends GtfsObject {
           GtfsKeyType.SHAPE_PT_LON,
           GtfsKeyType.SHAPE_PT_SEQUENCE);
 
+  /** Create a GTFS shape without any values set */
+  public GtfsShape(){
+  }
+
   /**
    * {@inheritDoc}
    */

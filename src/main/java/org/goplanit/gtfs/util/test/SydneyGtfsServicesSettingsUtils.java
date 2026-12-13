@@ -8,6 +8,10 @@ import org.goplanit.gtfs.converter.service.GtfsServicesReaderSettings;
 public class SydneyGtfsServicesSettingsUtils {
 
 
+  /** Default constructor */
+  public SydneyGtfsServicesSettingsUtils(){
+  }
+
   /**
    * When applied to the resources based GTFS it suppresses and addresses warnings deemed issues that are NOT to be
    * fixed in the parser but would detract from assessing the logs.
