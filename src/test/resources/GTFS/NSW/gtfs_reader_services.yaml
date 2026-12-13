@@ -1,0 +1,5 @@
+# The services of Thursday departing from 6:00 to 9:59:59
+planitGtfsReaderSettings: 1
+services:
+  dayOfWeek: THURSDAY
+  timePeriodFilters: {"06:00": "09:59:59"}

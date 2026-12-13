@@ -1,0 +1,4 @@
+# The greater Sydney feed and its country, for the services and the stops readers
+planitGtfsReaderSettings: 1
+inputSource: greatersydneygtfsstaticnoshapes.zip
+country: Australia

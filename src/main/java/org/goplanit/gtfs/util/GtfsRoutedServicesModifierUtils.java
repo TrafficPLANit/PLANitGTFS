@@ -17,6 +17,10 @@ import java.util.function.Consumer;
  */
 public class GtfsRoutedServicesModifierUtils {
 
+  /** Default constructor */
+  public GtfsRoutedServicesModifierUtils(){
+  }
+
   /**
    * Convenience method to register unregister listeners on each found layer and apply the consumer provided
    *
@@ -67,6 +71,7 @@ public class GtfsRoutedServicesModifierUtils {
     forEachLayerRegisterListenersAndApply(recreateIdsLambda, List.of(new SyncRoutedTripsXmlIdToIdHandler()), routedServices);
 
   }
+
 
   /**
    * Given that due to time period and day based filtering it is possible some GTFS trips only end up with a single stop, which means

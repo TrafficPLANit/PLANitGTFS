@@ -23,6 +23,10 @@ public class GtfsFareAttribute extends GtfsObject {
           GtfsKeyType.TRANSFERS,          
           GtfsKeyType.TRANSFER_DURATION);  
 
+  /** Create a GTFS fare attribute without any values set */
+  public GtfsFareAttribute(){
+  }
+
   /**
    * {@inheritDoc}
    */

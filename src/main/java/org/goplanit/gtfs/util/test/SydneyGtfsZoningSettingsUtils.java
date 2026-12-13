@@ -1,6 +1,6 @@
 package org.goplanit.gtfs.util.test;
 
-import org.goplanit.converter.idmapping.IdMapperType;
+import org.goplanit.utils.id.IdMapperType;
 import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderSettings;
 
 /**
@@ -8,6 +8,10 @@ import org.goplanit.gtfs.converter.zoning.GtfsZoningReaderSettings;
  */
 public class SydneyGtfsZoningSettingsUtils {
 
+
+  /** Default constructor */
+  public SydneyGtfsZoningSettingsUtils(){
+  }
 
   /**
    * When applied to the resource GTFS files it suppresses and addresses warnings deemed issues that are NOT to be fixed in the parser

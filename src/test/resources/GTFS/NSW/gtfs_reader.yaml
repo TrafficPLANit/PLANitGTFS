@@ -1,0 +1,6 @@
+# The GTFS reader settings of the greater Sydney feed, as GtfsToPlanitSydneyTest sets them in code: the feed
+# and its country for both readers, and the services of Thursday departing from 6:00 to 9:59:59
+planitGtfsReaderSettings: 1
+intermodal:
+  services: [gtfs_reader_input.yaml, gtfs_reader_services.yaml]
+  zoning: gtfs_reader_input.yaml

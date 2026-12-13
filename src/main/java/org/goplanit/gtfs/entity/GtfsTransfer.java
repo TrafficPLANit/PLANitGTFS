@@ -20,6 +20,10 @@ public class GtfsTransfer extends GtfsObject {
           GtfsKeyType.TRANSFER_TYPE,
           GtfsKeyType.MIN_TRANSFER_TIME);
 
+  /** Create a GTFS transfer without any values set */
+  public GtfsTransfer(){
+  }
+
   /**
    * {@inheritDoc}
    */

@@ -7,6 +7,51 @@ Provides a lightweight GTFS API to access GTFS file in a memory model form.
 
 > Implementation of PLANitGTFS is partially funded by the University of Sydney and the Australian Transport Research Cloud ([ATRC](https://ardc.edu.au/project/australian-transport-research-cloud-atrc/)). ATRC is a project instigated by the Australian Research Data Cloud ([ARDC](www.ardc.edu.au)).
 
+## Settings files
+
+The GTFS readers' settings can be made from YAML settings files, headed `planitGtfsReaderSettings: 1`.
+How the files, their keys and the annotations behind them work is explained in the
+[PLANitUtils technical readme](https://github.com/TrafficPLANit/PLANitUtils/blob/develop/technical_readme.md).
+
+A minimal file:
+
+```yaml
+planitGtfsReaderSettings: 1
+country: Australia
+inputSource: sydney_gtfs.zip
+```
+
+made into settings and used with
+
+```java
+// inputSource: the GTFS feed to read, a zip file or a folder
+var settings = GtfsIntermodalReaderSettings.createFromYaml(
+    List.of(SettingsSource.ofFile(Path.of("gtfs_reader.yaml"))));
+// networkAndZoningReader reads the network and zoning the services and stops are added to,
+// such as an OSM intermodal reader
+var reader = GtfsIntermodalReaderFactory.create(settings, networkAndZoningReader);
+```
+
+A relative path in a file is read against the folder of that file. The list can hold several files, applied in
+order, so a later file changes what an earlier one set.
+
+Every key with its description and default, a starting point for a file of your own, is written by
+
+```java
+new GtfsIntermodalReaderSettings().writeToYamlFile(Path.of("gtfs_reader_defaults.yaml"),
+    SettingsFileContentType.ALL_KEYS, true, true);
+```
+
+with any of these settings classes:
+
+| Reads | Settings class |
+|---|---|
+| the services | `GtfsServicesReaderSettings` |
+| the stops | `GtfsZoningReaderSettings` |
+| both | `GtfsIntermodalReaderSettings` |
+
+Keys without a default, such as `inputSource`, are written commented out, to fill in.
+
 ## Development
 
 Repository is LFS enabled for *.zip files, mainly for testing purposes.

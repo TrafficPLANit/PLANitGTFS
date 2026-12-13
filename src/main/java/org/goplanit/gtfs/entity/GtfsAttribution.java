@@ -27,6 +27,10 @@ public class GtfsAttribution extends GtfsObject {
           GtfsKeyType.ATTRIBTUION_EMAIL,
           GtfsKeyType.ATTRIBUTION_PHONE);  
 
+  /** Create a GTFS attribution without any values set */
+  public GtfsAttribution(){
+  }
+
   /**
    * {@inheritDoc}
    */

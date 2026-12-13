@@ -10,6 +10,8 @@ package org.goplanit.gtfs.enums;
  * @author markr
  */
 public enum RouteTypeChoice {
+  /** Use the original route type options as specified in the GTFS reference */
   ORIGINAL,
+  /** Use the extended route type options */
   EXTENDED;
 }
