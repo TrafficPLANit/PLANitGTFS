@@ -52,6 +52,31 @@ with any of these settings classes:
 
 Keys without a default, such as `inputSource`, are written commented out, to fill in.
 
+### Full defaults files
+
+For every settings file this repository supports, each reader or writer on its own and the combined ones, the full
+defaults file is included in `src/main/resources/settings/defaults/converter`, and packaged with the jar under
+`settings/defaults/converter`:
+
+- `reader/gtfs_intermodal_reader_defaults.yaml`
+- `reader/gtfs_services_reader_defaults.yaml`
+- `reader/gtfs_zoning_reader_defaults.yaml`
+
+Each holds every key, with its description and its global default, grouped by how often it is needed: standard,
+common, uncommon and rare. Keys without a default are written commented out, to fill in. A combined file gives the keys
+of each reader or writer it holds inline, so no file names another. Copy one as the start of a file of your own, or look
+a key up in it. The tests check the settings against these files, and the settings reference on the PLANit website is
+made from them, so they always match the release they ship with. To write one for another country, make the settings
+for that country and write them as above.
+
+### Keys in other files
+
+The full defaults files give every key inline. In a file of your own, a section, or a key giving nested settings, can
+name another settings file instead of giving its keys, or a list of files and keys applied in order, and a file can
+name files to apply first under `settingsFiles`. This works the same for every PLANit converter, and is explained on
+the [Settings files](https://www.goplanit.org/docs/settings-files/) page of the PLANit website, which also offers every
+full defaults file for download.
+
 ## Development
 
 Repository is LFS enabled for *.zip files, mainly for testing purposes.

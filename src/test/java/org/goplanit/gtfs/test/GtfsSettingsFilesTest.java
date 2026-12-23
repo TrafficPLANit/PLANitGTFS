@@ -62,13 +62,18 @@ public class GtfsSettingsFilesTest {
   private static final Path ZONING_EVERY_KEY_NOT_DEFAULT_FILE =
       SETTINGS_DIR.resolve("gtfs_zoning_reader_every_key_not_default.yaml");
 
-  /** the kept file of the global defaults, of the services reader */
-  private static final Path SERVICES_GLOBAL_DEFAULTS_FILE =
-      SETTINGS_DIR.resolve("gtfs_services_reader_global_defaults.yaml");
+  /** the folder of the full defaults files shipped in the jar */
+  private static final Path DEFAULTS_DIR =
+      Path.of("src", "main", "resources", "settings", "defaults", "converter", "reader").toAbsolutePath();
 
-  /** the kept file of the global defaults, of the stops (zoning) reader */
-  private static final Path ZONING_GLOBAL_DEFAULTS_FILE =
-      SETTINGS_DIR.resolve("gtfs_zoning_reader_global_defaults.yaml");
+  /** the full defaults file of the services reader */
+  private static final Path SERVICES_DEFAULTS_FILE = DEFAULTS_DIR.resolve("gtfs_services_reader_defaults.yaml");
+
+  /** the full defaults file of the stops (zoning) reader */
+  private static final Path ZONING_DEFAULTS_FILE = DEFAULTS_DIR.resolve("gtfs_zoning_reader_defaults.yaml");
+
+  /** the full defaults file of the intermodal reader, the services and stops readers' keys inline */
+  private static final Path INTERMODAL_DEFAULTS_FILE = DEFAULTS_DIR.resolve("gtfs_intermodal_reader_defaults.yaml");
 
   /** the header of GTFS reader settings */
   private static final String READER_HEADER = "planitGtfsReaderSettings: 1\n";
@@ -152,15 +157,21 @@ public class GtfsSettingsFilesTest {
         GtfsZoningReaderSettings::createFromYaml, ZONING_EVERY_KEY_NOT_DEFAULT_FILE, tempDir);
   }
 
-  /** Services and stops reader settings at their defaults each write their file of the global defaults */
+  /**
+   * Services, stops and intermodal reader settings at their defaults each write their full defaults file, shipped in
+   * the jar, and so do settings made from that file
+   */
   @Test
   public void fileWrittenBySettingsAtTheirDefaults() throws IOException {
     SettingsYamlAssertionUtils.assertFileWrittenBySettingsAtTheirDefaults(
         GtfsServicesReaderSettings::createFromYaml, new GtfsServicesReaderSettings(),
-        SERVICES_GLOBAL_DEFAULTS_FILE, tempDir);
+        SERVICES_DEFAULTS_FILE, tempDir);
     SettingsYamlAssertionUtils.assertFileWrittenBySettingsAtTheirDefaults(
-        GtfsZoningReaderSettings::createFromYaml, new GtfsZoningReaderSettings(), ZONING_GLOBAL_DEFAULTS_FILE,
+        GtfsZoningReaderSettings::createFromYaml, new GtfsZoningReaderSettings(), ZONING_DEFAULTS_FILE,
         tempDir);
+    SettingsYamlAssertionUtils.assertFileWrittenBySettingsAtTheirDefaults(
+        GtfsIntermodalReaderSettings::createFromYaml, new GtfsIntermodalReaderSettings(), INTERMODAL_DEFAULTS_FILE,
+        tempDir.resolve("intermodal"));
   }
 
   /**
