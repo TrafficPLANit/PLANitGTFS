@@ -190,6 +190,11 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
 
     /* service segment */
     var serviceNetworkSegment = prevServiceNode.getLegSegment(currServiceNode);
+    if(serviceNetworkSegment != null && !serviceNetworkSegment.getUpstreamServiceNode().equals(prevServiceNode)){
+      /* the lookup also finds a leg segment in the opposite direction, from the current stop to the previous one,
+       * which this trip does not travel */
+      serviceNetworkSegment = null;
+    }
     if(serviceNetworkSegment!= null &&
         !this.data.getServiceLegMode(serviceNetworkSegment.getParent()).equals(serviceModeForStop)){
       /* service leg is attributed to a different mode, so likely requires different infrastructure later on, e.g., bus
@@ -202,6 +207,10 @@ public class GtfsPlanitFileHandlerStopTimes extends GtfsFileHandlerStopTimes {
       ServiceLeg parentLeg = null;
       boolean dirPrevCur = true;
       var oppositeDirLegSegment = currServiceNode.getLegSegment(prevServiceNode);
+      if(oppositeDirLegSegment != null && !oppositeDirLegSegment.getUpstreamServiceNode().equals(currServiceNode)){
+        /* as above, the lookup also finds one from the previous stop to the current one, which is not the opposite */
+        oppositeDirLegSegment = null;
+      }
       if(oppositeDirLegSegment == null){
         parentLeg = layer.getLegs().getFactory().registerNew(prevServiceNode, currServiceNode, true);
         parentLeg.setXmlId(parentLeg.getId());

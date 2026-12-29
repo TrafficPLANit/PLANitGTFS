@@ -8359,8 +8359,8 @@
             </zone>
         </transferzones>
         <transferzoneaccess network_ref="1" network_layer_ref="all">
-            <connectoid id="0" externalid="4148228273" noderef="12618">
-                <accesszone ref="708" lengthkm="0.0" lsrefs="39472,50614" modes="light_rail,tram" type="pt_veh_stop"/>
+            <connectoid id="0" externalid="4148228274" noderef="12617">
+                <accesszone ref="708" lengthkm="0.0" lsrefs="39470,50612" modes="light_rail,tram" type="pt_veh_stop"/>
             </connectoid>
             <connectoid id="1" externalid="1287339285" noderef="12628">
                 <accesszone ref="6" lengthkm="0.0" lsrefs="32436" modes="light_rail,tram" type="pt_veh_stop"/>
@@ -11320,8 +11320,8 @@
             <connectoid id="467" externalid="3947038090" noderef="12816">
                 <accesszone ref="552" lengthkm="0.0" lsrefs="40009" modes="light_rail,tram" type="pt_veh_stop"/>
             </connectoid>
-            <connectoid id="468" externalid="3947038093" noderef="12817">
-                <accesszone ref="554" lengthkm="0.0" lsrefs="35295" modes="light_rail,tram" type="pt_veh_stop"/>
+            <connectoid id="468" externalid="560988352" noderef="12818">
+                <accesszone ref="554" lengthkm="0.0" lsrefs="31154" modes="light_rail,tram" type="pt_veh_stop"/>
             </connectoid>
             <connectoid id="469" externalid="3947038091" noderef="12819">
                 <accesszone ref="548" lengthkm="0.0" lsrefs="31158" modes="light_rail,tram" type="pt_veh_stop"/>

@@ -111,9 +111,10 @@ public class GtfsToPlanitSydneyTest {
     // routes through them among the transfer zones near them
     assertEquals(99, serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size());
 
-    /* service nodes correspond to stops which are situated uniquely depending on the side of the road/track. Hence,
-     * for now there is an equal number of legs and leg segments ad no bi-directional entries are identified */
-    assertEquals(84, serviceNetwork.getTransportLayers().getFirst().getLegSegments().size()); //was 88, 86, 82, 83
+    /* service nodes correspond to stops which are mostly situated uniquely depending on the side of the road/track,
+     * so most legs have one leg segment. A stop served in both directions, between the same two stops, gives a leg with
+     * a leg segment each way */
+    assertEquals(90, serviceNetwork.getTransportLayers().getFirst().getLegSegments().size()); //was 88, 86, 82, 83, then 84 while a trip from one stop to another took the leg segment the other way where one existed
     assertEquals(84, serviceNetwork.getTransportLayers().getFirst().getLegs().size()); // was 88, 86, 82, 83
 
     assertEquals(routedServices.getLayers().size(),1);
@@ -212,9 +213,10 @@ public class GtfsToPlanitSydneyTest {
       //todo: it is not manually verified the below numbers are correct, but if this fails, we at least know
       // something has changed in how we process the same underlying data and a conscious choice has to be made
       // whether this is better or not before changing the below results
-      // was 58273, 92381 and 92381, Sydney Metro (route type 401) read since the route type corrections
+      // was 58273, 92381 and 92381, Sydney Metro (route type 401) read since the route type corrections; leg segments
+      // were 92405 while a trip from one stop to another took the leg segment the other way where one existed
       assertEquals(serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size(),58299);
-      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),92405);
+      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),93760);
       assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegs().size(),92405);
 
       var serviceLayer = routedServices.getLayers().getFirst();
@@ -295,9 +297,10 @@ public class GtfsToPlanitSydneyTest {
       assertEquals(serviceNetwork.getTransportLayers().size(),1);
       assertEquals(serviceNetwork.getTransportLayers().getFirst().getServiceNodes().size(),99); // was 99, 97, 99, 97
 
-      /* service nodes correspond to stops which are situated uniquely depending on the side of the road/track. Hence,
-       * for now there is an equal number of legs and leg segments ad no bi-directional entries are identified */
-      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),84); // was 84, 82, 84, 83
+      /* service nodes correspond to stops which are mostly situated uniquely depending on the side of the road/track,
+       * so most legs have one leg segment. A stop served in both directions, between the same two stops, gives a leg
+       * with a leg segment each way */
+      assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegSegments().size(),90); // was 84, 82, 84, 83, then 84 while a trip from one stop to another took the leg segment the other way where one existed
       assertEquals(serviceNetwork.getTransportLayers().getFirst().getLegs().size(),84); // was 84, then 82, 84, 83
 
       assertEquals(routedServices.getLayers().size(),1);

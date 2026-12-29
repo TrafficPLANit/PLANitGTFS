@@ -6,6 +6,7 @@ This project contains PLANit GTFS code to allow for a lightweight memory model a
 
 **Bug fixes**
 [GENERAL] nullpointer exception bug fix for stops
+* #30 A trip from one stop to another could be given the service leg segment running the other way between them
 
 ## 0.4.0
 
